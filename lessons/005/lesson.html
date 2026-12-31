@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>005 Repeating work</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body data-lesson="005"><header><a href="../../index.html">All lessons</a><p>Part 1: How a computer runs your program</p>
+<h1><small>005</small> Repeating work</h1></header>
+<main><section id="problem"><h2>The everyday problem</h2>
+<p>You want earphones that cost ₹500. You put ₹120 in a jar every week. Your app should show the jar growing week by week, and say how many weeks it takes.</p>
+<p>With what we know so far, we could write the same lines again and again: add 120, show it, add 120, show it. But how many times should we write them? We do not know. That is the very thing the app must find out. And if the goal were ₹50,000, we would be typing all day.</p>
+<p>We need a way to write the steps <b>once</b> and have the worker repeat them until the jar is full enough.</p>
+</section>
+<section id="picture"><h2>Picture it</h2>
+<p>Think of filling a bucket with a mug. You do not decide at the start "I will pour 14 mugs". You look: is the bucket full? No, so pour one mug. Look again. Pour again. At some point you look, it is full, and you walk away.</p>
+<p>There is one question, one job, and a way back to the question. That is a <b>loop</b>.</p>
+<figure><svg viewBox="0 0 760 170" width="760" role="img" aria-label="The start leads to a question. Yes leads to the job, which leads back to the question. No leads out of the loop.">
+<g text-anchor="middle" font-size="15">
+<rect class="s-box" x="5" y="25" width="140" height="54" rx="8"/><text x="75" y="57">empty jar</text>
+<rect class="s-hot" x="215" y="25" width="170" height="54" rx="8"/><text class="s-onhot" x="300" y="57">less than ₹500?</text>
+<rect class="s-box" x="455" y="25" width="150" height="54" rx="8"/><text x="530" y="57">put ₹120 in</text>
+<rect class="s-ok" x="225" y="120" width="150" height="44" rx="8"/><text x="300" y="147">finished</text>
+<path class="s-line" d="M148 52H210M203 46L211 52L203 58M388 52H450M443 46L451 52L443 58M530 82V100H345V84M339 92L345 83L351 92M270 82V115M264 107L270 116L276 107"/>
+<text class="s-soft" x="419" y="42" font-size="13">yes</text><text class="s-soft" x="252" y="104" font-size="13">no</text><text class="s-soft" x="440" y="118" font-size="13">go back and ask again</text></g></svg>
+<figcaption>The question is asked before every turn, including the first one.</figcaption></figure>
+<p>The real names for these parts:</p>
+<ul><li>The question is the <b>loop condition</b>. It is the same kind of condition as in lesson 004.</li>
+<li>The job is the <b>body</b> of the loop. Doing the body once is one <b>turn</b>. Its formal name is an <b>iteration</b>.</li>
+<li>Something in the body must bring us closer to the end. For the bucket, it is the mug of water. For the jar, it is the ₹120. Without it, the answer to the question never changes and we never stop.</li></ul>
+</section>
+<section id="byhand"><h2>Follow it by hand</h2>
+<p>Four boxes are enough. Watch how the question is asked again after every week.</p>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "The jar is empty and no week has passed.", "rows": [{"label": "Memory", "cells": [500, 120, 0, 0], "index": ["goal", "weekly", "saved", "week"], "hot": [], "ok": []}]}, {"note": "Question: is 0 less than 500? Yes. So one more week is needed.", "rows": [{"label": "Memory", "cells": [500, 120, 0, 0], "index": ["goal", "weekly", "saved", "week"], "hot": [0, 2], "ok": []}]}, {"note": "One week passes, so week becomes 1. Put 120 in: 0 + 120 = 120. Then go back to the question.", "rows": [{"label": "Memory", "cells": [500, 120, 120, 1], "index": ["goal", "weekly", "saved", "week"], "hot": [2, 3], "ok": []}]}, {"note": "Question: is 120 less than 500? Yes. So one more week is needed.", "rows": [{"label": "Memory", "cells": [500, 120, 120, 1], "index": ["goal", "weekly", "saved", "week"], "hot": [0, 2], "ok": []}]}, {"note": "One week passes, so week becomes 2. Put 120 in: 120 + 120 = 240. Then go back to the question.", "rows": [{"label": "Memory", "cells": [500, 120, 240, 2], "index": ["goal", "weekly", "saved", "week"], "hot": [2, 3], "ok": []}]}, {"note": "Question: is 240 less than 500? Yes. So one more week is needed.", "rows": [{"label": "Memory", "cells": [500, 120, 240, 2], "index": ["goal", "weekly", "saved", "week"], "hot": [0, 2], "ok": []}]}, {"note": "One week passes, so week becomes 3. Put 120 in: 240 + 120 = 360. Then go back to the question.", "rows": [{"label": "Memory", "cells": [500, 120, 360, 3], "index": ["goal", "weekly", "saved", "week"], "hot": [2, 3], "ok": []}]}, {"note": "Question: is 360 less than 500? Yes. So one more week is needed.", "rows": [{"label": "Memory", "cells": [500, 120, 360, 3], "index": ["goal", "weekly", "saved", "week"], "hot": [0, 2], "ok": []}]}, {"note": "One week passes, so week becomes 4. Put 120 in: 360 + 120 = 480. Then go back to the question.", "rows": [{"label": "Memory", "cells": [500, 120, 480, 4], "index": ["goal", "weekly", "saved", "week"], "hot": [2, 3], "ok": []}]}, {"note": "Question: is 480 less than 500? Yes. So one more week is needed.", "rows": [{"label": "Memory", "cells": [500, 120, 480, 4], "index": ["goal", "weekly", "saved", "week"], "hot": [0, 2], "ok": []}]}, {"note": "One week passes, so week becomes 5. Put 120 in: 480 + 120 = 600. Then go back to the question.", "rows": [{"label": "Memory", "cells": [500, 120, 600, 5], "index": ["goal", "weekly", "saved", "week"], "hot": [2, 3], "ok": []}]}, {"note": "Question: is 600 less than 500? No. So we stop. The answer is in the week box: 5.", "rows": [{"label": "Memory", "cells": [500, 120, 600, 5], "index": ["goal", "weekly", "saved", "week"], "hot": [0, 2], "ok": [3]}]}]}</script></div>
+<p>Count what happened. The job was done 5 times, but the question was asked <b>6</b> times. The last question is the one that gets a "no". That is always so: one question more than there are turns.</p>
+<p>Notice too that the jar ends at 600 and not at 500. We save in steps of 120, so we may pass the goal instead of landing on it. This is why we ask "is it less than 500?" and not "is it different from 500?".</p>
+</section>
+<section id="plan"><h2>The plan in pseudocode, before any Java</h2>
+<p>We make three small plans, because there are three kinds of loop to learn. Each plan is one part of the finished program.</p>
+<h3>Plan A: repeat until the goal is reached</h3>
+<p>The new action is <b>REPEAT WHILE</b>. It means: ask the question. If the answer is yes, do the steps pushed to the right, then come back and ask again. If it is no, go on below.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>SET goal TO 500, weekly TO 120</span></pre><p>The two facts that stay the same.</p></div><div class="row"><pre><span class="ln"><i>2</i>SET saved TO 0, week TO 0</span></pre><p>The two values that change. They start <b>before</b> the loop. Inside it, they would be set back to 0 on every turn, and the jar would never fill.</p></div><div class="row"><pre><span class="ln"><i>3</i>REPEAT WHILE saved is less than goal</span></pre><p>The question comes first, because maybe nothing is needed. If the goal were 0, we should not save even one week.</p></div><div class="row"><pre><span class="ln"><i>4</i>  SET week TO week + 1</span></pre><p>A new week begins. We count it first, so that the first line on the screen says week 1 and not week 0.</p></div><div class="row"><pre><span class="ln"><i>5</i>  SET saved TO saved + weekly</span></pre><p>This step brings us closer to the end. Every turn, saved grows, so one day the answer must be no.</p></div><div class="row"><pre><span class="ln"><i>6</i>  SHOW week and saved</span></pre><p>Still inside the loop, because we want to see every week. It comes after the adding, so that it shows the new amount.</p></div><div class="row"><pre><span class="ln"><i>7</i>SHOW &quot;Goal reached in&quot;, week, &quot;weeks&quot;</span></pre><p>Pushed back to the left, so it is outside the loop and happens only once.</p></div></div>
+<h3>Plan B: a fixed number of weeks, with a gap and an early finish</h3>
+<p>Now something more like real life. You plan 10 weeks. In week 3 there is a festival and you save nothing. If you reach the goal before week 10, you stop early.</p>
+<p><b>FOR EACH week FROM 1 TO 10</b> means: do the steps with week being 1, then again with week being 2, and so on up to 10. <b>SKIP TO THE NEXT</b> means leave the rest of this turn. <b>LEAVE THE LOOP</b> means stop repeating altogether.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>SET jar TO 0</span></pre><p>A new jar, so that this plan does not mix with plan A.</p></div><div class="row"><pre><span class="ln"><i>2</i>FOR EACH w FROM 1 TO 10</span></pre><p>This time we know the largest number of turns before we start. The counting is built into the action, so we cannot forget it.</p></div><div class="row"><pre><span class="ln"><i>3</i>  IF w is 3</span><span class="ln"><i>4</i>    SKIP TO THE NEXT w</span></pre><p>This check comes <b>before</b> the money goes in. If it came after, the festival week would already have been saved.</p></div><div class="row"><pre><span class="ln"><i>5</i>  SET jar TO jar + weekly</span></pre><p>Only ordinary weeks reach this step.</p></div><div class="row"><pre><span class="ln"><i>6</i>  IF jar is goal or more</span></pre><p>The jar changed just now, so this is the first moment when the goal could have been reached.</p></div><div class="row"><pre><span class="ln"><i>7</i>    SHOW &quot;Reached in week&quot;, w</span></pre><p>Show it before leaving, because after leaving we no longer have w.</p></div><div class="row"><pre><span class="ln"><i>8</i>    LEAVE THE LOOP</span></pre><p>The remaining weeks are not needed.</p></div><div class="row"><pre><span class="ln"><i>9</i>SHOW what is in the jar</span></pre><p>We come here in both cases: after leaving early, or after week 10.</p></div></div>
+<h3>Plan C: a loop inside a loop</h3>
+<p>Last, a small chart. Each of the first three weeks gets a row, with one star for every full ₹100.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>FOR EACH row FROM 1 TO 3</span></pre><p>One turn for each row.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET stars TO the full hundreds in row x weekly</span></pre><p>After <code>row</code> weeks the jar holds row x 120. This is worked out again for every row, because every row is different.</p></div><div class="row"><pre><span class="ln"><i>3</i>  SHOW &quot;Week&quot;, row and stay on the line</span></pre><p>The name comes first, on the left. The stars must follow on the same line.</p></div><div class="row"><pre><span class="ln"><i>4</i>  FOR EACH s FROM 1 TO stars</span></pre><p>A complete loop inside one turn of the other loop. It starts again from 1 for <b>every</b> row.</p></div><div class="row"><pre><span class="ln"><i>5</i>    SHOW &quot;*&quot; and stay on the line</span></pre><p>One star for each turn.</p></div><div class="row"><pre><span class="ln"><i>6</i>  go to a new line</span></pre><p>After all stars of this row. If it were inside the star loop, every star would get its own line.</p></div></div>
+<table><tr><th>In the plan</th><th>In Java</th></tr>
+<tr><td>REPEAT WHILE …</td><td><code>while (…) { … }</code></td></tr>
+<tr><td>FOR EACH w FROM 1 TO 10</td><td><code>for (int w = 1; w &lt;= 10; w++) { … }</code></td></tr>
+<tr><td>SET week TO week + 1</td><td><code>week++;</code></td></tr>
+<tr><td>SKIP TO THE NEXT</td><td><code>continue;</code></td></tr>
+<tr><td>LEAVE THE LOOP</td><td><code>break;</code></td></tr></table>
+</section>
+<section id="build"><h2>Build it, one piece at a time</h2>
+<pre class="cmd">mkdir -p ~/Study/DSA/Build_From_Scratch/my-code/005
+cd ~/Study/DSA/Build_From_Scratch/my-code/005
+touch Savings.java
+open -a "Visual Studio Code" Savings.java</pre>
+<h3>Piece 1: repeat until there is enough</h3>
+<p>Write the class <code>Savings</code> and its <code>main</code>. Then plan A, lines 1 and 2:</p>
+<div class="code"><div class="fn">Type this into Savings.java</div><div class="row"><pre><span class="ln"><i>1</i>int goal = 500;</span></pre><p>What the earphones cost, in rupees. We work with whole rupees here, so <code>int</code> is exact.</p></div><div class="row"><pre><span class="ln"><i>2</i>int weekly = 120;</span></pre><p>What goes into the jar each week.</p></div><div class="row"><pre><span class="ln"><i>3</i>int saved = 0;</span></pre><p>The jar starts empty. A box that collects a sum must start at 0, or the sum would be wrong from the beginning.</p></div><div class="row"><pre><span class="ln"><i>4</i>int week = 0;</span></pre><p>No week has passed. This box counts the turns.</p></div></div>
+<p class="say">Write down the goal and the weekly amount. The jar is empty and no week has passed yet.</p>
+<p>Now the loop, plan A without line 6:</p>
+<div class="code"><div class="fn">Type this into Savings.java</div><div class="row"><pre><span class="ln"><i>1</i>while (saved &lt; goal) {</span></pre><p><code>while</code> works like <code>if</code>, with one difference: after the <code>}</code>, Java comes back to this line and asks again. It goes on for as long as the answer is true.</p></div><div class="row"><pre><span class="ln"><i>2</i>    week++;</span></pre><p><code>week++</code> is a short way to write <code>week = week + 1</code>. Adding 1 is so common that Java has a special sign for it.</p></div><div class="row"><pre><span class="ln"><i>3</i>    saved = saved + weekly;</span></pre><p>The jar grows. This is the line that lets the loop end. Without it <code>saved</code> stays 0 forever, and so does the answer "yes, 0 is less than 500".</p></div><div class="row"><pre><span class="ln"><i>4</i>}</span><span class="ln"><i>5</i>System.out.println(&quot;Goal reached in &quot; + week + &quot; weeks&quot;);</span></pre><p>The <code>}</code> is the point where Java turns back. This line is after it, so it runs once, when the loop is over.</p></div></div>
+<p class="say">As long as there is not enough in the jar, let one week pass and put money in. When there is enough, tell me how many weeks went by.</p>
+<pre class="cmd">javac Savings.java
+java Savings</pre>
+<div class="out"><span>What you will see</span><pre>Goal reached in 5 weeks</pre></div>
+<h3>Piece 2: see every week</h3>
+<p>This is plan A, line 6. Put it inside the loop, just before the <code>}</code>.</p>
+<div class="code"><div class="fn">Type this into Savings.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;Week &quot; + week + &quot;: &quot; + saved);</span></pre><p>One line written once in the file, but it runs on every turn, each time with the values the boxes hold at that moment.</p></div></div>
+<p class="say">At the end of each week, say which week it is and how much there is.</p>
+<div class="out"><span>What you will see</span><pre>Week 1: 120
+Week 2: 240
+Week 3: 360
+Week 4: 480
+Week 5: 600
+Goal reached in 5 weeks</pre></div>
+<h3>Piece 3: when you know how many times</h3>
+<p>Plan B starts with a fixed number of weeks. We build it first without the festival and without the early finish. Add this at the end of <code>main</code>:</p>
+<div class="code"><div class="fn">Type this into Savings.java</div><div class="row"><pre><span class="ln"><i>1</i>int jar = 0;</span></pre><p>A second jar, made before the loop so that it survives every turn.</p></div><div class="row"><pre><span class="ln"><i>2</i>for (int w = 1; w &lt;= 10; w++) {</span></pre><p><code>for</code> keeps the whole counting in one line, in three parts separated by <code>;</code>. The <b>start</b>, <code>int w = 1</code>, runs once. The <b>question</b>, <code>w &lt;= 10</code>, is asked before every turn. The <b>step</b>, <code>w++</code>, runs after every turn.</p></div><div class="row"><pre><span class="ln"><i>3</i>    jar = jar + weekly;</span><span class="ln"><i>4</i>}</span></pre><p>The body runs 10 times, with <code>w</code> being 1, 2, 3 and so on up to 10.</p></div><div class="row"><pre><span class="ln"><i>5</i>System.out.println(&quot;In the jar: &quot; + jar);</span></pre><p>After the loop. The box <code>w</code> was made by the <code>for</code> and disappears with it, but <code>jar</code> is still here.</p></div></div>
+<p class="say">Count from week one to week ten. In every one of them, put the money in. Then look in the jar.</p>
+<div class="out"><span>What you will see</span><pre>Week 1: 120
+Week 2: 240
+Week 3: 360
+Week 4: 480
+Week 5: 600
+Goal reached in 5 weeks
+In the jar: 1200</pre></div>
+<p>10 × 120 = 1200. The first six lines still come from the first loop.</p>
+<p><b>while or for?</b> They can do the same work. Use <code>for</code> when you are counting and know where to stop. Use <code>while</code> when you only know the condition for stopping. A <code>for</code> is simply this <code>while</code>, packed into one line:</p>
+<table><tr><th>Order</th><th>In <code>for</code></th><th>The same with <code>while</code></th></tr>
+<tr><td>once, at the start</td><td><code>int w = 1</code></td><td><code>int w = 1;</code> above the loop</td></tr>
+<tr><td>before every turn</td><td><code>w &lt;= 10</code></td><td><code>while (w &lt;= 10)</code></td></tr>
+<tr><td>after every turn</td><td><code>w++</code></td><td><code>w++;</code> as the last line of the body</td></tr></table>
+<h3>Piece 4: skip one turn, or leave early</h3>
+<p>Plan B, lines 3 and 4. Put this at the top of the <code>for</code> body, above the line that fills the jar:</p>
+<div class="code"><div class="fn">Type this into Savings.java</div><div class="row"><pre><span class="ln"><i>1</i>if (w == 3) {</span></pre><p>Two equals signs, because this is a question. Is it the festival week?</p></div><div class="row"><pre><span class="ln"><i>2</i>    continue;</span><span class="ln"><i>3</i>}</span></pre><p><code>continue</code> drops the rest of <b>this turn only</b>. Java goes straight to the step part, <code>w++</code>, and then to the question. So week 4 follows as usual.</p></div></div>
+<p class="say">In the third week, do nothing and move on to the fourth.</p>
+<p>Plan B, lines 6 to 8. Put this below the line that fills the jar:</p>
+<div class="code"><div class="fn">Type this into Savings.java</div><div class="row"><pre><span class="ln"><i>1</i>if (jar &gt;= goal) {</span></pre><p>Asked right after the jar has changed. We use <code>&gt;=</code>, because the jar may jump past 500.</p></div><div class="row"><pre><span class="ln"><i>2</i>    System.out.println(&quot;Reached in week &quot; + w);</span></pre><p><code>w</code> still exists here, inside the loop, so this is where we can show it.</p></div><div class="row"><pre><span class="ln"><i>3</i>    break;</span><span class="ln"><i>4</i>}</span></pre><p><code>break</code> leaves the <b>whole loop</b> at once. Java goes to the first line after the loop's <code>}</code>.</p></div></div>
+<p class="say">If the jar now holds enough, say in which week that happened, and stop saving.</p>
+<div class="out"><span>What you will see</span><pre>Week 1: 120
+Week 2: 240
+Week 3: 360
+Week 4: 480
+Week 5: 600
+Goal reached in 5 weeks
+Reached in week 6
+In the jar: 600</pre></div>
+<p>Without the festival it took 5 weeks. One week was skipped, so now it is week 6. The jar holds 600, not 1200, because the loop ended early.</p>
+<p class="key"><b>A trap with <code>continue</code> and <code>while</code>.</b> In a <code>for</code>, <code>continue</code> still does the step <code>w++</code>. In a <code>while</code>, the step is an ordinary line at the bottom of the body, so <code>continue</code> would jump over it too. Then <code>w</code> would stay 3 and the loop would never end. If you use <code>continue</code> in a <code>while</code>, move the step above it.</p>
+<h3>Piece 5: a loop inside a loop</h3>
+<p>This is the whole of plan C. Add it at the end of <code>main</code>:</p>
+<div class="code"><div class="fn">Type this into Savings.java</div><div class="row"><pre><span class="ln"><i>1</i>for (int row = 1; row &lt;= 3; row++) {</span></pre><p>The outside loop. One turn makes one complete row.</p></div><div class="row"><pre><span class="ln"><i>2</i>    int stars = row * weekly / 100;</span></pre><p>Multiplication and division have the same rank, so Java goes from left to right: first <code>row * weekly</code>, then <code>/ 100</code>, which drops the leftover rupees. 240 / 100 is 2.</p></div><div class="row"><pre><span class="ln"><i>3</i>    System.out.print(&quot;Week &quot; + row + &quot; &quot;);</span></pre><p><code>print</code> without <code>ln</code>, so that the stars come on the same line.</p></div><div class="row"><pre><span class="ln"><i>4</i>    for (int s = 1; s &lt;= stars; s++) {</span></pre><p>The inside loop, with its own box <code>s</code>. For every row it starts again at 1 and runs <code>stars</code> times.</p></div><div class="row"><pre><span class="ln"><i>5</i>        System.out.print(&quot;*&quot;);</span><span class="ln"><i>6</i>    }</span></pre><p>One star. The first <code>}</code> belongs to the inside loop.</p></div><div class="row"><pre><span class="ln"><i>7</i>    System.out.println();</span><span class="ln"><i>8</i>}</span></pre><p>Outside the star loop but inside the row loop, so it runs once for each row. With nothing in the brackets, it only moves to a new line.</p></div></div>
+<p class="say">For each of three weeks, write the week's name, put one star beside it for every full hundred, and move down a line.</p>
+<div class="out"><span>What you will see</span><pre>Week 1: 120
+Week 2: 240
+Week 3: 360
+Week 4: 480
+Week 5: 600
+Goal reached in 5 weeks
+Reached in week 6
+In the jar: 600
+Week 1 *
+Week 2 **
+Week 3 ***</pre></div>
+</section>
+<section id="dryrun"><h2>Dry run: walk through the finished code</h2>
+<h3>Part 1: the while loop</h3>
+<p>Four lines, five turns. Watch the yellow line jump back up after line 4.</p>
+<div class="trace"><script type="application/json">{"code": ["while (saved < goal) {", "    week++;", "    saved = saved + weekly;", "    System.out.println(\"Week \" + week + \": \" + saved);", "}", "System.out.println(\"Goal reached in \" + week + \" weeks\");"], "frames": [{"line": 1, "note": "0 < 500 is true, so we go in. The jar is empty, so of course we need more.", "vars": {"goal": 500, "weekly": 120, "saved": 0, "week": 0}, "screen": []}, {"line": 2, "note": "A new week begins. week becomes 1.", "vars": {"goal": 500, "weekly": 120, "saved": 0, "week": 1}, "screen": []}, {"line": 3, "note": "Right side first: 0 + 120 = 120. It goes back into saved.", "vars": {"goal": 500, "weekly": 120, "saved": 120, "week": 1}, "screen": []}, {"line": 4, "note": "Show this week. The closing brace comes next, and it sends us back up to line 1.", "vars": {"goal": 500, "weekly": 120, "saved": 120, "week": 1}, "screen": ["Week 1: 120"]}, {"line": 1, "note": "120 < 500 is true, so we go in.", "vars": {"goal": 500, "weekly": 120, "saved": 120, "week": 1}, "screen": ["Week 1: 120"]}, {"line": 2, "note": "A new week begins. week becomes 2.", "vars": {"goal": 500, "weekly": 120, "saved": 120, "week": 2}, "screen": ["Week 1: 120"]}, {"line": 3, "note": "Right side first: 120 + 120 = 240. It goes back into saved.", "vars": {"goal": 500, "weekly": 120, "saved": 240, "week": 2}, "screen": ["Week 1: 120"]}, {"line": 4, "note": "Show this week. The closing brace comes next, and it sends us back up to line 1.", "vars": {"goal": 500, "weekly": 120, "saved": 240, "week": 2}, "screen": ["Week 1: 120", "Week 2: 240"]}, {"line": 1, "note": "240 < 500 is true, so we go in.", "vars": {"goal": 500, "weekly": 120, "saved": 240, "week": 2}, "screen": ["Week 1: 120", "Week 2: 240"]}, {"line": 2, "note": "A new week begins. week becomes 3.", "vars": {"goal": 500, "weekly": 120, "saved": 240, "week": 3}, "screen": ["Week 1: 120", "Week 2: 240"]}, {"line": 3, "note": "Right side first: 240 + 120 = 360. It goes back into saved.", "vars": {"goal": 500, "weekly": 120, "saved": 360, "week": 3}, "screen": ["Week 1: 120", "Week 2: 240"]}, {"line": 4, "note": "Show this week. The closing brace comes next, and it sends us back up to line 1.", "vars": {"goal": 500, "weekly": 120, "saved": 360, "week": 3}, "screen": ["Week 1: 120", "Week 2: 240", "Week 3: 360"]}, {"line": 1, "note": "360 < 500 is true, so we go in.", "vars": {"goal": 500, "weekly": 120, "saved": 360, "week": 3}, "screen": ["Week 1: 120", "Week 2: 240", "Week 3: 360"]}, {"line": 2, "note": "A new week begins. week becomes 4.", "vars": {"goal": 500, "weekly": 120, "saved": 360, "week": 4}, "screen": ["Week 1: 120", "Week 2: 240", "Week 3: 360"]}, {"line": 3, "note": "Right side first: 360 + 120 = 480. It goes back into saved.", "vars": {"goal": 500, "weekly": 120, "saved": 480, "week": 4}, "screen": ["Week 1: 120", "Week 2: 240", "Week 3: 360"]}, {"line": 4, "note": "Show this week. The closing brace comes next, and it sends us back up to line 1.", "vars": {"goal": 500, "weekly": 120, "saved": 480, "week": 4}, "screen": ["Week 1: 120", "Week 2: 240", "Week 3: 360", "Week 4: 480"]}, {"line": 1, "note": "480 < 500 is true, so we go in.", "vars": {"goal": 500, "weekly": 120, "saved": 480, "week": 4}, "screen": ["Week 1: 120", "Week 2: 240", "Week 3: 360", "Week 4: 480"]}, {"line": 2, "note": "A new week begins. week becomes 5.", "vars": {"goal": 500, "weekly": 120, "saved": 480, "week": 5}, "screen": ["Week 1: 120", "Week 2: 240", "Week 3: 360", "Week 4: 480"]}, {"line": 3, "note": "Right side first: 480 + 120 = 600. It goes back into saved.", "vars": {"goal": 500, "weekly": 120, "saved": 600, "week": 5}, "screen": ["Week 1: 120", "Week 2: 240", "Week 3: 360", "Week 4: 480"]}, {"line": 4, "note": "Show this week. The closing brace comes next, and it sends us back up to line 1.", "vars": {"goal": 500, "weekly": 120, "saved": 600, "week": 5}, "screen": ["Week 1: 120", "Week 2: 240", "Week 3: 360", "Week 4: 480", "Week 5: 600"]}, {"line": 1, "note": "600 < 500 is false. We do not go in. Java jumps to the first line after the closing brace.", "vars": {"goal": 500, "weekly": 120, "saved": 600, "week": 5}, "screen": ["Week 1: 120", "Week 2: 240", "Week 3: 360", "Week 4: 480", "Week 5: 600"]}, {"line": 6, "note": "week still holds 5, because the box was made before the loop.", "vars": {"goal": 500, "weekly": 120, "saved": 600, "week": 5}, "screen": ["Week 1: 120", "Week 2: 240", "Week 3: 360", "Week 4: 480", "Week 5: 600", "Goal reached in 5 weeks"]}]}</script></div>
+<h3>Part 2: the for loop with continue and break</h3>
+<p>Two moments matter here: week 3, where the jar is not touched, and week 6, where the loop ends early.</p>
+<div class="trace"><script type="application/json">{"code": ["int jar = 0;", "for (int w = 1; w <= 10; w++) {", "    if (w == 3) {", "        continue;", "    }", "    jar = jar + weekly;", "    if (jar >= goal) {", "        System.out.println(\"Reached in week \" + w);", "        break;", "    }", "}", "System.out.println(\"In the jar: \" + jar);"], "frames": [{"line": 1, "note": "A fresh jar for the second plan. It starts empty.", "vars": {"goal": 500, "weekly": 120, "jar": 0}, "screen": []}, {"line": 2, "note": "The start part runs, once only: w becomes 1. Then the question: 1 <= 10 is true, so we go in.", "vars": {"goal": 500, "weekly": 120, "jar": 0, "w": 1}, "screen": []}, {"line": 3, "note": "1 == 3 is false. An ordinary week.", "vars": {"goal": 500, "weekly": 120, "jar": 0, "w": 1}, "screen": []}, {"line": 6, "note": "0 + 120 = 120.", "vars": {"goal": 500, "weekly": 120, "jar": 120, "w": 1}, "screen": []}, {"line": 7, "note": "120 >= 500 is false. Not there yet. We reach the closing brace and go back up to line 2.", "vars": {"goal": 500, "weekly": 120, "jar": 120, "w": 1}, "screen": []}, {"line": 2, "note": "First the step part, w++: w becomes 2. Then the question: 2 <= 10 is true, so we go in.", "vars": {"goal": 500, "weekly": 120, "jar": 120, "w": 2}, "screen": []}, {"line": 3, "note": "2 == 3 is false. An ordinary week.", "vars": {"goal": 500, "weekly": 120, "jar": 120, "w": 2}, "screen": []}, {"line": 6, "note": "120 + 120 = 240.", "vars": {"goal": 500, "weekly": 120, "jar": 240, "w": 2}, "screen": []}, {"line": 7, "note": "240 >= 500 is false. Not there yet. We reach the closing brace and go back up to line 2.", "vars": {"goal": 500, "weekly": 120, "jar": 240, "w": 2}, "screen": []}, {"line": 2, "note": "First the step part, w++: w becomes 3. Then the question: 3 <= 10 is true, so we go in.", "vars": {"goal": 500, "weekly": 120, "jar": 240, "w": 3}, "screen": []}, {"line": 3, "note": "3 == 3 is true. This is the festival week.", "vars": {"goal": 500, "weekly": 120, "jar": 240, "w": 3}, "screen": []}, {"line": 4, "note": "continue: leave the rest of this turn. The next line is line 2 again, where w++ still happens. The jar is not touched.", "vars": {"goal": 500, "weekly": 120, "jar": 240, "w": 3}, "screen": []}, {"line": 2, "note": "First the step part, w++: w becomes 4. Then the question: 4 <= 10 is true, so we go in.", "vars": {"goal": 500, "weekly": 120, "jar": 240, "w": 4}, "screen": []}, {"line": 3, "note": "4 == 3 is false. An ordinary week.", "vars": {"goal": 500, "weekly": 120, "jar": 240, "w": 4}, "screen": []}, {"line": 6, "note": "240 + 120 = 360.", "vars": {"goal": 500, "weekly": 120, "jar": 360, "w": 4}, "screen": []}, {"line": 7, "note": "360 >= 500 is false. Not there yet. We reach the closing brace and go back up to line 2.", "vars": {"goal": 500, "weekly": 120, "jar": 360, "w": 4}, "screen": []}, {"line": 2, "note": "First the step part, w++: w becomes 5. Then the question: 5 <= 10 is true, so we go in.", "vars": {"goal": 500, "weekly": 120, "jar": 360, "w": 5}, "screen": []}, {"line": 3, "note": "5 == 3 is false. An ordinary week.", "vars": {"goal": 500, "weekly": 120, "jar": 360, "w": 5}, "screen": []}, {"line": 6, "note": "360 + 120 = 480.", "vars": {"goal": 500, "weekly": 120, "jar": 480, "w": 5}, "screen": []}, {"line": 7, "note": "480 >= 500 is false. Not there yet. We reach the closing brace and go back up to line 2.", "vars": {"goal": 500, "weekly": 120, "jar": 480, "w": 5}, "screen": []}, {"line": 2, "note": "First the step part, w++: w becomes 6. Then the question: 6 <= 10 is true, so we go in.", "vars": {"goal": 500, "weekly": 120, "jar": 480, "w": 6}, "screen": []}, {"line": 3, "note": "6 == 3 is false. An ordinary week.", "vars": {"goal": 500, "weekly": 120, "jar": 480, "w": 6}, "screen": []}, {"line": 6, "note": "480 + 120 = 600.", "vars": {"goal": 500, "weekly": 120, "jar": 600, "w": 6}, "screen": []}, {"line": 7, "note": "600 >= 500 is true. The goal is reached, so we go in.", "vars": {"goal": 500, "weekly": 120, "jar": 600, "w": 6}, "screen": []}, {"line": 8, "note": "Show the week number now, while the box w still exists.", "vars": {"goal": 500, "weekly": 120, "jar": 600, "w": 6}, "screen": ["Reached in week 6"]}, {"line": 9, "note": "break: leave the whole loop. Weeks 7 to 10 never happen. The next line is line 12.", "vars": {"goal": 500, "weekly": 120, "jar": 600, "w": 6}, "screen": ["Reached in week 6"]}, {"line": 12, "note": "The loop is over, and the box w is gone with it. The jar was made before the loop, so it is still here.", "vars": {"goal": 500, "weekly": 120, "jar": 600}, "screen": ["Reached in week 6", "In the jar: 600"]}]}</script></div>
+<h3>Part 3: the loop inside the loop</h3>
+<p>This one has many small steps. Do not hurry. Notice that <code>s</code> starts again at 1 for every row, while <code>row</code> stays still until all the stars are done.</p>
+<div class="trace"><script type="application/json">{"code": ["for (int row = 1; row <= 3; row++) {", "    int stars = row * weekly / 100;", "    System.out.print(\"Week \" + row + \" \");", "    for (int s = 1; s <= stars; s++) {", "        System.out.print(\"*\");", "    }", "    System.out.println();", "}"], "frames": [{"line": 1, "note": "row starts at 1. 1 <= 3 is true, so we go in.", "vars": {"weekly": 120, "row": 1}, "screen": []}, {"line": 2, "note": "1 x 120 = 120, and 120 / 100 keeps the whole part: 1.", "vars": {"weekly": 120, "row": 1, "stars": 1}, "screen": []}, {"line": 3, "note": "The name of this row. We stay on the same line.", "vars": {"weekly": 120, "row": 1, "stars": 1}, "screen": ["Week 1 "]}, {"line": 4, "note": "The inside loop starts fresh: s is 1. 1 <= 1 is true.", "vars": {"weekly": 120, "row": 1, "stars": 1, "s": 1}, "screen": ["Week 1 "]}, {"line": 5, "note": "One star, on the same line.", "vars": {"weekly": 120, "row": 1, "stars": 1, "s": 1}, "screen": ["Week 1 *"]}, {"line": 4, "note": "s++ makes s 2. 2 <= 1 is false. The inside loop is finished for this row.", "vars": {"weekly": 120, "row": 1, "stars": 1, "s": 2}, "screen": ["Week 1 *"]}, {"line": 7, "note": "Move to a new line, ready for the next row. Then back up to line 1.", "vars": {"weekly": 120, "row": 1, "stars": 1}, "screen": ["Week 1 *"]}, {"line": 1, "note": "row++ makes row 2. 2 <= 3 is true, so we go in.", "vars": {"weekly": 120, "row": 2, "stars": 1}, "screen": ["Week 1 *"]}, {"line": 2, "note": "2 x 120 = 240, and 240 / 100 keeps the whole part: 2.", "vars": {"weekly": 120, "row": 2, "stars": 2}, "screen": ["Week 1 *"]}, {"line": 3, "note": "The name of this row. We stay on the same line.", "vars": {"weekly": 120, "row": 2, "stars": 2}, "screen": ["Week 1 *", "Week 2 "]}, {"line": 4, "note": "The inside loop starts fresh: s is 1. 1 <= 2 is true.", "vars": {"weekly": 120, "row": 2, "stars": 2, "s": 1}, "screen": ["Week 1 *", "Week 2 "]}, {"line": 5, "note": "One star, on the same line.", "vars": {"weekly": 120, "row": 2, "stars": 2, "s": 1}, "screen": ["Week 1 *", "Week 2 *"]}, {"line": 4, "note": "s++ makes s 2. 2 <= 2 is true.", "vars": {"weekly": 120, "row": 2, "stars": 2, "s": 2}, "screen": ["Week 1 *", "Week 2 *"]}, {"line": 5, "note": "One star, on the same line.", "vars": {"weekly": 120, "row": 2, "stars": 2, "s": 2}, "screen": ["Week 1 *", "Week 2 **"]}, {"line": 4, "note": "s++ makes s 3. 3 <= 2 is false. The inside loop is finished for this row.", "vars": {"weekly": 120, "row": 2, "stars": 2, "s": 3}, "screen": ["Week 1 *", "Week 2 **"]}, {"line": 7, "note": "Move to a new line, ready for the next row. Then back up to line 1.", "vars": {"weekly": 120, "row": 2, "stars": 2}, "screen": ["Week 1 *", "Week 2 **"]}, {"line": 1, "note": "row++ makes row 3. 3 <= 3 is true, so we go in.", "vars": {"weekly": 120, "row": 3, "stars": 2}, "screen": ["Week 1 *", "Week 2 **"]}, {"line": 2, "note": "3 x 120 = 360, and 360 / 100 keeps the whole part: 3.", "vars": {"weekly": 120, "row": 3, "stars": 3}, "screen": ["Week 1 *", "Week 2 **"]}, {"line": 3, "note": "The name of this row. We stay on the same line.", "vars": {"weekly": 120, "row": 3, "stars": 3}, "screen": ["Week 1 *", "Week 2 **", "Week 3 "]}, {"line": 4, "note": "The inside loop starts fresh: s is 1. 1 <= 3 is true.", "vars": {"weekly": 120, "row": 3, "stars": 3, "s": 1}, "screen": ["Week 1 *", "Week 2 **", "Week 3 "]}, {"line": 5, "note": "One star, on the same line.", "vars": {"weekly": 120, "row": 3, "stars": 3, "s": 1}, "screen": ["Week 1 *", "Week 2 **", "Week 3 *"]}, {"line": 4, "note": "s++ makes s 2. 2 <= 3 is true.", "vars": {"weekly": 120, "row": 3, "stars": 3, "s": 2}, "screen": ["Week 1 *", "Week 2 **", "Week 3 *"]}, {"line": 5, "note": "One star, on the same line.", "vars": {"weekly": 120, "row": 3, "stars": 3, "s": 2}, "screen": ["Week 1 *", "Week 2 **", "Week 3 **"]}, {"line": 4, "note": "s++ makes s 3. 3 <= 3 is true.", "vars": {"weekly": 120, "row": 3, "stars": 3, "s": 3}, "screen": ["Week 1 *", "Week 2 **", "Week 3 **"]}, {"line": 5, "note": "One star, on the same line.", "vars": {"weekly": 120, "row": 3, "stars": 3, "s": 3}, "screen": ["Week 1 *", "Week 2 **", "Week 3 ***"]}, {"line": 4, "note": "s++ makes s 4. 4 <= 3 is false. The inside loop is finished for this row.", "vars": {"weekly": 120, "row": 3, "stars": 3, "s": 4}, "screen": ["Week 1 *", "Week 2 **", "Week 3 ***"]}, {"line": 7, "note": "Move to a new line, ready for the next row. Then back up to line 1.", "vars": {"weekly": 120, "row": 3, "stars": 3}, "screen": ["Week 1 *", "Week 2 **", "Week 3 ***"]}, {"line": 1, "note": "row++ makes row 4. 4 <= 3 is false. The outside loop is finished, and so is the program.", "vars": {"weekly": 120, "row": 4}, "screen": ["Week 1 *", "Week 2 **", "Week 3 ***"]}]}</script></div>
+<h3>An edge case: the goal is 0</h3>
+<p>Suppose you already have the earphones, and the goal is 0. This is part 1 again:</p>
+<div class="trace"><script type="application/json">{"code": ["while (saved < goal) {", "    week++;", "    saved = saved + weekly;", "    System.out.println(\"Week \" + week + \": \" + saved);", "}", "System.out.println(\"Goal reached in \" + week + \" weeks\");"], "frames": [{"line": 1, "note": "The very first question: 0 < 0 is false. We do not go in. Java jumps to the first line after the closing brace.", "vars": {"goal": 0, "weekly": 120, "saved": 0, "week": 0}, "screen": []}, {"line": 6, "note": "week still holds 0, because the box was made before the loop.", "vars": {"goal": 0, "weekly": 120, "saved": 0, "week": 0}, "screen": ["Goal reached in 0 weeks"]}]}</script></div>
+<p>The body never ran. Zero turns is a perfectly good number of turns. The real program says the same:</p>
+<div class="out"><span>What you will see</span><pre>Goal reached in 0 weeks</pre></div>
+<p><b>Do one on paper.</b> Goal 700, weekly 250. Make a column for each box and use part 1. You should ask the question 4 times and finish with <code>saved</code> = 750 and "Goal reached in 3 weeks".</p>
+</section>
+<section id="breaks"><h2>What goes wrong, and why</h2>
+<h3>The loop that never ends</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int saved = 0;</span></pre><p>An empty jar.</p></div><div class="row"><pre><span class="ln"><i>2</i>int turns = 0;</span></pre><p>A counter, only for our safety. See line 6.</p></div><div class="row"><pre><span class="ln"><i>3</i>while (saved &lt; goal) {</span></pre><p>Is 0 less than 500? Yes. And it will be yes every time.</p></div><div class="row"><pre><span class="ln"><i>4</i>    System.out.println(&quot;Saved so far: &quot; + saved);</span></pre><p>Shows the jar. Nothing in this body changes <code>saved</code>. That is the mistake.</p></div><div class="row"><pre><span class="ln"><i>5</i>    turns++;</span></pre><p>Counts the turns.</p></div><div class="row"><pre><span class="ln"><i>6</i>    if (turns == 4) {</span><span class="ln"><i>7</i>        System.out.println(&quot;Stopped by hand&quot;);</span><span class="ln"><i>8</i>        break;</span><span class="ln"><i>9</i>    }</span><span class="ln"><i>10</i>}</span></pre><p>I added this so that the program stops on this page. Without it, the same line would be printed without end.</p></div></div>
+<div class="out"><span>What you will see</span><pre>Saved so far: 0
+Saved so far: 0
+Saved so far: 0
+Saved so far: 0
+Stopped by hand</pre></div>
+<p>This is called an <b>infinite loop</b>. If it happens to you, nothing is broken. Click in the terminal and press <b>Control + C</b> to stop the program. Then ask: which line in the body brings the answer closer to "no"?</p>
+<h3>One turn too few</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int count = 0;</span></pre><p>Counts how many times the body runs.</p></div><div class="row"><pre><span class="ln"><i>2</i>for (int w = 1; w &lt; 5; w++) {</span></pre><p>We wanted 5 weeks, but wrote <code>&lt;</code> and not <code>&lt;=</code>. When <code>w</code> is 5, the question "is 5 less than 5?" gives false.</p></div><div class="row"><pre><span class="ln"><i>3</i>    count++;</span><span class="ln"><i>4</i>}</span></pre><p>Counts one turn.</p></div><div class="row"><pre><span class="ln"><i>5</i>System.out.println(count);</span></pre><p>Shows the count.</p></div></div>
+<div class="out"><span>What you will see</span><pre>4</pre></div>
+<p>This is an <b>off-by-one</b> mistake. To check a loop, ask two things: what is the first value of <code>w</code> that goes in, and what is the last? From 1 with <code>&lt;= 5</code> it is 1 to 5, so 5 turns. From 0 with <code>&lt; 5</code> it is 0 to 4, also 5 turns. In general, counting from a up to and including b takes <b>b − a + 1</b> turns. From 3 to 7 it is 7 − 3 + 1 = 5: that is 3, 4, 5, 6, 7.</p>
+<h3>Waiting for an exact value that never comes</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int saved = 0;</span></pre><p>An empty jar.</p></div><div class="row"><pre><span class="ln"><i>2</i>while (saved != goal) {</span></pre><p>"As long as it is not exactly 500." That sounds sensible.</p></div><div class="row"><pre><span class="ln"><i>3</i>    saved = saved + 120;</span></pre><p>But we move in steps of 120.</p></div><div class="row"><pre><span class="ln"><i>4</i>    System.out.println(saved);</span></pre><p>Shows the jar on every turn.</p></div><div class="row"><pre><span class="ln"><i>5</i>    if (saved &gt; 700) {</span><span class="ln"><i>6</i>        System.out.println(&quot;It jumped over 500&quot;);</span><span class="ln"><i>7</i>        break;</span><span class="ln"><i>8</i>    }</span><span class="ln"><i>9</i>}</span></pre><p>Again a safety stop for this page.</p></div></div>
+<div class="out"><span>What you will see</span><pre>120
+240
+360
+480
+600
+720
+It jumped over 500</pre></div>
+<p>480 is not 500, and 600 is not 500 either. The loop walks past the goal and keeps going. Ask with <code>&lt;</code>, which stays "no" once you have passed the goal.</p>
+<h3>A semicolon in the wrong place</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>for (int w = 1; w &lt;= 10; w++); {</span></pre><p>Look at the <code>;</code> just before the <code>{</code>. It ends the loop right there. So the loop repeats "nothing" ten times.</p></div><div class="row"><pre><span class="ln"><i>2</i>    jar = jar + 120;</span><span class="ln"><i>3</i>}</span></pre><p>These lines no longer belong to the loop. They run once.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(jar);</span></pre><p>We hoped for 1200.</p></div></div>
+<div class="out"><span>What you will see</span><pre>120</pre></div>
+<p>Java does not complain, because a loop with an empty body is allowed. After <code>for (…)</code> and <code>while (…)</code> there should be a <code>{</code>, never a <code>;</code>.</p>
+</section>
+<section id="cost"><h2>How much work is it?</h2>
+<p>Now the work can grow, and this is new. In lessons 003 and 004 the number of steps was fixed. A loop does its body once for every turn.</p>
+<table><tr><th>Loop</th><th>3 weeks</th><th>1,000 weeks</th><th>1,000,000 weeks</th></tr>
+<tr><td>one loop: the body runs</td><td>3 times</td><td>1,000 times</td><td>1,000,000 times</td></tr>
+<tr><td>the question is asked</td><td>4 times</td><td>1,001 times</td><td>1,000,001 times</td></tr>
+<tr><td>a loop inside a loop, each with that many turns</td><td>9 times</td><td>1,000,000 times</td><td>1,000,000,000,000 times</td></tr></table>
+<p>Look at the last row. For every turn of the outside loop, the inside loop runs completely. So we <b>multiply</b>: 3 × 3 = 9. That grows very quickly. Lesson 011 is all about counting such steps.</p>
+<p>Memory does not grow. The same few boxes are used again on every turn.</p>
+</section>
+<section id="again"><h2>Now build it on your own</h2>
+<p>Empty the file and build it again from the plans, or from this list:</p>
+<ol><li>Store the goal and the weekly amount. Start the jar and the week count at 0.</li><li>As long as the jar is below the goal: count a week, add the money, show both.</li><li>After the loop, show how many weeks it took.</li><li>Start a second jar. Count from week 1 to week 10.</li><li>In week 3, skip the rest of the turn.</li><li>Otherwise add the money. If the goal is reached, say so and leave the loop.</li><li>Show what is in the second jar.</li><li>For three rows: work out the stars, show the name, repeat one star that many times, then go to a new line.</li></ol>
+<details><summary>The whole program, to compare after you finish yours</summary><pre class="full">public class Savings {
+    public static void main(String[] args) {
+        int goal = 500;
+        int weekly = 120;
+        int saved = 0;
+        int week = 0;
+        while (saved &lt; goal) {
+            week++;
+            saved = saved + weekly;
+            System.out.println(&quot;Week &quot; + week + &quot;: &quot; + saved);
+        }
+        System.out.println(&quot;Goal reached in &quot; + week + &quot; weeks&quot;);
+        int jar = 0;
+        for (int w = 1; w &lt;= 10; w++) {
+            if (w == 3) {
+                continue;
+            }
+            jar = jar + weekly;
+            if (jar &gt;= goal) {
+                System.out.println(&quot;Reached in week &quot; + w);
+                break;
+            }
+        }
+        System.out.println(&quot;In the jar: &quot; + jar);
+        for (int row = 1; row &lt;= 3; row++) {
+            int stars = row * weekly / 100;
+            System.out.print(&quot;Week &quot; + row + &quot; &quot;);
+            for (int s = 1; s &lt;= stars; s++) {
+                System.out.print(&quot;*&quot;);
+            }
+            System.out.println();
+        }
+    }
+}
+</pre></details>
+</section>
+<section id="change"><h2>Change it yourself</h2>
+<p><b>Change 1.</b> Count down before a sale: show 5, 4, 3, 2, 1 and then "Sale!".</p>
+<details><summary>How to think about it</summary><p>A loop can also walk downwards. All three parts of the <code>for</code> turn around: start at the top, continue while we are still at 1 or above, and take one away each turn. <code>for (int n = 5; n &gt;= 1; n--)</code>. <code>n--</code> means <code>n = n - 1</code>. "Sale!" comes after the <code>}</code>, because it is shown only once.</p></details>
+<p><b>Change 2.</b> Every 4th week you put in ₹50 extra.</p>
+<details><summary>How to think about it</summary><p>Weeks 4, 8 and 12 have something in common: divided by 4, they leave nothing over. So inside the first loop, after the usual money, ask <code>if (week % 4 == 0) { saved = saved + 50; }</code>. With the goal of 500, the jar then holds 530 after week 4, so you finish one week earlier.</p></details>
+<p><b>Change 3.</b> Protect the first loop from a weekly amount of 0.</p>
+<details><summary>How to think about it</summary><p>If <code>weekly</code> is 0, the jar never grows and the loop never ends. The loop itself cannot see this, so ask <b>before</b> it: <code>if (weekly &lt;= 0)</code>, show "This will never reach the goal", and put the whole loop in the <code>else</code> part. We use <code>&lt;=</code>, because a negative amount would never get there either.</p></details>
+</section>
+<section id="words"><h2>Words to keep</h2>
+<dl><dt>Loop</dt><dd>Steps that are written once and repeated.</dd><dt>Iteration</dt><dd>One turn of a loop.</dd><dt>while</dt><dd>Repeat as long as the condition is true.</dd><dt>for</dt><dd>A counting loop with start, question and step in one line.</dd><dt>break</dt><dd>Leave the whole loop now.</dd><dt>continue</dt><dd>Leave only this turn and go to the next one.</dd><dt>Off by one</dt><dd>A loop with one turn too many or too few.</dd></dl>
+<p><b>Next:</b> our <code>main</code> is getting long and does three different jobs. Lesson 006 gives each job its own small machine, called a function.</p>
+</section>
+<p class="key"><a href="practice.html">Practice what you learned: 3 problems</a></p><label class="got"><input type="checkbox" id="got"> I understand this and built it myself</label></main>
+<footer><a href="../004/lesson.html">← 004</a><a href="../006/lesson.html">006 →</a></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

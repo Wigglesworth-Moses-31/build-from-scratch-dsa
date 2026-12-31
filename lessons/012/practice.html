@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>012 practice</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body><header><a href="../../index.html">All lessons</a> · <a href="lesson.html">Back to lesson 012</a>
+<h1><small>012</small> Practice: How work grows: Big-O</h1></header><main><p>Read each question and try it on an empty file first. Take as long as you like. Being stuck for a while is part of learning, not a sign that something is wrong. Open the solution when you have a plan of your own, or when you want help making one.</p>
+<p>The question comes twice. First as a small story, and then as an <b>exact statement</b> in a box: what goes in, what must come out, and the <b>constraints</b>. These are promises about the input: how small and how large it can be. The sign &le; means "is at most", so 1 &le; n &le; 20 says that n is at least 1 and at most 20. The samples are for trying out your program.</p>
+<ol><li><a href="#P009">Comparing two algorithms by their steps</a></li></ol><section class="prob" id="P009"><h2>Comparing two algorithms by their steps</h2><p class="from">P009</p><div class="ask">
+<p>A savings app: on day 1 you save 1 rupee, on day 2 it is 2 rupees, on day 3 it is 3, and so on. Asha and Ravi each write a program that adds this up.</p>
+<ul><li><b>Asha's program</b> puts in every single coin on its own. One step for each coin.</li><li><b>Ravi's program</b> puts in the whole amount of a day at once. One step for each day.</li></ul>
+<p>Asha has a new computer, which needs 1 nanosecond for a step. Ravi has a very old phone, which needs 100. They try it with 100 days, and Asha's clock shows less time. She says: "My program is better." Is she right?</p>
+<p>Write a program that counts the steps of both, and also shows how many nanoseconds each one needs. For 3 days it is 6 steps for Asha (1 + 2 + 3) and 3 for Ravi.</p>
+<div class="spec">
+<p><b>Function:</b> <code>static long ashaSteps(int days)</code> and <code>static long raviSteps(int days)</code></p>
+<p><b>Input:</b> one whole number, how many days are saved.</p>
+<p><b>Output:</b> how many steps Asha's program takes, one for each coin, and how many Ravi's takes, one for each day. The samples also show the time: 1 nanosecond for each of Asha's steps, 100 for each of Ravi's.</p>
+<p><b>Constraints:</b></p><ul><li>0 &le; days &le; 10,000</li></ul>
+<table><tr><th>Sample input</th><th>Sample output</th><th>Why</th></tr><tr><td><code>days = 3</code></td><td><code>steps 6 and 3, nanoseconds 6 and 300</code></td><td>1 + 2 + 3 = 6 coins, and 3 days.</td></tr><tr><td><code>days = 100</code></td><td><code>steps 5050 and 100, nanoseconds 5050 and 10000</code></td><td>Here Asha's clock shows less time.</td></tr><tr><td><code>days = 10000</code></td><td><code>steps 50005000 and 10000, nanoseconds 50005000 and 1000000</code></td><td>Here it shows far more.</td></tr><tr><td><code>days = 0</code></td><td><code>steps 0 and 0, nanoseconds 0 and 0</code></td><td>No day, no step.</td></tr></table>
+</div></div>
+<details><summary>Show me how to think about it, then the solution</summary>
+<h3>The thinking</h3>
+<p>The clock measures <b>two</b> things at once: the program and the machine. Swap the two devices, and the clock says something different, although nobody has changed a line of the programs. The number of steps, on the other hand, stays the same on every device.</p>
+<p>So count the steps:</p>
+<ul><li>Ravi: one for each day. For n days that is n, so <b>O(n)</b>.</li><li>Asha: 1 + 2 + 3 + … + n. That is the staircase from lesson 011: two of them make a rectangle with n rows and n + 1 columns, so n × (n + 1) / 2. The part that grows quickest is n², so <b>O(n²)</b>.</li></ul>
+<p>What does the faster computer do? It makes each step 100 times cheaper. That is a fixed number. But Asha's steps for each day grow and grow: with n days, she has about n / 2 times as many steps as Ravi. As soon as n / 2 gets larger than 100, her computer is no help any more.</p>
+<p>We can even say exactly when they are equal: n × (n + 1) / 2 = 100 × n. Divide both sides by n: (n + 1) / 2 = 100, so n = 199. The program will show whether that is true.</p>
+<h3>The plan</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE ashaSteps(days)</span><span class="ln"><i>2</i>  SET steps TO 0</span></pre><p>A counter, as in lesson 011.</p></div><div class="row"><pre><span class="ln"><i>3</i>  FOR EACH day FROM 1 TO days</span><span class="ln"><i>4</i>    FOR EACH coin FROM 1 TO day</span></pre><p>On day 5 there are 5 coins. So the inside loop depends on the outside one.</p></div><div class="row"><pre><span class="ln"><i>5</i>      SET steps TO steps + 1</span></pre><p>One coin, one step.</p></div><div class="row"><pre><span class="ln"><i>6</i>  GIVE BACK steps</span></pre><p>The number for Asha.</p></div><div class="row"><pre><span class="ln"><i>7</i> </span><span class="ln"><i>8</i>DEFINE raviSteps(days)</span><span class="ln"><i>9</i>  SET steps TO 0</span><span class="ln"><i>10</i>  FOR EACH day FROM 1 TO days</span></pre><p>Only one loop.</p></div><div class="row"><pre><span class="ln"><i>11</i>    SET steps TO steps + 1</span></pre><p>The whole amount of the day at once.</p></div><div class="row"><pre><span class="ln"><i>12</i>  GIVE BACK steps</span></pre><p>The number for Ravi.</p></div><div class="row"><pre><span class="ln"><i>13</i> </span><span class="ln"><i>14</i>DEFINE compare(days)</span><span class="ln"><i>15</i>  SET asha TO CALL ashaSteps(days)</span><span class="ln"><i>16</i>  SET ravi TO CALL raviSteps(days)</span></pre><p>Both do the same job, with the same number of days.</p></div><div class="row"><pre><span class="ln"><i>17</i>  SHOW both numbers of steps</span></pre><p>This tells us something about the <b>programs</b>.</p></div><div class="row"><pre><span class="ln"><i>18</i>  SHOW asha x 1 and ravi x 100 nanoseconds</span></pre><p>This tells us something about programs <b>and</b> devices. What a step costs is just a fixed number in front.</p></div></div>
+<h3>The Java</h3>
+<div class="code"><div class="fn">Type this into Race.java</div><div class="row"><pre><span class="ln"><i>1</i>static long ashaSteps(int days) {</span><span class="ln"><i>2</i>    long steps = 0;</span></pre><p><code>long</code>, because this number becomes large quickly.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int day = 1; day &lt;= days; day++) {</span></pre><p>Each day.</p></div><div class="row"><pre><span class="ln"><i>4</i>        for (int coin = 1; coin &lt;= day; coin++) {</span></pre><p>As many turns as there are coins on this day.</p></div><div class="row"><pre><span class="ln"><i>5</i>            steps++;</span><span class="ln"><i>6</i>        }</span><span class="ln"><i>7</i>    }</span></pre><p>One step.</p></div><div class="row"><pre><span class="ln"><i>8</i>    return steps;</span><span class="ln"><i>9</i>}</span></pre><p>The count.</p></div></div>
+<p class="say">Go through every coin of every day.</p>
+<div class="code"><div class="fn">Type this into Race.java</div><div class="row"><pre><span class="ln"><i>1</i>static long raviSteps(int days) {</span><span class="ln"><i>2</i>    long steps = 0;</span></pre><p>The same beginning.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int day = 1; day &lt;= days; day++) {</span></pre><p>Each day.</p></div><div class="row"><pre><span class="ln"><i>4</i>        steps++;</span><span class="ln"><i>5</i>    }</span></pre><p>One step, no matter how large the amount is.</p></div><div class="row"><pre><span class="ln"><i>6</i>    return steps;</span><span class="ln"><i>7</i>}</span></pre><p>The count.</p></div></div>
+<p class="say">Go through every day.</p>
+<div class="code"><div class="fn">Type this into Race.java</div><div class="row"><pre><span class="ln"><i>1</i>static void compare(int days) {</span></pre><p>For any number of days.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long asha = ashaSteps(days);</span><span class="ln"><i>3</i>    long ravi = raviSteps(days);</span></pre><p>Count.</p></div><div class="row"><pre><span class="ln"><i>4</i>    System.out.println(days + &quot; days&quot;);</span><span class="ln"><i>5</i>    System.out.println(&quot;  steps: Asha &quot; + asha + &quot;, Ravi &quot; + ravi);</span></pre><p>The heading, and the steps.</p></div><div class="row"><pre><span class="ln"><i>6</i>    System.out.println(&quot;  nanoseconds: Asha &quot; + asha * 1 + &quot;, Ravi &quot; + ravi * 100);</span><span class="ln"><i>7</i>}</span></pre><p>The two devices: 1 and 100 nanoseconds for each step. The multiplication comes before the joining with <code>+</code>.</p></div></div>
+<p class="say">Show the steps, and what the clocks would say.</p>
+<div class="code"><div class="fn">Type this into Race.java</div><div class="row"><pre><span class="ln"><i>1</i>compare(3);</span></pre><p>Small enough to check by hand.</p></div><div class="row"><pre><span class="ln"><i>2</i>compare(100);</span></pre><p>What the two of them have tried.</p></div><div class="row"><pre><span class="ln"><i>3</i>compare(199);</span></pre><p>The point that we have worked out.</p></div><div class="row"><pre><span class="ln"><i>4</i>compare(10000);</span></pre><p>A long time.</p></div></div>
+<p class="say">Four races, from short to long.</p>
+<div class="out"><span>What you will see</span><pre>3 days
+  steps: Asha 6, Ravi 3
+  nanoseconds: Asha 6, Ravi 300
+100 days
+  steps: Asha 5050, Ravi 100
+  nanoseconds: Asha 5050, Ravi 10000
+199 days
+  steps: Asha 19900, Ravi 199
+  nanoseconds: Asha 19900, Ravi 19900
+10000 days
+  steps: Asha 50005000, Ravi 10000
+  nanoseconds: Asha 50005000, Ravi 1000000</pre></div>
+<p>At 100 days, Asha's clock really shows half as much. At 199 days, both are equal, just as we worked out. And at 10,000 days, Ravi's old phone is about 50 times as fast as Asha's new computer. So Asha is <b>not</b> right: her computer is better, but Ravi's program is.</p>
+<h3>Dry run</h3>
+<div class="trace"><script type="application/json">{"code": ["static long ashaSteps(int days) {", "    long steps = 0;", "    for (int day = 1; day <= days; day++) {", "        for (int coin = 1; coin <= day; coin++) {", "            steps++;", "        }", "    }", "    return steps;", "}", "", "static long raviSteps(int days) {", "    long steps = 0;", "    for (int day = 1; day <= days; day++) {", "        steps++;", "    }", "    return steps;", "}", "", "static void compare(int days) {", "    long asha = ashaSteps(days);", "    long ravi = raviSteps(days);", "    System.out.println(days + \" days\");", "    System.out.println(\"  steps: Asha \" + asha + \", Ravi \" + ravi);", "    System.out.println(\"  nanoseconds: Asha \" + asha * 1 + \", Ravi \" + ravi * 100);", "}"], "frames": [{"line": 19, "note": "A small race, with 3 days.", "vars": {"compare: days": 3}, "screen": []}, {"line": 20, "note": "First count Asha's steps.", "vars": {"compare: days": 3}, "screen": []}, {"line": 1, "note": "Asha's way: put in every coin on its own.", "vars": {"compare: days": 3, "days": 3}, "screen": []}, {"line": 2, "note": "Nothing done yet.", "vars": {"compare: days": 3, "days": 3, "steps": 0}, "screen": []}, {"line": 3, "note": "1 <= 3 is true. On day 1, there is 1 coin.", "vars": {"compare: days": 3, "days": 3, "steps": 0, "day": 1}, "screen": []}, {"line": 4, "note": "1 <= 1 is true.", "vars": {"compare: days": 3, "days": 3, "steps": 0, "day": 1, "coin": 1}, "screen": []}, {"line": 5, "note": "Coin 1 of day 1 goes in.", "vars": {"compare: days": 3, "days": 3, "steps": 1, "day": 1, "coin": 1}, "screen": []}, {"line": 4, "note": "2 <= 1 is false. This day is finished.", "vars": {"compare: days": 3, "days": 3, "steps": 1, "day": 1, "coin": 2}, "screen": []}, {"line": 3, "note": "2 <= 3 is true. On day 2, there are 2 coins.", "vars": {"compare: days": 3, "days": 3, "steps": 1, "day": 2}, "screen": []}, {"line": 4, "note": "1 <= 2 is true.", "vars": {"compare: days": 3, "days": 3, "steps": 1, "day": 2, "coin": 1}, "screen": []}, {"line": 5, "note": "Coin 1 of day 2 goes in.", "vars": {"compare: days": 3, "days": 3, "steps": 2, "day": 2, "coin": 1}, "screen": []}, {"line": 4, "note": "2 <= 2 is true.", "vars": {"compare: days": 3, "days": 3, "steps": 2, "day": 2, "coin": 2}, "screen": []}, {"line": 5, "note": "Coin 2 of day 2 goes in.", "vars": {"compare: days": 3, "days": 3, "steps": 3, "day": 2, "coin": 2}, "screen": []}, {"line": 4, "note": "3 <= 2 is false. This day is finished.", "vars": {"compare: days": 3, "days": 3, "steps": 3, "day": 2, "coin": 3}, "screen": []}, {"line": 3, "note": "3 <= 3 is true. On day 3, there are 3 coins.", "vars": {"compare: days": 3, "days": 3, "steps": 3, "day": 3}, "screen": []}, {"line": 4, "note": "1 <= 3 is true.", "vars": {"compare: days": 3, "days": 3, "steps": 3, "day": 3, "coin": 1}, "screen": []}, {"line": 5, "note": "Coin 1 of day 3 goes in.", "vars": {"compare: days": 3, "days": 3, "steps": 4, "day": 3, "coin": 1}, "screen": []}, {"line": 4, "note": "2 <= 3 is true.", "vars": {"compare: days": 3, "days": 3, "steps": 4, "day": 3, "coin": 2}, "screen": []}, {"line": 5, "note": "Coin 2 of day 3 goes in.", "vars": {"compare: days": 3, "days": 3, "steps": 5, "day": 3, "coin": 2}, "screen": []}, {"line": 4, "note": "3 <= 3 is true.", "vars": {"compare: days": 3, "days": 3, "steps": 5, "day": 3, "coin": 3}, "screen": []}, {"line": 5, "note": "Coin 3 of day 3 goes in.", "vars": {"compare: days": 3, "days": 3, "steps": 6, "day": 3, "coin": 3}, "screen": []}, {"line": 4, "note": "4 <= 3 is false. This day is finished.", "vars": {"compare: days": 3, "days": 3, "steps": 6, "day": 3, "coin": 4}, "screen": []}, {"line": 3, "note": "4 <= 3 is false.", "vars": {"compare: days": 3, "days": 3, "steps": 6, "day": 4}, "screen": []}, {"line": 8, "note": "1 + 2 + 3 = 6 steps.", "vars": {"compare: days": 3, "days": 3, "steps": 6}, "screen": []}, {"line": 20, "note": "6 goes into the box.", "vars": {"compare: days": 3, "compare: asha": 6}, "screen": []}, {"line": 21, "note": "Now Ravi's steps.", "vars": {"compare: days": 3, "compare: asha": 6}, "screen": []}, {"line": 11, "note": "Ravi's way: put in the whole amount of a day at once.", "vars": {"compare: days": 3, "compare: asha": 6, "days": 3}, "screen": []}, {"line": 12, "note": "Nothing done yet.", "vars": {"compare: days": 3, "compare: asha": 6, "days": 3, "steps": 0}, "screen": []}, {"line": 13, "note": "1 <= 3 is true.", "vars": {"compare: days": 3, "compare: asha": 6, "days": 3, "steps": 0, "day": 1}, "screen": []}, {"line": 14, "note": "Day 1, in one go.", "vars": {"compare: days": 3, "compare: asha": 6, "days": 3, "steps": 1, "day": 1}, "screen": []}, {"line": 13, "note": "2 <= 3 is true.", "vars": {"compare: days": 3, "compare: asha": 6, "days": 3, "steps": 1, "day": 2}, "screen": []}, {"line": 14, "note": "Day 2, in one go.", "vars": {"compare: days": 3, "compare: asha": 6, "days": 3, "steps": 2, "day": 2}, "screen": []}, {"line": 13, "note": "3 <= 3 is true.", "vars": {"compare: days": 3, "compare: asha": 6, "days": 3, "steps": 2, "day": 3}, "screen": []}, {"line": 14, "note": "Day 3, in one go.", "vars": {"compare: days": 3, "compare: asha": 6, "days": 3, "steps": 3, "day": 3}, "screen": []}, {"line": 13, "note": "4 <= 3 is false.", "vars": {"compare: days": 3, "compare: asha": 6, "days": 3, "steps": 3, "day": 4}, "screen": []}, {"line": 16, "note": "3 steps.", "vars": {"compare: days": 3, "compare: asha": 6, "days": 3, "steps": 3}, "screen": []}, {"line": 21, "note": "3 goes into the box.", "vars": {"compare: days": 3, "compare: asha": 6, "compare: ravi": 3}, "screen": []}, {"line": 22, "note": "The heading.", "vars": {"compare: days": 3, "compare: asha": 6, "compare: ravi": 3}, "screen": ["3 days"]}, {"line": 23, "note": "The honest comparison.", "vars": {"compare: days": 3, "compare: asha": 6, "compare: ravi": 3}, "screen": ["3 days", "  steps: Asha 6, Ravi 3"]}, {"line": 24, "note": "And what the two clocks would show: 6 x 1 and 3 x 100.", "vars": {"compare: days": 3, "compare: asha": 6, "compare: ravi": 3}, "screen": ["3 days", "  steps: Asha 6, Ravi 3", "  nanoseconds: Asha 6, Ravi 300"]}]}</script></div>
+<p>Try it on paper with 4 days. You should get 10 steps for Asha and 4 for Ravi, and 10 and 400 nanoseconds.</p>
+<p class="limits">For 10,000 days, Asha's program takes 50,005,000 steps. Your computer can really count them one by one in a moment. For 1,000,000 days it would be 500,000,500,000 steps, and you would wait for minutes. That number would not fit in an <code>int</code> either, so the steps are counted in a <code>long</code>.</p>
+<p class="cost">Asha O(n²), Ravi O(n). For 1,000,000 days, it is 500,000,500,000 steps against 1,000,000. Both use only a few boxes. There is a third way, by the way: n × (n + 1) / 2 directly, which is O(1).</p>
+<h3>Watch out for</h3>
+<ul><li><b>The clock is not useless.</b> It tells you whether <b>your</b> program is fast enough on <b>your</b> device. But if you want to compare two programs, count steps, or measure both on the same device and with several sizes.</li><li><b>A single small test</b> proves little. Up to 198 days, Asha's clock wins every time. Only when you make n larger does the picture change.</li></ul>
+</details></section>
+</main>
+<footer><a href="lesson.html">← Lesson 012</a><span></span></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

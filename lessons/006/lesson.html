@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>006 Functions: small machines</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body data-lesson="006"><header><a href="../../index.html">All lessons</a><p>Part 1: How a computer runs your program</p>
+<h1><small>006</small> Functions: small machines</h1></header>
+<main><section id="problem"><h2>The everyday problem</h2>
+<p>Four friends have dinner. The bill is ₹1,250, and they add a 10% tip. Then three of them share a taxi for ₹380. Your app must say what each person pays, down to the last rupee.</p>
+<p>You could write the splitting steps for dinner, and then write them all again for the taxi. Then the film tickets, then the groceries. If you later find a mistake in the splitting, you have to correct it in every copy, and it is easy to miss one.</p>
+<p>There is a second trouble. In lesson 005 our <code>main</code> did three different jobs in one long list. The longer such a list gets, the harder it is to see where one job ends and the next begins.</p>
+<p>We want to write a job <b>once</b>, give it a <b>name</b>, and then use it by name as often as we like.</p>
+</section>
+<section id="picture"><h2>Picture it</h2>
+<p>Think of a mixer in a kitchen. You put fruit in at the top, it does its work, and juice comes out. You do not need to think about the blades each time. Put in mangoes and you get mango juice. Put in oranges and you get orange juice. The machine is the same, only what you put in is different.</p>
+<figure><svg viewBox="0 0 760 130" width="760" role="img" aria-label="1250 and 10 go into a machine called withTip, and 1375 comes out">
+<g text-anchor="middle" font-size="16">
+<rect class="s-box" x="5" y="10" width="150" height="40" rx="8"/><text x="80" y="36">1250</text>
+<rect class="s-box" x="5" y="78" width="150" height="40" rx="8"/><text x="80" y="104">10</text>
+<rect class="s-hot" x="270" y="24" width="200" height="80" rx="8"/><text class="s-onhot" x="370" y="60">withTip</text><text class="s-onhot" x="370" y="84" font-size="13">works out the tip, adds it</text>
+<rect class="s-ok" x="590" y="42" width="150" height="44" rx="8"/><text x="665" y="70">1375</text>
+<path class="s-line" d="M158 30L264 52M254 45L265 52L252 56M158 98L264 78M252 74L265 78L255 86M474 64H584M577 58L585 64L577 70"/>
+<text class="s-soft" x="215" y="22" font-size="13">goes in</text><text class="s-soft" x="530" y="50" font-size="13">comes back</text></g></svg>
+<figcaption>Values go in, one value comes back. What happens inside belongs to the machine.</figcaption></figure>
+<p>In programming such a machine is called a <b>function</b>. In Java the word <b>method</b> is used for the same thing. You have already met one: <code>main</code>. And <code>println</code> is one that somebody else built for you.</p>
+<ul><li>Building the machine is <b>defining</b> the function. Nothing happens yet. A mixer on the shelf makes no juice.</li>
+<li>Pressing the button is <b>calling</b> it. Only now does it run.</li>
+<li>The labelled places where values go in are its <b>parameters</b>. The real values you put in are the <b>arguments</b>.</li>
+<li>What comes out is the <b>return value</b>.</li>
+<li>Some machines give nothing back. A doorbell only makes a sound. Java calls that <b>void</b>, which means "empty".</li></ul>
+</section>
+<section id="byhand"><h2>Follow it by hand</h2>
+<p>Let us use two machines for the dinner. The first adds the tip. The second says what one person pays. Watch who is working and who is waiting.</p>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "main wants to know what dinner costs with the tip. It does not know how to add a tip. The machine withTip does.", "rows": [{"label": "main's boxes", "cells": ["none yet"], "index": [""], "hot": []}]}, {"note": "main CALLS withTip and hands over two values, 1250 and 10. The machine puts them into its own two boxes. main waits.", "rows": [{"label": "main's boxes", "cells": ["none yet"], "index": [""], "hot": []}, {"label": "withTip's boxes", "cells": [1250, 10], "index": ["bill", "percent"], "hot": [0, 1]}]}, {"note": "The machine works: 1250 x 10 = 12500, and 12500 / 100 = 125. It keeps that in a box of its own.", "rows": [{"label": "main's boxes", "cells": ["none yet"], "index": [""], "hot": []}, {"label": "withTip's boxes", "cells": [1250, 10, 125], "index": ["bill", "percent", "tip"], "hot": [2]}]}, {"note": "It adds 1250 + 125 = 1375 and GIVES BACK 1375. The machine is finished, and its boxes are cleared away.", "rows": [{"label": "main's boxes", "cells": ["none yet"], "index": [""], "hot": []}]}, {"note": "main wakes up exactly where it was waiting. In place of the call there is now the value 1375. main puts it into the box dinner.", "rows": [{"label": "main's boxes", "cells": [1375], "index": ["dinner"], "hot": [0]}]}, {"note": "Next question: what does friend 1 of 4 pay? main calls shareOf with 1375, 4 and 1.", "rows": [{"label": "main's boxes", "cells": [1375], "index": ["dinner"], "hot": []}, {"label": "shareOf's boxes", "cells": [1375, 4, 1], "index": ["total", "friends", "person"], "hot": [0, 1, 2]}]}, {"note": "1375 / 4 = 343, and 3 rupees are left over. So the first 3 friends must pay one rupee more.", "rows": [{"label": "main's boxes", "cells": [1375], "index": ["dinner"], "hot": []}, {"label": "shareOf's boxes", "cells": [1375, 4, 1, 343, 3], "index": ["total", "friends", "person", "share", "extra"], "hot": [3, 4]}]}, {"note": "Is person 1 among the first 3? 1 <= 3, yes. It gives back 344.", "rows": [{"label": "main's boxes", "cells": [1375], "index": ["dinner"], "hot": []}]}, {"note": "The same machine again, now for person 4. 4 <= 3 is no, so it gives back 343. We did not have to build anything new, only hand over a different number.", "rows": [{"label": "main's boxes", "cells": [1375], "index": ["dinner"], "hot": []}, {"label": "shareOf's boxes", "cells": [1375, 4, 4, 343, 3], "index": ["total", "friends", "person", "share", "extra"], "hot": [2]}]}, {"note": "Check: 344 + 344 + 344 + 343 = 1375. Nothing is lost and nobody pays more than one rupee extra.", "rows": [{"label": "main's boxes", "cells": [1375], "index": ["dinner"], "hot": []}]}]}</script></div>
+<p>Two things to notice. First, <b>main waits</b>. While a machine works, the caller stands still, and then it goes on from exactly the same place. Second, each machine has its <b>own boxes</b>, and they are cleared away when it finishes. Only the value that was given back survives.</p>
+<p>Now compare the amount of writing. Copying the splitting steps for 10 bills means 10 copies to write and 10 copies to correct. With a machine there is one copy and 10 short calls.</p>
+</section>
+<section id="plan"><h2>The plan in pseudocode, before any Java</h2>
+<p>We need three new actions. <b>DEFINE name(inputs)</b> builds a machine and does not run it. <b>CALL name(values)</b> runs it. <b>GIVE BACK</b> hands over the result and ends the machine's work at once.</p>
+<p>We make three machines, one for each job, and then a short main plan that uses them.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE withTip(bill, percent)</span></pre><p>The bill and the percent are inputs, not fixed numbers. So the same machine works for any bill.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET tip TO bill x percent / 100</span></pre><p>"10 percent" means 10 out of every 100. So multiply first, then divide by 100. If we divided first, 10 / 100 would be 0 in whole numbers.</p></div><div class="row"><pre><span class="ln"><i>3</i>  GIVE BACK bill + tip</span></pre><p>The caller asked for the full amount, so that is what we hand over. We do not show it, because the caller may want to use it for something else.</p></div><div class="row"><pre><span class="ln"><i>4</i> </span><span class="ln"><i>5</i>DEFINE shareOf(total, friends, person)</span></pre><p>The answer depends on <b>which</b> person it is, so the person's number is an input too.</p></div><div class="row"><pre><span class="ln"><i>6</i>  SET share TO total / friends, whole part only</span></pre><p>The amount everybody pays for certain.</p></div><div class="row"><pre><span class="ln"><i>7</i>  SET extra TO what is left over</span></pre><p>The rupees that cannot be shared equally. They must not be lost.</p></div><div class="row"><pre><span class="ln"><i>8</i>  IF person is extra or less</span><span class="ln"><i>9</i>    GIVE BACK share + 1</span></pre><p>With 3 rupees left over, persons 1, 2 and 3 each take one. Giving back ends the machine, so line 10 is not reached for them.</p></div><div class="row"><pre><span class="ln"><i>10</i>  GIVE BACK share</span></pre><p>Only people above that number come this far, so no ELSE is needed.</p></div><div class="row"><pre><span class="ln"><i>11</i> </span><span class="ln"><i>12</i>DEFINE showSplit(name, total, friends)</span></pre><p>This machine's job is to show. It gives nothing back.</p></div><div class="row"><pre><span class="ln"><i>13</i>  SHOW name and total</span></pre><p>A title, so we know which bill this is.</p></div><div class="row"><pre><span class="ln"><i>14</i>  IF friends is 0 or less</span><span class="ln"><i>15</i>    SHOW &quot;Nobody to share with&quot;</span><span class="ln"><i>16</i>    STOP this machine here</span></pre><p>This check must come <b>before</b> the loop. For 0 friends there is no list, and the reader should see why.</p></div><div class="row"><pre><span class="ln"><i>17</i>  FOR EACH person FROM 1 TO friends</span><span class="ln"><i>18</i>    SHOW person and CALL shareOf(total, friends, person)</span></pre><p>One line for each person. This machine does not work out the share itself. It asks the machine that already knows how.</p></div><div class="row"><pre><span class="ln"><i>19</i> </span><span class="ln"><i>20</i>START</span></pre><p>The program begins here, although it is written last. The machines above are only ready and waiting.</p></div><div class="row"><pre><span class="ln"><i>21</i>  SET dinner TO CALL withTip(1250, 10)</span></pre><p>The call comes first and gives back 1375. Then that value goes into the box.</p></div><div class="row"><pre><span class="ln"><i>22</i>  CALL showSplit(&quot;Dinner&quot;, dinner, 4)</span></pre><p>We hand over the value we just received. This line must come after line 21.</p></div><div class="row"><pre><span class="ln"><i>23</i>  CALL showSplit(&quot;Taxi&quot;, 380, 3)</span><span class="ln"><i>24</i>STOP</span></pre><p>The second bill costs one line. That is the reward for building the machine.</p></div></div>
+<table><tr><th>In the plan</th><th>In Java</th></tr>
+<tr><td>DEFINE withTip(bill, percent)</td><td><code>static int withTip(int bill, int percent) { … }</code></td></tr>
+<tr><td>GIVE BACK bill + tip</td><td><code>return bill + tip;</code></td></tr>
+<tr><td>a machine that gives nothing back</td><td><code>static void showSplit(…) { … }</code></td></tr>
+<tr><td>STOP this machine here</td><td><code>return;</code> with no value</td></tr>
+<tr><td>SET dinner TO CALL withTip(1250, 10)</td><td><code>int dinner = withTip(1250, 10);</code></td></tr></table>
+</section>
+<section id="build"><h2>Build it, one piece at a time</h2>
+<pre class="cmd">mkdir -p ~/Study/DSA/Build_From_Scratch/my-code/006
+cd ~/Study/DSA/Build_From_Scratch/my-code/006
+touch BillSplitter.java
+open -a "Visual Studio Code" BillSplitter.java</pre>
+<h3>Piece 1: a machine that gives back a value</h3>
+<p>Write the class <code>BillSplitter</code>. Plan lines 1 to 3 go inside the class but <b>outside</b> <code>main</code>, above it. A function cannot be written inside another function.</p>
+<div class="code"><div class="fn">Type this into BillSplitter.java</div><div class="row"><pre><span class="ln"><i>1</i>static int withTip(int bill, int percent) {</span></pre><p>Read it from left to right. <code>static</code> is there because <code>main</code> is static, and a static function can directly call only other static ones. Lesson 008 explains the word. <code>int</code> says what kind of value comes <b>back</b>. <code>withTip</code> is the name. In the brackets are two parameters, each with its own type.</p></div><div class="row"><pre><span class="ln"><i>2</i>    int tip = bill * percent / 100;</span></pre><p><code>bill</code> and <code>percent</code> are ordinary boxes here, already filled by the caller. <code>tip</code> is a <b>local variable</b>: it belongs to this function, and nobody outside can see it.</p></div><div class="row"><pre><span class="ln"><i>3</i>    return bill + tip;</span><span class="ln"><i>4</i>}</span></pre><p><code>return</code> works out the value, hands it to the caller, and ends the function. The value must be an <code>int</code>, because line 1 promised one.</p></div></div>
+<p class="say">Give me a bill and a percentage. I work out the tip, add it, and hand you the full amount.</p>
+<p>Now use it, inside <code>main</code>. This is plan line 21, with a quick look at the answer:</p>
+<div class="code"><div class="fn">Type this into BillSplitter.java</div><div class="row"><pre><span class="ln"><i>1</i>int dinner = withTip(1250, 10);</span></pre><p>The right side is the call. <code>1250</code> goes into <code>bill</code> and <code>10</code> goes into <code>percent</code>, because values are matched <b>by their position</b>, not by their names. The value that comes back goes into <code>dinner</code>.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(dinner);</span></pre><p>Shows the box, to check the machine.</p></div></div>
+<p class="say">Ask the tip machine about 1250 with ten percent, keep its answer, and show it.</p>
+<pre class="cmd">javac BillSplitter.java
+java BillSplitter</pre>
+<div class="out"><span>What you will see</span><pre>1375</pre></div>
+<h3>Piece 2: a machine with a decision inside</h3>
+<p>Plan lines 5 to 10. Put it below <code>withTip</code>:</p>
+<div class="code"><div class="fn">Type this into BillSplitter.java</div><div class="row"><pre><span class="ln"><i>1</i>static int shareOf(int total, int friends, int person) {</span></pre><p>Three inputs. Their order matters: total, then friends, then person. Every call must follow it.</p></div><div class="row"><pre><span class="ln"><i>2</i>    int share = total / friends;</span></pre><p>1375 / 4 is 343. The part after the point is dropped.</p></div><div class="row"><pre><span class="ln"><i>3</i>    int extra = total % friends;</span></pre><p>1375 % 4 is 3. These three rupees still have to be paid by someone.</p></div><div class="row"><pre><span class="ln"><i>4</i>    if (person &lt;= extra) {</span></pre><p>The leftover is always smaller than the number of friends. So giving one rupee each to the first few people uses it up exactly.</p></div><div class="row"><pre><span class="ln"><i>5</i>        return share + 1;</span></pre><p>The function ends right here for these people. A function may have more than one <code>return</code>, but each call reaches only one.</p></div><div class="row"><pre><span class="ln"><i>6</i>    }</span><span class="ln"><i>7</i>    return share;</span><span class="ln"><i>8</i>}</span></pre><p>Everyone else gets here. We need no <code>else</code>, because line 5 has already sent the others away.</p></div></div>
+<p class="say">Divide the money equally. If a few rupees are left, the first few people pay one more. Tell me what this person pays.</p>
+<p>In <code>main</code>, replace the <code>println</code> with two tests, one for a person who pays more and one for a person who does not:</p>
+<div class="code"><div class="fn">Type this into BillSplitter.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(shareOf(dinner, 4, 1));</span></pre><p>A call can stand anywhere a value can stand. Java runs <code>shareOf</code> first and then prints what came back.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(shareOf(dinner, 4, 4));</span></pre><p>The same function with another person.</p></div></div>
+<p class="say">Ask what the first person pays and what the fourth person pays.</p>
+<div class="out"><span>What you will see</span><pre>344
+343</pre></div>
+<p>3 × 344 + 343 = 1375. Testing one small machine at a time like this is much easier than testing everything at the end.</p>
+<h3>Piece 3: a machine that shows and gives nothing back</h3>
+<p>Plan lines 12, 13, 17 and 18. Put it below <code>shareOf</code>:</p>
+<div class="code"><div class="fn">Type this into BillSplitter.java</div><div class="row"><pre><span class="ln"><i>1</i>static void showSplit(String name, int total, int friends) {</span></pre><p><code>void</code> says that nothing comes back. The first input is text, so its type is <code>String</code>. Inputs may have different types.</p></div><div class="row"><pre><span class="ln"><i>2</i>    System.out.println(name + &quot;: &quot; + total + &quot; rupees&quot;);</span></pre><p><code>name</code> and <code>total</code> hold whatever this call received.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int person = 1; person &lt;= friends; person++) {</span></pre><p>One turn for each person. <code>friends</code> is an input, so the list is as long as it needs to be.</p></div><div class="row"><pre><span class="ln"><i>4</i>        System.out.println(&quot;Friend &quot; + person + &quot; pays &quot; + shareOf(total, friends, person));</span><span class="ln"><i>5</i>    }</span><span class="ln"><i>6</i>}</span></pre><p>Here one function calls another. <code>showSplit</code> waits, <code>shareOf</code> works, and its answer is joined into the text. There is no <code>return</code> here: a void function ends by itself after its last line.</p></div></div>
+<p class="say">Write the name of the bill and its total. Then go through the people one by one and write what each of them pays.</p>
+<p><code>main</code> becomes very short. Remove the two tests and write:</p>
+<div class="code"><div class="fn">Type this into BillSplitter.java</div><div class="row"><pre><span class="ln"><i>1</i>int dinner = withTip(1250, 10);</span></pre><p>As before.</p></div><div class="row"><pre><span class="ln"><i>2</i>showSplit(&quot;Dinner&quot;, dinner, 4);</span></pre><p>A void function is called like an instruction, on a line of its own. We cannot write <code>int x = showSplit(...)</code>, because there is no value to store. <code>main</code> has its own box <code>dinner</code>, and inside the machine the same value is called <code>total</code>. The names do not have to match.</p></div></div>
+<p class="say">Work out the dinner with its tip, then show how four people share it.</p>
+<div class="out"><span>What you will see</span><pre>Dinner: 1375 rupees
+Friend 1 pays 344
+Friend 2 pays 344
+Friend 3 pays 344
+Friend 4 pays 343</pre></div>
+<h3>Piece 4: a guard, and the second bill</h3>
+<p>Plan lines 14 to 16. Put this in <code>showSplit</code>, between the title and the loop:</p>
+<div class="code"><div class="fn">Type this into BillSplitter.java</div><div class="row"><pre><span class="ln"><i>1</i>if (friends &lt;= 0) {</span></pre><p>A number below 1 makes no sense here.</p></div><div class="row"><pre><span class="ln"><i>2</i>    System.out.println(&quot;Nobody to share with&quot;);</span></pre><p>Tell the reader what happened, so they do not think the app is broken.</p></div><div class="row"><pre><span class="ln"><i>3</i>    return;</span><span class="ln"><i>4</i>}</span></pre><p><code>return;</code> without a value ends a void function early. It leaves the <b>function</b>. <code>break</code> would only leave a loop.</p></div></div>
+<p class="say">If there is nobody to share with, say so and stop here.</p>
+<p>And in <code>main</code>, plan line 23:</p>
+<div class="code"><div class="fn">Type this into BillSplitter.java</div><div class="row"><pre><span class="ln"><i>1</i>showSplit(&quot;Taxi&quot;, 380, 3);</span></pre><p>One line for a whole new bill. There is no tip, so we do not call <code>withTip</code>. We may also put a call inside a call: <code>showSplit("Dinner", withTip(1250, 10), 4)</code> would run <code>withTip</code> first and hand its answer straight on.</p></div></div>
+<p class="say">Do the same for the taxi, with three people.</p>
+<div class="out"><span>What you will see</span><pre>Dinner: 1375 rupees
+Friend 1 pays 344
+Friend 2 pays 344
+Friend 3 pays 344
+Friend 4 pays 343
+Taxi: 380 rupees
+Friend 1 pays 127
+Friend 2 pays 127
+Friend 3 pays 126</pre></div>
+<h3>Extra build: three small machines you will use often</h3>
+<p>Java comes with many finished machines for numbers. It is good to build a few by hand first, so that you know what is inside. Make a second file, <code>Tools.java</code>, with a class <code>Tools</code>.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE bigger(a, b)</span></pre><p>Which of two amounts is larger?</p></div><div class="row"><pre><span class="ln"><i>2</i>  IF a is more than b</span><span class="ln"><i>3</i>    GIVE BACK a</span></pre><p>a wins, and the machine stops.</p></div><div class="row"><pre><span class="ln"><i>4</i>  GIVE BACK b</span></pre><p>Otherwise b is larger, or both are equal. If they are equal, giving back b is right too.</p></div><div class="row"><pre><span class="ln"><i>5</i> </span><span class="ln"><i>6</i>DEFINE gap(a, b)</span></pre><p>How far apart are two amounts? It must not matter which one we name first.</p></div><div class="row"><pre><span class="ln"><i>7</i>  SET difference TO a - b</span></pre><p>This may come out below zero, if a is the smaller one.</p></div><div class="row"><pre><span class="ln"><i>8</i>  IF difference is less than 0</span><span class="ln"><i>9</i>    GIVE BACK difference without its minus sign</span></pre><p>A distance is never negative, so we turn it around.</p></div><div class="row"><pre><span class="ln"><i>10</i>  GIVE BACK difference</span></pre><p>It was already 0 or more.</p></div><div class="row"><pre><span class="ln"><i>11</i> </span><span class="ln"><i>12</i>DEFINE notesNeeded(amount, note)</span></pre><p>How many ₹10 notes do you need to pay ₹344?</p></div><div class="row"><pre><span class="ln"><i>13</i>  SET full TO amount / note, whole part only</span></pre><p>34 notes cover ₹340.</p></div><div class="row"><pre><span class="ln"><i>14</i>  IF anything is left over</span><span class="ln"><i>15</i>    SET full TO full + 1</span></pre><p>₹4 are not covered yet. Even one single rupee needs one more whole note.</p></div><div class="row"><pre><span class="ln"><i>16</i>  GIVE BACK full</span></pre><p>The final count.</p></div></div>
+<div class="code"><div class="fn">Type this into Tools.java</div><div class="row"><pre><span class="ln"><i>1</i>static int bigger(int a, int b) {</span></pre><p>Two whole numbers go in, one comes back.</p></div><div class="row"><pre><span class="ln"><i>2</i>    if (a &gt; b) {</span></pre><p>Compare them.</p></div><div class="row"><pre><span class="ln"><i>3</i>        return a;</span><span class="ln"><i>4</i>    }</span></pre><p>The larger one is <code>a</code>, and we are finished.</p></div><div class="row"><pre><span class="ln"><i>5</i>    return b;</span><span class="ln"><i>6</i>}</span></pre><p>We get here only if <code>a</code> was not larger.</p></div></div>
+<p class="say">Look at both numbers and hand back the larger one.</p>
+<div class="code"><div class="fn">Type this into Tools.java</div><div class="row"><pre><span class="ln"><i>1</i>static int gap(int a, int b) {</span></pre><p>The order of the two numbers will not matter for the answer.</p></div><div class="row"><pre><span class="ln"><i>2</i>    int difference = a - b;</span></pre><p>127 − 344 is −217.</p></div><div class="row"><pre><span class="ln"><i>3</i>    if (difference &lt; 0) {</span></pre><p>Below zero means that the smaller number came first.</p></div><div class="row"><pre><span class="ln"><i>4</i>        return -difference;</span><span class="ln"><i>5</i>    }</span></pre><p>A minus sign in front turns the number around: the minus of −217 is 217.</p></div><div class="row"><pre><span class="ln"><i>6</i>    return difference;</span><span class="ln"><i>7</i>}</span></pre><p>Already fine as it is.</p></div></div>
+<p class="say">Take one from the other. If the result is below zero, drop the minus sign.</p>
+<div class="code"><div class="fn">Type this into Tools.java</div><div class="row"><pre><span class="ln"><i>1</i>static int notesNeeded(int amount, int note) {</span></pre><p>The amount to pay and the value of one note.</p></div><div class="row"><pre><span class="ln"><i>2</i>    int full = amount / note;</span></pre><p>The notes that are used fully.</p></div><div class="row"><pre><span class="ln"><i>3</i>    if (amount % note &gt; 0) {</span></pre><p>Is there something left that these notes do not cover?</p></div><div class="row"><pre><span class="ln"><i>4</i>        full++;</span><span class="ln"><i>5</i>    }</span></pre><p>One more note. The seller gives change.</p></div><div class="row"><pre><span class="ln"><i>6</i>    return full;</span><span class="ln"><i>7</i>}</span></pre><p>Hand over the count.</p></div></div>
+<p class="say">Count how many full notes fit. If something is still missing, add one more note.</p>
+<p>And three calls in its <code>main</code>, one for each machine:</p>
+<div class="code"><div class="fn">Type this into Tools.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(bigger(344, 127));</span></pre><p>The larger of the two shares from our bills.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(gap(127, 344));</span></pre><p>The smaller amount comes first on purpose, to test the minus sign.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(notesNeeded(344, 10));</span></pre><p>How many ₹10 notes one friend needs for dinner.</p></div></div>
+<p class="say">Try each machine once with amounts we know.</p>
+<div class="out"><span>What you will see</span><pre>344
+217
+35</pre></div>
+<h3>The same machines, ready-made in Java</h3>
+<p>Java keeps them in a class called <code>Math</code>. You write the class name, a dot, and the function's name. To try them, make a third file, <code>Ready.java</code>, with a class <code>Ready</code> and a <code>main</code>.</p>
+<div class="code"><div class="fn">Type this into Ready.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(Math.max(344, 127));</span></pre><p>The larger of two, like our <code>bigger</code>. <code>Math.min</code> gives the smaller one.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(Math.abs(127 - 344));</span></pre><p><code>abs</code> is short for "absolute value": the number without its minus sign. Together with the subtraction it does the job of our <code>gap</code>.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(Math.ceil(344 / 10.0));</span></pre><p><code>ceil</code>, from "ceiling", goes <b>up</b> to the next whole number. We divide by <code>10.0</code> and not <code>10</code>, so that the .4 is still there. With <code>344 / 10</code> it would be lost before <code>ceil</code> ever saw it.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(Math.floor(344 / 10.0));</span></pre><p><code>floor</code> goes <b>down</b> to the whole number below.</p></div><div class="row"><pre><span class="ln"><i>5</i>System.out.println(Math.round(34.5));</span></pre><p><code>round</code> goes to the nearest whole number, and exactly half goes up.</p></div><div class="row"><pre><span class="ln"><i>6</i>System.out.println(Math.pow(2, 10));</span></pre><p><code>pow(2, 10)</code> is 2 multiplied by itself, ten times in all: 2 × 2 × … × 2.</p></div><div class="row"><pre><span class="ln"><i>7</i>System.out.println(Math.sqrt(81));</span></pre><p><code>sqrt</code> is the square root: which number, times itself, gives 81?</p></div></div>
+<p class="say">Ask Java's own machines for the larger number, the distance, the next whole number up and down, the nearest one, a power and a root.</p>
+<div class="out"><span>What you will see</span><pre>344
+217
+35.0
+34.0
+35
+1024.0
+9.0
+35
+true</pre></div>
+<p>Look at the <code>.0</code> in some of the answers. <code>ceil</code>, <code>floor</code>, <code>pow</code> and <code>sqrt</code> give back a <code>double</code>, even when the number is whole. The last two lines of the output come from this part:</p>
+<div class="code"><div class="fn">Type this into Ready.java</div><div class="row"><pre><span class="ln"><i>1</i>int notes = (int) Math.ceil(344 / 10.0);</span></pre><p><code>(int)</code> in front of a value turns it into a whole number by cutting off the decimal part. This is called a <b>cast</b>. We need it because a <code>double</code> does not go into an <code>int</code> box by itself, as you saw in lesson 003.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(notes);</span></pre><p>Now it is 35, without the <code>.0</code>.</p></div><div class="row"><pre><span class="ln"><i>3</i>int dice = (int) (Math.random() * 6) + 1;</span></pre><p><code>Math.random()</code> gives a new number each time, from 0 up to but not including 1. Times 6 it is from 0 up to just under 6. The cast cuts it to 0, 1, 2, 3, 4 or 5. Then we add 1, and we have a dice.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(dice &gt;= 1 &amp;&amp; dice &lt;= 6);</span></pre><p>We cannot say which number comes, but we can check that it is between 1 and 6. It prints true.</p></div></div>
+<p class="say">Round up and keep a clean whole number. Then roll a dice and check that it is a real dice number.</p>
+<p><b>A warning about going up and down below zero.</b> "Up" always means towards the larger number. The ceiling of −34.4 is −34, and its floor is −35. A cast is different: it simply cuts, so <code>(int) -34.4</code> is −34.</p>
+</section>
+<section id="dryrun"><h2>Dry run: walk through the finished code</h2>
+<h3>Part 1: main and withTip</h3>
+<p>These lines are not next to each other in the file. Here they stand together so you can follow the jump. In front of each box you see whose box it is.</p>
+<div class="trace"><script type="application/json">{"code": ["static int withTip(int bill, int percent) {", "    int tip = bill * percent / 100;", "    return bill + tip;", "}", "    int dinner = withTip(1250, 10);", "    showSplit(\"Dinner\", dinner, 4);", "    showSplit(\"Taxi\", 380, 3);"], "frames": [{"line": 5, "note": "The program starts in main, not at the top of the file. The right side is a call, so main waits here and we jump to line 1.", "vars": {}, "screen": []}, {"line": 1, "note": "The values go in by position: 1250 into bill, 10 into percent.", "vars": {"withTip: bill": 1250, "withTip: percent": 10}, "screen": []}, {"line": 2, "note": "1250 x 10 = 12500. Then 12500 / 100 = 125.", "vars": {"withTip: bill": 1250, "withTip: percent": 10, "withTip: tip": 125}, "screen": []}, {"line": 3, "note": "1250 + 125 = 1375. return hands 1375 back and ends this function.", "vars": {"withTip: bill": 1250, "withTip: percent": 10, "withTip: tip": 125}, "screen": []}, {"line": 5, "note": "Back in main, at the place where we waited. The call is now worth 1375, and it goes into dinner. The boxes of withTip are gone.", "vars": {"main: dinner": 1375}, "screen": []}, {"line": 6, "note": "A call to a void function. It shows its lines and gives nothing back. Its inside comes in the next dry run.", "vars": {"main: dinner": 1375}, "screen": ["Dinner: 1375 rupees", "Friend 1 pays 344", "Friend 2 pays 344", "Friend 3 pays 344", "Friend 4 pays 343"]}, {"line": 7, "note": "The same machine again, with other values. main has no lines left, so the program ends.", "vars": {"main: dinner": 1375}, "screen": ["Dinner: 1375 rupees", "Friend 1 pays 344", "Friend 2 pays 344", "Friend 3 pays 344", "Friend 4 pays 343", "Taxi: 380 rupees", "Friend 1 pays 127", "Friend 2 pays 127", "Friend 3 pays 126"]}]}</script></div>
+<h3>Part 2: showSplit calling shareOf</h3>
+<p>This is the taxi call. Both functions have a box called <code>total</code> and a box called <code>friends</code>. They are <b>different boxes</b> that happen to have the same label, like two houses that each have a kitchen.</p>
+<div class="trace"><script type="application/json">{"code": ["static int shareOf(int total, int friends, int person) {", "    int share = total / friends;", "    int extra = total % friends;", "    if (person <= extra) {", "        return share + 1;", "    }", "    return share;", "}", "static void showSplit(String name, int total, int friends) {", "    System.out.println(name + \": \" + total + \" rupees\");", "    if (friends <= 0) {", "        System.out.println(\"Nobody to share with\");", "        return;", "    }", "    for (int person = 1; person <= friends; person++) {", "        System.out.println(\"Friend \" + person + \" pays \" + shareOf(total, friends, person));", "    }", "}"], "frames": [{"line": 9, "note": "main has called showSplit with \"Taxi\", 380 and 3. They go into three boxes.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3}, "screen": []}, {"line": 10, "note": "Show the title first.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3}, "screen": ["Taxi: 380 rupees"]}, {"line": 11, "note": "3 <= 0 is false. There are people, so we skip these lines.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3}, "screen": ["Taxi: 380 rupees"]}, {"line": 15, "note": "person starts at 1. 1 <= 3 is true.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 1}, "screen": ["Taxi: 380 rupees"]}, {"line": 16, "note": "To build this text, Java needs the value of shareOf(...). So showSplit waits here, and we jump to line 1.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 1}, "screen": ["Taxi: 380 rupees"]}, {"line": 1, "note": "New boxes for this call. person is 1 this time.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 1, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 1}, "screen": ["Taxi: 380 rupees"]}, {"line": 2, "note": "380 / 3, whole part only: 126.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 1, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 1, "shareOf: share": 126}, "screen": ["Taxi: 380 rupees"]}, {"line": 3, "note": "3 x 126 = 378, so 2 rupees are left over.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 1, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 1, "shareOf: share": 126, "shareOf: extra": 2}, "screen": ["Taxi: 380 rupees"]}, {"line": 4, "note": "1 <= 2 is true. This friend takes one of the leftover rupees.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 1, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 1, "shareOf: share": 126, "shareOf: extra": 2}, "screen": ["Taxi: 380 rupees"]}, {"line": 5, "note": "126 + 1 = 127. return ends the function here, so line 7 is not reached.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 1, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 1, "shareOf: share": 126, "shareOf: extra": 2}, "screen": ["Taxi: 380 rupees"]}, {"line": 16, "note": "Back in showSplit. The call is worth 127. The boxes of shareOf are gone.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 1}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127"]}, {"line": 15, "note": "person++ makes it 2. 2 <= 3 is true.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 2}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127"]}, {"line": 16, "note": "To build this text, Java needs the value of shareOf(...). So showSplit waits here, and we jump to line 1.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 2}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127"]}, {"line": 1, "note": "New boxes for this call. person is 2 this time.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 2, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 2}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127"]}, {"line": 2, "note": "380 / 3, whole part only: 126.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 2, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 2, "shareOf: share": 126}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127"]}, {"line": 3, "note": "3 x 126 = 378, so 2 rupees are left over.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 2, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 2, "shareOf: share": 126, "shareOf: extra": 2}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127"]}, {"line": 4, "note": "2 <= 2 is true. This friend takes one of the leftover rupees.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 2, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 2, "shareOf: share": 126, "shareOf: extra": 2}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127"]}, {"line": 5, "note": "126 + 1 = 127. return ends the function here, so line 7 is not reached.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 2, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 2, "shareOf: share": 126, "shareOf: extra": 2}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127"]}, {"line": 16, "note": "Back in showSplit. The call is worth 127. The boxes of shareOf are gone.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 2}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127", "Friend 2 pays 127"]}, {"line": 15, "note": "person++ makes it 3. 3 <= 3 is true.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 3}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127", "Friend 2 pays 127"]}, {"line": 16, "note": "To build this text, Java needs the value of shareOf(...). So showSplit waits here, and we jump to line 1.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 3}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127", "Friend 2 pays 127"]}, {"line": 1, "note": "New boxes for this call. person is 3 this time.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 3, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 3}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127", "Friend 2 pays 127"]}, {"line": 2, "note": "380 / 3, whole part only: 126.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 3, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 3, "shareOf: share": 126}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127", "Friend 2 pays 127"]}, {"line": 3, "note": "3 x 126 = 378, so 2 rupees are left over.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 3, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 3, "shareOf: share": 126, "shareOf: extra": 2}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127", "Friend 2 pays 127"]}, {"line": 4, "note": "3 <= 2 is false. The leftover rupees are already taken.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 3, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 3, "shareOf: share": 126, "shareOf: extra": 2}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127", "Friend 2 pays 127"]}, {"line": 7, "note": "Give back 126.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 3, "shareOf: total": 380, "shareOf: friends": 3, "shareOf: person": 3, "shareOf: share": 126, "shareOf: extra": 2}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127", "Friend 2 pays 127"]}, {"line": 16, "note": "Back in showSplit. The call is worth 126. The boxes of shareOf are gone.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 3}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127", "Friend 2 pays 127", "Friend 3 pays 126"]}, {"line": 15, "note": "person++ makes it 4. 4 <= 3 is false. The loop ends, the last line is reached, and we go back to main.", "vars": {"showSplit: name": "\"Taxi\"", "showSplit: total": 380, "showSplit: friends": 3, "showSplit: person": 4}, "screen": ["Taxi: 380 rupees", "Friend 1 pays 127", "Friend 2 pays 127", "Friend 3 pays 126"]}]}</script></div>
+<h3>An edge case: nobody to share with</h3>
+<div class="trace"><script type="application/json">{"code": ["static int shareOf(int total, int friends, int person) {", "    int share = total / friends;", "    int extra = total % friends;", "    if (person <= extra) {", "        return share + 1;", "    }", "    return share;", "}", "static void showSplit(String name, int total, int friends) {", "    System.out.println(name + \": \" + total + \" rupees\");", "    if (friends <= 0) {", "        System.out.println(\"Nobody to share with\");", "        return;", "    }", "    for (int person = 1; person <= friends; person++) {", "        System.out.println(\"Friend \" + person + \" pays \" + shareOf(total, friends, person));", "    }", "}"], "frames": [{"line": 9, "note": "main has called showSplit with \"Dinner\", 1375 and 0. They go into three boxes.", "vars": {"showSplit: name": "\"Dinner\"", "showSplit: total": 1375, "showSplit: friends": 0}, "screen": []}, {"line": 10, "note": "Show the title first.", "vars": {"showSplit: name": "\"Dinner\"", "showSplit: total": 1375, "showSplit: friends": 0}, "screen": ["Dinner: 1375 rupees"]}, {"line": 11, "note": "0 <= 0 is true, so we go in.", "vars": {"showSplit: name": "\"Dinner\"", "showSplit: total": 1375, "showSplit: friends": 0}, "screen": ["Dinner: 1375 rupees"]}, {"line": 12, "note": "Say why there is no list.", "vars": {"showSplit: name": "\"Dinner\"", "showSplit: total": 1375, "showSplit: friends": 0}, "screen": ["Dinner: 1375 rupees", "Nobody to share with"]}, {"line": 13, "note": "return without a value: leave the function now. The loop below is never reached, and main continues.", "vars": {"showSplit: name": "\"Dinner\"", "showSplit: total": 1375, "showSplit: friends": 0}, "screen": ["Dinner: 1375 rupees", "Nobody to share with"]}]}</script></div>
+<p>The real program says the same:</p>
+<div class="out"><span>What you will see</span><pre>Dinner: 1375 rupees
+Nobody to share with</pre></div>
+<h3>The three small machines</h3>
+<div class="trace"><script type="application/json">{"code": ["static int bigger(int a, int b) {", "    if (a > b) {", "        return a;", "    }", "    return b;", "}", "static int gap(int a, int b) {", "    int difference = a - b;", "    if (difference < 0) {", "        return -difference;", "    }", "    return difference;", "}", "static int notesNeeded(int amount, int note) {", "    int full = amount / note;", "    if (amount % note > 0) {", "        full++;", "    }", "    return full;", "}", "    System.out.println(bigger(344, 127));", "    System.out.println(gap(127, 344));", "    System.out.println(notesNeeded(344, 10));"], "frames": [{"line": 21, "note": "main calls bigger with two of the shares, 344 and 127.", "vars": {}, "screen": []}, {"line": 1, "note": "a is 344 and b is 127.", "vars": {"a": 344, "b": 127}, "screen": []}, {"line": 2, "note": "344 > 127 is true.", "vars": {"a": 344, "b": 127}, "screen": []}, {"line": 3, "note": "Give back 344. The function ends here.", "vars": {"a": 344, "b": 127}, "screen": []}, {"line": 21, "note": "Back in main. Show the value.", "vars": {}, "screen": ["344"]}, {"line": 22, "note": "Now the gap, with the smaller number first.", "vars": {}, "screen": ["344"]}, {"line": 7, "note": "a is 127 and b is 344.", "vars": {"a": 127, "b": 344}, "screen": ["344"]}, {"line": 8, "note": "127 - 344 = -217.", "vars": {"a": 127, "b": 344, "difference": -217}, "screen": ["344"]}, {"line": 9, "note": "-217 < 0 is true.", "vars": {"a": 127, "b": 344, "difference": -217}, "screen": ["344"]}, {"line": 10, "note": "The minus of -217 is 217. Give that back.", "vars": {"a": 127, "b": 344, "difference": -217}, "screen": ["344"]}, {"line": 22, "note": "Back in main. Show it.", "vars": {}, "screen": ["344", "217"]}, {"line": 23, "note": "How many 10-rupee notes for 344 rupees?", "vars": {}, "screen": ["344", "217"]}, {"line": 14, "note": "amount is 344 and note is 10.", "vars": {"amount": 344, "note": 10}, "screen": ["344", "217"]}, {"line": 15, "note": "344 / 10 = 34, whole part only.", "vars": {"amount": 344, "note": 10, "full": 34}, "screen": ["344", "217"]}, {"line": 16, "note": "344 % 10 = 4, and 4 > 0 is true. Some rupees are not covered yet.", "vars": {"amount": 344, "note": 10, "full": 34}, "screen": ["344", "217"]}, {"line": 17, "note": "One more note: 35.", "vars": {"amount": 344, "note": 10, "full": 35}, "screen": ["344", "217"]}, {"line": 19, "note": "Give back 35.", "vars": {"amount": 344, "note": 10, "full": 35}, "screen": ["344", "217"]}, {"line": 23, "note": "Back in main. Show it.", "vars": {}, "screen": ["344", "217", "35"]}]}</script></div>
+<p>And the paths we have not walked yet, with other values. Here only the machines are shown, not main:</p>
+<div class="trace"><script type="application/json">{"code": ["static int bigger(int a, int b) {", "    if (a > b) {", "        return a;", "    }", "    return b;", "}", "static int gap(int a, int b) {", "    int difference = a - b;", "    if (difference < 0) {", "        return -difference;", "    }", "    return difference;", "}", "static int notesNeeded(int amount, int note) {", "    int full = amount / note;", "    if (amount % note > 0) {", "        full++;", "    }", "    return full;", "}", "    System.out.println(bigger(344, 127));", "    System.out.println(gap(127, 344));", "    System.out.println(notesNeeded(344, 10));"], "frames": [{"line": 1, "note": "a is 127 and b is 344.", "vars": {"a": 127, "b": 344}, "screen": []}, {"line": 2, "note": "127 > 344 is false.", "vars": {"a": 127, "b": 344}, "screen": []}, {"line": 5, "note": "Give back 344.", "vars": {"a": 127, "b": 344}, "screen": []}, {"line": 7, "note": "a is 344 and b is 127.", "vars": {"a": 344, "b": 127}, "screen": []}, {"line": 8, "note": "344 - 127 = 217.", "vars": {"a": 344, "b": 127, "difference": 217}, "screen": []}, {"line": 9, "note": "217 < 0 is false.", "vars": {"a": 344, "b": 127, "difference": 217}, "screen": []}, {"line": 12, "note": "Give back 217.", "vars": {"a": 344, "b": 127, "difference": 217}, "screen": []}, {"line": 14, "note": "amount is 340 and note is 10.", "vars": {"amount": 340, "note": 10}, "screen": []}, {"line": 15, "note": "340 / 10 = 34, whole part only.", "vars": {"amount": 340, "note": 10, "full": 34}, "screen": []}, {"line": 16, "note": "340 % 10 = 0. Everything is covered.", "vars": {"amount": 340, "note": 10, "full": 34}, "screen": []}, {"line": 19, "note": "Give back 34.", "vars": {"amount": 340, "note": 10, "full": 34}, "screen": []}]}</script></div>
+<p><b>Do one on paper.</b> A bill of ₹900 with a 15% tip, shared by 4 people. Draw separate boxes for each function and cross them out when it ends. <code>withTip</code> should give back 1035. Then 1035 / 4 is 258 with 3 left over, so three people pay 259 and the last one pays 258.</p>
+</section>
+<section id="breaks"><h2>What goes wrong, and why</h2>
+<h3>The answer is thrown away</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int dinner = 1250;</span></pre><p>The bill without the tip.</p></div><div class="row"><pre><span class="ln"><i>2</i>withTip(dinner, 10);</span></pre><p>The function runs and gives back 1375. But nobody takes it, so it is lost.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(dinner);</span></pre><p><code>dinner</code> was never changed.</p></div></div>
+<div class="out"><span>What you will see</span><pre>1250</pre></div>
+<p>Calling a function does not change your box. Store the answer: <code>dinner = withTip(dinner, 10);</code></p>
+<h3>The right values in the wrong places</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(shareOf(4, 1375, 1));</span></pre><p>Total and friends have changed places. This asks how 1375 people share 4 rupees.</p></div></div>
+<div class="out"><span>What you will see</span><pre>1</pre></div>
+<p>All three are whole numbers, so Java sees nothing wrong. When an answer is strange, look at the first line of the function and compare the order.</p>
+<h3>A path that gives nothing back</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>static int shareOf(int total, int friends, int person) {</span></pre><p>The word <code>int</code> is a promise: every call gets a whole number back.</p></div><div class="row"><pre><span class="ln"><i>2</i>    if (person &lt;= total % friends) {</span><span class="ln"><i>3</i>        return total / friends + 1;</span></pre><p>For the first few people the promise is kept.</p></div><div class="row"><pre><span class="ln"><i>4</i>    }</span><span class="ln"><i>5</i>}</span></pre><p>What does person 4 get? The function reaches its end with nothing to give.</p></div></div>
+<div class="out bad"><span>Java refuses to compile it</span><pre>BillSplitter.java:7: error: missing return statement
+    }
+    ^
+1 error</pre></div>
+<p>Java checks every path before the program runs. Each one must end in a <code>return</code>. The opposite is refused too: a line written directly after a <code>return</code> can never run, and Java reports "unreachable statement".</p>
+<h3>Looking into someone else's box</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int dinner = withTip(1250, 10);</span></pre><p>Inside <code>withTip</code>, a box called <code>tip</code> was made, used and cleared away.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;The tip was &quot; + tip);</span></pre><p><code>main</code> never had a box with that name.</p></div></div>
+<div class="out bad"><span>Java refuses to compile it</span><pre>BillSplitter.java:10: error: cannot find symbol
+        System.out.println(&quot;The tip was &quot; + tip);
+                                            ^
+  symbol:   variable tip
+  location: class BillSplitter
+1 error</pre></div>
+<p>"Cannot find symbol" means: I do not know this name here. If main needs the tip, the function must give it back. This wall between functions is a good thing. You can use the name <code>total</code> in ten functions and they never disturb each other.</p>
+</section>
+<section id="cost"><h2>How much work is it?</h2>
+<p>Calling a function costs a tiny bit: put the values in, go there, come back. What matters is the work done <b>inside</b>.</p>
+<ul><li><code>withTip</code> does one multiplication, one division and one addition. That is the same for a bill of ₹100 or ₹1,00,000.</li>
+<li><code>shareOf</code> does one division, one remainder, one question and at most one addition.</li>
+<li><code>showSplit</code> has a loop, and each turn calls <code>shareOf</code> once.</li></ul>
+<table><tr><th>Friends</th><th>Calls to shareOf</th><th>Small steps inside them, at most 4 each</th></tr>
+<tr><td>3</td><td>3</td><td>12</td></tr><tr><td>1,000</td><td>1,000</td><td>4,000</td></tr><tr><td>1,000,000</td><td>1,000,000</td><td>4,000,000</td></tr></table>
+<p>So one short line, <code>showSplit(...)</code>, can hide a lot of work. When you count steps, look inside the function.</p>
+<p>Memory: each call gets its own few boxes and gives them back at the end. A million calls <b>one after another</b> need no more space than one call. Lesson 007 shows where these boxes live.</p>
+</section>
+<section id="again"><h2>Now build it on your own</h2>
+<p>Empty the file and build it again from the plan, or from this list:</p>
+<ol><li>Build a machine that takes a bill and a percent and gives back the bill with the tip.</li><li>Test it from <code>main</code> with 1250 and 10.</li><li>Build a machine that takes the total, the number of friends and one person's number. Share equally, and let the first few pay one more.</li><li>Test it with person 1 and person 4.</li><li>Build a machine that shows a title, and then one line for each person by asking the second machine.</li><li>Make it stop early if there is nobody.</li><li>In <code>main</code>, work out the dinner, show it, then show the taxi.</li></ol>
+<details><summary>The whole program, to compare after you finish yours</summary><pre class="full">public class BillSplitter {
+    static int withTip(int bill, int percent) {
+        int tip = bill * percent / 100;
+        return bill + tip;
+    }
+
+    static int shareOf(int total, int friends, int person) {
+        int share = total / friends;
+        int extra = total % friends;
+        if (person &lt;= extra) {
+            return share + 1;
+        }
+        return share;
+    }
+
+    static void showSplit(String name, int total, int friends) {
+        System.out.println(name + &quot;: &quot; + total + &quot; rupees&quot;);
+        if (friends &lt;= 0) {
+            System.out.println(&quot;Nobody to share with&quot;);
+            return;
+        }
+        for (int person = 1; person &lt;= friends; person++) {
+            System.out.println(&quot;Friend &quot; + person + &quot; pays &quot; + shareOf(total, friends, person));
+        }
+    }
+
+    public static void main(String[] args) {
+        int dinner = withTip(1250, 10);
+        showSplit(&quot;Dinner&quot;, dinner, 4);
+        showSplit(&quot;Taxi&quot;, 380, 3);
+    }
+}
+</pre></details>
+<details><summary>The three small machines</summary><pre class="full">public class Tools {
+    static int bigger(int a, int b) {
+        if (a &gt; b) {
+            return a;
+        }
+        return b;
+    }
+
+    static int gap(int a, int b) {
+        int difference = a - b;
+        if (difference &lt; 0) {
+            return -difference;
+        }
+        return difference;
+    }
+
+    static int notesNeeded(int amount, int note) {
+        int full = amount / note;
+        if (amount % note &gt; 0) {
+            full++;
+        }
+        return full;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(bigger(344, 127));
+        System.out.println(gap(127, 344));
+        System.out.println(notesNeeded(344, 10));
+    }
+}
+</pre></details>
+</section>
+<section id="change"><h2>Change it yourself</h2>
+<p><b>Change 1.</b> Write <code>isFair(total, friends)</code>, which says whether the bill can be shared with nothing left over.</p>
+<details><summary>How to think about it</summary><p>The answer is yes or no, so the function gives back a <code>boolean</code>. "Nothing left over" means that the remainder is 0. That question already has the value true or false, so you can give it back directly: <code>return total % friends == 0;</code>. You do not need an <code>if</code>. Then you can write <code>if (isFair(380, 4))</code>, which reads almost like English.</p></details>
+<p><b>Change 2.</b> Find the largest of three amounts, using <code>bigger</code>.</p>
+<details><summary>How to think about it</summary><p>You already know how to compare two. Take the larger of the first two, and then compare that winner with the third. A call can stand where a value stands, so it fits in one line: <code>return bigger(bigger(a, b), c);</code>. The inside call always runs first.</p></details>
+<p><b>Change 3.</b> Someone calls <code>shareOf(1375, 0, 1)</code> directly. What should happen?</p>
+<details><summary>How to think about it</summary><p>Dividing by 0 stops the program, as you saw in lesson 002. The guard in <code>showSplit</code> does not help here, because this caller does not go through it. So <code>shareOf</code> needs its own guard at the top: <code>if (friends &lt;= 0) { return 0; }</code>. It has promised an <code>int</code>, so it cannot write only <code>return;</code>. Each function should protect itself from values it cannot work with.</p></details>
+</section>
+<section id="words"><h2>Words to keep</h2>
+<dl><dt>Function or method</dt><dd>A named job that is written once and used by name.</dd><dt>Call</dt><dd>Run a function. The caller waits until it is done.</dd><dt>Parameter</dt><dd>A box of the function that the caller fills.</dd><dt>Argument</dt><dd>The value the caller puts in.</dd><dt>return</dt><dd>Hand back a value and end the function.</dd><dt>void</dt><dd>This function gives nothing back.</dd><dt>Local variable</dt><dd>A box that belongs to one function only.</dd><dt>Cast</dt><dd>Turning a value into another type, as in <code>(int) 34.4</code>.</dd></dl>
+<p><b>Next:</b> lesson 007 opens the floor and shows where each function keeps its boxes, and why a function sometimes can change your things and sometimes cannot.</p>
+</section>
+<p class="key"><a href="practice.html">Practice what you learned: 3 problems</a></p><label class="got"><input type="checkbox" id="got"> I understand this and built it myself</label></main>
+<footer><a href="../005/lesson.html">← 005</a><a href="../007/lesson.html">007 →</a></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

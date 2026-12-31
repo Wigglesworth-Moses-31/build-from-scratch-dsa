@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>023 Reverse and rotate</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body data-lesson="023"><header><a href="../../index.html">All lessons</a><p>Part 3: Arrays</p>
+<h1><small>023</small> Reverse and rotate</h1></header>
+<main><section id="problem"><h2>The everyday problem</h2>
+<p>Six people share a flat: Asha, Bala, Charu, Dev, Esha and Faiz. Their names are on a list in this order, and whoever stands at the front cooks first. After some time they decide: "The last two should come to the front, and all the others move on." So the list should now say Esha, Faiz, Asha, Bala, Charu, Dev.</p>
+<p>With lesson 017 you could do that: take out the last name, move everybody one place to the right, put the name in front. And then all of it again for the second name. With six people nobody minds. But with 100,000 names and 20,000 places, everybody would walk 20,000 tiny steps.</p>
+<p>In this lesson you learn to turn a row around, and then how three such turns do the whole job at once.</p>
+</section>
+<section id="picture"><h2>Picture it</h2>
+<p>Six people stand in a line. Two of them, at the two ends, change places. Then the next two, one step further inside, change places. When the pairs meet in the middle, the whole line has been turned around. This is called to <b>reverse</b> a row, and changing the places of two is called a <b>swap</b>.</p>
+<figure><svg viewBox="0 0 440 110" width="440" role="img" aria-label="Six names in a row: Asha, Bala, Charu, Dev, Esha, Faiz. The last two are marked."><g text-anchor="middle" font-size="16"><rect x="10" y="30" width="70" height="46" class="s-box"/><text x="45" y="59">Asha</text><text x="45" y="97" font-size="13" class="s-soft">0</text><rect x="80" y="30" width="70" height="46" class="s-box"/><text x="115" y="59">Bala</text><text x="115" y="97" font-size="13" class="s-soft">1</text><rect x="150" y="30" width="70" height="46" class="s-box"/><text x="185" y="59">Charu</text><text x="185" y="97" font-size="13" class="s-soft">2</text><rect x="220" y="30" width="70" height="46" class="s-box"/><text x="255" y="59">Dev</text><text x="255" y="97" font-size="13" class="s-soft">3</text><rect x="290" y="30" width="70" height="46" class="s-ok"/><text x="325" y="59">Esha</text><text x="325" y="97" font-size="13" class="s-soft">4</text><rect x="360" y="30" width="70" height="46" class="s-ok"/><text x="395" y="59">Faiz</text><text x="395" y="97" font-size="13" class="s-soft">5</text></g></svg>
+<figcaption>Before: the back group, Esha and Faiz, stands at the end.</figcaption></figure>
+<figure><svg viewBox="0 0 440 110" width="440" role="img" aria-label="The same names after moving by two places: Esha, Faiz, Asha, Bala, Charu, Dev."><g text-anchor="middle" font-size="16"><rect x="10" y="30" width="70" height="46" class="s-ok"/><text x="45" y="59">Esha</text><text x="45" y="97" font-size="13" class="s-soft">0</text><rect x="80" y="30" width="70" height="46" class="s-ok"/><text x="115" y="59">Faiz</text><text x="115" y="97" font-size="13" class="s-soft">1</text><rect x="150" y="30" width="70" height="46" class="s-box"/><text x="185" y="59">Asha</text><text x="185" y="97" font-size="13" class="s-soft">2</text><rect x="220" y="30" width="70" height="46" class="s-box"/><text x="255" y="59">Bala</text><text x="255" y="97" font-size="13" class="s-soft">3</text><rect x="290" y="30" width="70" height="46" class="s-box"/><text x="325" y="59">Charu</text><text x="325" y="97" font-size="13" class="s-soft">4</text><rect x="360" y="30" width="70" height="46" class="s-box"/><text x="395" y="59">Dev</text><text x="395" y="97" font-size="13" class="s-soft">5</text></g></svg>
+<figcaption>After: everybody has moved two places to the right. Whoever falls off at the end comes in again at the front.</figcaption></figure>
+<p>Moving on like this, with the end joined to the beginning, is called to <b>rotate</b> a row, as if the people stood around a round table.</p>
+<table><tr><th>In the picture</th><th>Its name</th></tr>
+<tr><td>two people change places</td><td><b>swap</b></td></tr>
+<tr><td>turn the line around</td><td><b>reverse</b></td></tr>
+<tr><td>everybody moves on by k places, around the end</td><td><b>rotate</b> by k</td></tr>
+<tr><td>doing it in the same line, without a second line beside it</td><td><b>in place</b></td></tr></table>
+</section>
+<section id="byhand"><h2>Follow it by hand</h2>
+<h3>1. Turn a row around</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "We want to turn the whole row around. Put one finger on the first name and one on the last.", "vars": {}, "rows": [{"label": "Duty", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [0, 5], "at": {"left": 0, "right": 5}}]}, {"note": "Asha must go to the end, and Faiz must go to the front. So these two simply change places.", "vars": {}, "rows": [{"label": "Duty", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [0, 5], "at": {"left": 0, "right": 5}}]}, {"note": "Asha and Faiz have changed places. Both now stand where they belong, and nobody will touch them again.", "vars": {}, "rows": [{"label": "Duty", "cells": ["Faiz", "Bala", "Charu", "Dev", "Esha", "Asha"], "ok": [0, 5], "at": {"left": 0, "right": 5}}]}, {"note": "Each finger moves one step towards the middle. The next pair is Bala and Esha.", "vars": {}, "rows": [{"label": "Duty", "cells": ["Faiz", "Bala", "Charu", "Dev", "Esha", "Asha"], "hot": [1, 4], "ok": [0, 5], "at": {"left": 1, "right": 4}}]}, {"note": "Bala and Esha have changed places. Both now stand where they belong, and nobody will touch them again.", "vars": {}, "rows": [{"label": "Duty", "cells": ["Faiz", "Esha", "Charu", "Dev", "Bala", "Asha"], "ok": [0, 1, 4, 5], "at": {"left": 1, "right": 4}}]}, {"note": "Each finger moves one step towards the middle. The next pair is Charu and Dev.", "vars": {}, "rows": [{"label": "Duty", "cells": ["Faiz", "Esha", "Charu", "Dev", "Bala", "Asha"], "hot": [2, 3], "ok": [0, 1, 4, 5], "at": {"left": 2, "right": 3}}]}, {"note": "Charu and Dev have changed places. Both now stand where they belong, and nobody will touch them again.", "vars": {}, "rows": [{"label": "Duty", "cells": ["Faiz", "Esha", "Dev", "Charu", "Bala", "Asha"], "ok": [0, 1, 2, 3, 4, 5], "at": {"left": 2, "right": 3}}]}, {"note": "Now the fingers have passed each other. Everybody has had a turn, so we stop. Three swaps for six names.", "vars": {}, "rows": [{"label": "Duty", "cells": ["Faiz", "Esha", "Dev", "Charu", "Bala", "Asha"], "ok": [0, 1, 2, 3, 4, 5]}]}]}</script></div>
+<h3>2. Rotate, the slow way</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "The slow way: move everybody on by ONE place, and do that twice.", "vars": {"moves": 0}, "rows": [{"label": "Duty", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"]}]}, {"note": "Round 1. Faiz at the end has no place further right. Take Faiz out and keep the name in your hand.", "vars": {"moves": 0, "hand": "Faiz"}, "rows": [{"label": "Duty", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [5]}]}, {"note": "The five others move one place to the right, the one beside the gap first. Box 0 is now free. The old name is still in it, but nobody needs it any more.", "vars": {"moves": 5, "hand": "Faiz"}, "rows": [{"label": "Duty", "cells": ["Asha", "Asha", "Bala", "Charu", "Dev", "Esha"], "hot": [1, 2, 3, 4, 5]}]}, {"note": "Faiz goes into box 0.", "vars": {"moves": 6}, "rows": [{"label": "Duty", "cells": ["Faiz", "Asha", "Bala", "Charu", "Dev", "Esha"], "ok": [0]}]}, {"note": "Round 2. Esha at the end has no place further right. Take Esha out and keep the name in your hand.", "vars": {"moves": 6, "hand": "Esha"}, "rows": [{"label": "Duty", "cells": ["Faiz", "Asha", "Bala", "Charu", "Dev", "Esha"], "hot": [5]}]}, {"note": "The five others move one place to the right, the one beside the gap first. Box 0 is now free. The old name is still in it, but nobody needs it any more.", "vars": {"moves": 11, "hand": "Esha"}, "rows": [{"label": "Duty", "cells": ["Faiz", "Faiz", "Asha", "Bala", "Charu", "Dev"], "hot": [1, 2, 3, 4, 5]}]}, {"note": "Esha goes into box 0.", "vars": {"moves": 12}, "rows": [{"label": "Duty", "cells": ["Esha", "Faiz", "Asha", "Bala", "Charu", "Dev"], "ok": [0]}]}, {"note": "The order is right. But every name was moved twice, 12 moves in all. If we wanted to go on by 5 places, it would be 30 moves. Everybody walks many small steps, although we know from the beginning where each one has to go.", "vars": {"moves": 12}, "rows": [{"label": "Duty", "cells": ["Esha", "Faiz", "Asha", "Bala", "Charu", "Dev"], "ok": [0, 1]}]}]}</script></div>
+<h3>3. Rotate with three turns</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "The clever way, with the same six names and 2 places. There are two groups: Asha, Bala, Charu and Dev in front, Esha and Faiz at the back. The back group should come to the front.", "vars": {}, "rows": [{"label": "Duty", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "ok": [4, 5]}]}, {"note": "First, turn the WHOLE row around. Now Esha and Faiz are in front, as we want. But inside each group the order is the wrong way round: Faiz stands before Esha, and Dev before Asha.", "vars": {}, "rows": [{"label": "Duty", "cells": ["Faiz", "Esha", "Dev", "Charu", "Bala", "Asha"], "ok": [0, 1]}]}, {"note": "Second, turn only the front group around, the first 2 boxes. Esha, Faiz: right.", "vars": {}, "rows": [{"label": "Duty", "cells": ["Esha", "Faiz", "Dev", "Charu", "Bala", "Asha"], "hot": [0, 1], "ok": [0, 1]}]}, {"note": "Third, turn only the back group around, the other 4 boxes. Asha, Bala, Charu, Dev: right.", "vars": {}, "rows": [{"label": "Duty", "cells": ["Esha", "Faiz", "Asha", "Bala", "Charu", "Dev"], "hot": [2, 3, 4, 5], "ok": [0, 1]}]}, {"note": "Done. It took 3 + 1 + 2 = 6 swaps. We needed no second row, only one hand for the swaps. And for 5 places it would again be 6 at most, not 30 moves.", "vars": {}, "rows": [{"label": "Duty", "cells": ["Esha", "Faiz", "Asha", "Bala", "Charu", "Dev"], "ok": [0, 1, 2, 3, 4, 5]}]}]}</script></div>
+<p><b>Why is this always right?</b> Think of the two groups as two books on a shelf, with the pages as the people. Turning the whole row brings the back group to the front. That is what we want. But it also turns each group around inside, which we do not want. A second turn, only inside the group, undoes exactly that. Turning something around twice puts it back as it was. So the groups have changed places, and inside each group the old order is back.</p>
+</section>
+<section id="plan"><h2>The plan in pseudocode, before any Java</h2>
+<p>First the slow plan:</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE slowRotate(row, k)</span></pre><p>Everybody moves k places to the right.</p></div><div class="row"><pre><span class="ln"><i>2</i>  REPEAT k times</span></pre><p>One place in each round.</p></div><div class="row"><pre><span class="ln"><i>3</i>    SET last TO the last box</span></pre><p>The last one will be overwritten in a moment. So take the name out first.</p></div><div class="row"><pre><span class="ln"><i>4</i>    REPEAT for i from the last box down to 1</span></pre><p>From the right, because only there a box is free. You know this from lesson 017.</p></div><div class="row"><pre><span class="ln"><i>5</i>      SET box i TO box (i - 1)</span></pre><p>Each box takes the name of its left neighbour.</p></div><div class="row"><pre><span class="ln"><i>6</i>    SET box 0 TO last</span></pre><p>The one who was taken out comes in at the front.</p></div></div>
+<h3>Plan A: swap</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE swap(row, i, j)</span></pre><p>The names in the boxes i and j change places.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET hand TO box i</span></pre><p>Two boxes and one worker. Whoever writes into box i first destroys what was in it. So we keep it in a third place.</p></div><div class="row"><pre><span class="ln"><i>3</i>  SET box i TO box j</span></pre><p>Now box i may be overwritten.</p></div><div class="row"><pre><span class="ln"><i>4</i>  SET box j TO hand</span></pre><p>The kept name goes to its new place.</p></div></div>
+<h3>Plan B: turn a piece of the row around</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE reverse(row, from, to)</span></pre><p>Not always the whole row. We will soon need this for pieces, so we say from where to where.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET left TO from</span><span class="ln"><i>3</i>  SET right TO to</span></pre><p>Two fingers on the two ends of the piece.</p></div><div class="row"><pre><span class="ln"><i>4</i>  REPEAT WHILE left is less than right</span></pre><p>As long as there are two different people between or under the fingers. If both fingers point to the same person, there is nothing to swap. If they have passed each other, everybody has had a turn.</p></div><div class="row"><pre><span class="ln"><i>5</i>    CALL swap(row, left, right)</span></pre><p>The two outer ones change places. Now both are right.</p></div><div class="row"><pre><span class="ln"><i>6</i>    SET left TO left + 1</span><span class="ln"><i>7</i>    SET right TO right - 1</span></pre><p>One step inwards, on both sides. Without this we would swap the same two forever.</p></div></div>
+<h3>Plan C: with a second row</h3>
+<p>Before we use the clever way, here is one that is easy to see. We know from the start where each one has to go: k places further.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE rotatedCopy(row, k)</span></pre><p>The same result, but in a new row.</p></div><div class="row"><pre><span class="ln"><i>2</i>  MAKE a new row called moved, of the same length</span></pre><p>In a new row nobody can overwrite anybody.</p></div><div class="row"><pre><span class="ln"><i>3</i>  FOR EACH box i</span></pre><p>Everybody walks only once.</p></div><div class="row"><pre><span class="ln"><i>4</i>    SET place TO the rest of (i + k) divided by the length</span></pre><p>k places further. If that goes past the end, the rest after dividing gives the place counted from the front: (5 + 2) = 7, and 7 divided by 6 leaves 1.</p></div><div class="row"><pre><span class="ln"><i>5</i>    SET box place of moved TO box i of row</span></pre><p>Put the name there.</p></div><div class="row"><pre><span class="ln"><i>6</i>  GIVE BACK moved</span></pre><p>The old row stays as it was. That may be useful. But it costs a second row.</p></div></div>
+<h3>Plan D: in place, with three turns</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE rotate(row, k)</span></pre><p>The row itself is changed.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET n TO the length of the row</span></pre><p>We need this number four times.</p></div><div class="row"><pre><span class="ln"><i>3</i>  IF n is 0, leave</span></pre><p>Nobody is there, so nothing has to be done. This stands before line 4, because nobody can divide by 0.</p></div><div class="row"><pre><span class="ln"><i>4</i>  SET k TO the rest of k divided by n</span></pre><p>After n places everybody is home again. So for 6 people, 8 places are the same as 2. Without this line, line 6 would go past the end of the row.</p></div><div class="row"><pre><span class="ln"><i>5</i>  CALL reverse(row, 0, n - 1)</span></pre><p>The whole row. The back group comes to the front.</p></div><div class="row"><pre><span class="ln"><i>6</i>  CALL reverse(row, 0, k - 1)</span></pre><p>The first k boxes: put this group right.</p></div><div class="row"><pre><span class="ln"><i>7</i>  CALL reverse(row, k, n - 1)</span></pre><p>All the others: put this group right, too. It begins at box k, exactly where the first group has ended.</p></div></div>
+<table><tr><th>In the plan</th><th>In Java</th></tr>
+<tr><td>the rest of a divided by b</td><td><code>a % b</code></td></tr>
+<tr><td>REPEAT WHILE left is less than right</td><td><code>while (left &lt; right)</code></td></tr>
+<tr><td>a new row for names</td><td><code>new String[row.length]</code></td></tr>
+<tr><td>leave</td><td><code>return;</code></td></tr></table>
+</section>
+<section id="build"><h2>Build it, one piece at a time</h2>
+<pre class="cmd">mkdir -p ~/Study/DSA/Build_From_Scratch/my-code/023
+cd ~/Study/DSA/Build_From_Scratch/my-code/023
+touch Duty.java
+open -a "Visual Studio Code" Duty.java</pre>
+<p>Write the class <code>Duty</code> with an empty <code>main</code>. Each piece adds a function above <code>main</code>, and you replace the test lines inside it.</p>
+<h3>Piece 1: swap two</h3>
+<p>First a small helper, so that we can see the row:</p>
+<div class="code"><div class="fn">Type this into Duty.java</div><div class="row"><pre><span class="ln"><i>1</i>static void show(String[] row) {</span></pre><p>It only shows things.</p></div><div class="row"><pre><span class="ln"><i>2</i>    System.out.println(String.join(&quot; &quot;, row));</span><span class="ln"><i>3</i>}</span></pre><p><code>String.join(" ", row)</code> puts all texts of the row into one text, with a space between each two. That saves us a loop.</p></div></div>
+<p class="say">Show all names in one line.</p>
+<p>Now plan A:</p>
+<div class="code"><div class="fn">Type this into Duty.java</div><div class="row"><pre><span class="ln"><i>1</i>static void swap(String[] row, int i, int j) {</span></pre><p>The row and two box numbers. The row comes in as a reference, so the change can be seen outside, too. That is why nothing is given back.</p></div><div class="row"><pre><span class="ln"><i>2</i>    String hand = row[i];</span></pre><p>Keep the first name. <code>hand</code> has the type <code>String</code>, because the boxes hold texts.</p></div><div class="row"><pre><span class="ln"><i>3</i>    row[i] = row[j];</span></pre><p>Box i gets the other name. From here on, the old name is only in <code>hand</code>.</p></div><div class="row"><pre><span class="ln"><i>4</i>    row[j] = hand;</span><span class="ln"><i>5</i>}</span></pre><p>Box j gets the name we kept.</p></div></div>
+<p class="say">Take one name in your hand, move the other one over, and put the first one into the free place.</p>
+<p>Do you remember lesson 007, where a swap of two <b>variables</b> failed? There the function had only copies. Here we do not change the variables <code>i</code> and <code>j</code>. We change boxes of the row on the heap, and everybody sees the same row.</p>
+<div class="code"><div class="fn">Type this into Duty.java</div><div class="row"><pre><span class="ln"><i>1</i>String[] duty = {&quot;Asha&quot;, &quot;Bala&quot;, &quot;Charu&quot;, &quot;Dev&quot;, &quot;Esha&quot;, &quot;Faiz&quot;};</span></pre><p>Six people.</p></div><div class="row"><pre><span class="ln"><i>2</i>show(duty);</span></pre><p>Before.</p></div><div class="row"><pre><span class="ln"><i>3</i>swap(duty, 0, 5);</span></pre><p>The first and the last.</p></div><div class="row"><pre><span class="ln"><i>4</i>show(duty);</span></pre><p>After.</p></div></div>
+<p class="say">Let the first and the last change places.</p>
+<pre class="cmd">javac Duty.java
+java Duty</pre>
+<div class="out"><span>What you will see</span><pre>Asha Bala Charu Dev Esha Faiz
+Faiz Bala Charu Dev Esha Asha</pre></div>
+<h3>Piece 2: turn a piece around</h3>
+<div class="code"><div class="fn">Type this into Duty.java</div><div class="row"><pre><span class="ln"><i>1</i>static void reverse(String[] row, int from, int to) {</span></pre><p>The row, and the first and the last box of the piece. Both of them belong to it.</p></div><div class="row"><pre><span class="ln"><i>2</i>    int left = from;</span><span class="ln"><i>3</i>    int right = to;</span></pre><p>Two fingers. We give them names of their own, so that <code>from</code> and <code>to</code> still say later where the piece was.</p></div><div class="row"><pre><span class="ln"><i>4</i>    while (left &lt; right) {</span></pre><p><code>&lt;</code> and not <code>&lt;=</code>. If both are equal, the person would change places with themselves. That does no harm, but it is useless.</p></div><div class="row"><pre><span class="ln"><i>5</i>        swap(row, left, right);</span></pre><p>The two outer ones.</p></div><div class="row"><pre><span class="ln"><i>6</i>        left++;</span><span class="ln"><i>7</i>        right--;</span><span class="ln"><i>8</i>    }</span><span class="ln"><i>9</i>}</span></pre><p>Both fingers go inwards.</p></div></div>
+<p class="say">Swap the two at the ends, go one step in on both sides, and stop when the fingers meet.</p>
+<div class="code"><div class="fn">Type this into Duty.java</div><div class="row"><pre><span class="ln"><i>1</i>String[] duty = {&quot;Asha&quot;, &quot;Bala&quot;, &quot;Charu&quot;, &quot;Dev&quot;, &quot;Esha&quot;, &quot;Faiz&quot;};</span></pre><p>Six people.</p></div><div class="row"><pre><span class="ln"><i>2</i>reverse(duty, 0, 5);</span><span class="ln"><i>3</i>show(duty);</span></pre><p>The whole row.</p></div><div class="row"><pre><span class="ln"><i>4</i>reverse(duty, 1, 3);</span><span class="ln"><i>5</i>show(duty);</span></pre><p>From here, only the boxes 1 to 3. All the others stay where they are.</p></div></div>
+<p class="say">Turn the whole row around, and then only a piece of it.</p>
+<div class="out"><span>What you will see</span><pre>Faiz Esha Dev Charu Bala Asha
+Faiz Charu Dev Esha Bala Asha</pre></div>
+<h3>Piece 3: rotate, one place at a time</h3>
+<p>This is the slow plan. We keep it to compare.</p>
+<div class="code"><div class="fn">Type this into Duty.java</div><div class="row"><pre><span class="ln"><i>1</i>static void slowRotate(String[] row, int k) {</span></pre><p>k tells how many places.</p></div><div class="row"><pre><span class="ln"><i>2</i>    for (int turn = 0; turn &lt; k; turn++) {</span></pre><p>One round for each place.</p></div><div class="row"><pre><span class="ln"><i>3</i>        String last = row[row.length - 1];</span></pre><p>The last name, before it is overwritten.</p></div><div class="row"><pre><span class="ln"><i>4</i>        for (int i = row.length - 1; i &gt; 0; i--) {</span></pre><p>From the right to the left, and <code>i &gt; 0</code>, because box 0 has no left neighbour.</p></div><div class="row"><pre><span class="ln"><i>5</i>            row[i] = row[i - 1];</span><span class="ln"><i>6</i>        }</span></pre><p>Take the name from the left.</p></div><div class="row"><pre><span class="ln"><i>7</i>        row[0] = last;</span><span class="ln"><i>8</i>    }</span><span class="ln"><i>9</i>}</span></pre><p>The kept name comes in at the front.</p></div></div>
+<p class="say">Again and again: take the last one out, let everybody move on by one, and put that one in front.</p>
+<div class="code"><div class="fn">Type this into Duty.java</div><div class="row"><pre><span class="ln"><i>1</i>String[] duty = {&quot;Asha&quot;, &quot;Bala&quot;, &quot;Charu&quot;, &quot;Dev&quot;, &quot;Esha&quot;, &quot;Faiz&quot;};</span></pre><p>Six people.</p></div><div class="row"><pre><span class="ln"><i>2</i>slowRotate(duty, 2);</span></pre><p>Two places.</p></div><div class="row"><pre><span class="ln"><i>3</i>show(duty);</span></pre><p>Look at the result.</p></div></div>
+<p class="say">Move everybody on by two places.</p>
+<div class="out"><span>What you will see</span><pre>Esha Faiz Asha Bala Charu Dev</pre></div>
+<h3>Piece 4: everybody goes straight to the new place</h3>
+<div class="code"><div class="fn">Type this into Duty.java</div><div class="row"><pre><span class="ln"><i>1</i>static String[] rotatedCopy(String[] row, int k) {</span></pre><p>A row comes out this time.</p></div><div class="row"><pre><span class="ln"><i>2</i>    String[] moved = new String[row.length];</span></pre><p>A second row of the same length.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int i = 0; i &lt; row.length; i++) {</span></pre><p>Each name once.</p></div><div class="row"><pre><span class="ln"><i>4</i>        moved[(i + k) % row.length] = row[i];</span><span class="ln"><i>5</i>    }</span></pre><p><code>(i + k) % row.length</code> is worked out first, and that is the new box. The brackets around <code>i + k</code> are needed, because <code>%</code> is worked out before <code>+</code>, like multiplying.</p></div><div class="row"><pre><span class="ln"><i>6</i>    return moved;</span><span class="ln"><i>7</i>}</span></pre><p>The new row.</p></div></div>
+<p class="say">For each name, work out the new place and write the name there, on a new list.</p>
+<div class="code"><div class="fn">Type this into Duty.java</div><div class="row"><pre><span class="ln"><i>1</i>String[] duty = {&quot;Asha&quot;, &quot;Bala&quot;, &quot;Charu&quot;, &quot;Dev&quot;, &quot;Esha&quot;, &quot;Faiz&quot;};</span></pre><p>Six people.</p></div><div class="row"><pre><span class="ln"><i>2</i>String[] next = rotatedCopy(duty, 2);</span></pre><p>The new row.</p></div><div class="row"><pre><span class="ln"><i>3</i>show(next);</span></pre><p>This is how it should be.</p></div><div class="row"><pre><span class="ln"><i>4</i>show(duty);</span></pre><p>The old row has not changed.</p></div></div>
+<p class="say">Make the new list, and check that the old one is still there.</p>
+<div class="out"><span>What you will see</span><pre>Esha Faiz Asha Bala Charu Dev
+Asha Bala Charu Dev Esha Faiz</pre></div>
+<p>That is quick and easy to understand. If you have the space, or need the old order too, take this one. But if the row is huge, a second one of the same size may be too much. Then piece 5 helps.</p>
+<h3>Piece 5: three turns, no second row</h3>
+<div class="code"><div class="fn">Type this into Duty.java</div><div class="row"><pre><span class="ln"><i>1</i>static void rotate(String[] row, int k) {</span></pre><p>The row itself is changed, so nothing comes out.</p></div><div class="row"><pre><span class="ln"><i>2</i>    int n = row.length;</span></pre><p>A short name for the length.</p></div><div class="row"><pre><span class="ln"><i>3</i>    if (n == 0) {</span><span class="ln"><i>4</i>        return;</span><span class="ln"><i>5</i>    }</span></pre><p>Nobody there. Leave before <code>% n</code>.</p></div><div class="row"><pre><span class="ln"><i>6</i>    k = k % n;</span></pre><p>Only the rest counts. A parameter is an ordinary variable, so we may give it a new value. The caller does not notice.</p></div><div class="row"><pre><span class="ln"><i>7</i>    reverse(row, 0, n - 1);</span></pre><p>Turn everything around.</p></div><div class="row"><pre><span class="ln"><i>8</i>    reverse(row, 0, k - 1);</span></pre><p>The first k boxes are the boxes 0 to k − 1. If k is 0, this says "from 0 to −1". Then <code>left &lt; right</code> is false at once, and nothing happens.</p></div><div class="row"><pre><span class="ln"><i>9</i>    reverse(row, k, n - 1);</span><span class="ln"><i>10</i>}</span></pre><p>The rest, from box k to the end.</p></div></div>
+<p class="say">Turn the whole row around. Then turn the front group around, and then the back group.</p>
+<div class="code"><div class="fn">Type this into Duty.java</div><div class="row"><pre><span class="ln"><i>1</i>String[] duty = {&quot;Asha&quot;, &quot;Bala&quot;, &quot;Charu&quot;, &quot;Dev&quot;, &quot;Esha&quot;, &quot;Faiz&quot;};</span></pre><p>Six people.</p></div><div class="row"><pre><span class="ln"><i>2</i>rotate(duty, 2);</span><span class="ln"><i>3</i>show(duty);</span></pre><p>Two places.</p></div><div class="row"><pre><span class="ln"><i>4</i>rotate(duty, 6);</span><span class="ln"><i>5</i>show(duty);</span></pre><p>Six more places: once around the table. Nothing should change.</p></div><div class="row"><pre><span class="ln"><i>6</i>rotate(duty, 10);</span><span class="ln"><i>7</i>show(duty);</span></pre><p>Ten more places. Ten is 6 + 4, and 2 + 4 is 6, so everybody should be back at the very beginning.</p></div></div>
+<p class="say">Move on by two, then by a full round, then by ten.</p>
+<div class="out"><span>What you will see</span><pre>Esha Faiz Asha Bala Charu Dev
+Esha Faiz Asha Bala Charu Dev
+Asha Bala Charu Dev Esha Faiz</pre></div>
+<h3>What Java has ready for you</h3>
+<p>For a list from lesson 018, Java has both machines:</p>
+<div class="code"><div class="fn">Type this into Ready.java</div><div class="row"><pre><span class="ln"><i>1</i>ArrayList&lt;String&gt; duty = new ArrayList&lt;&gt;();</span></pre><p>An empty list.</p></div><div class="row"><pre><span class="ln"><i>2</i>for (String name : &quot;Asha Bala Charu Dev Esha Faiz&quot;.split(&quot; &quot;)) {</span><span class="ln"><i>3</i>    duty.add(name);</span><span class="ln"><i>4</i>}</span></pre><p><code>split(" ")</code> cuts a text at each space and gives back a row of the pieces. So we do not have to type quotes around each name.</p></div><div class="row"><pre><span class="ln"><i>5</i>Collections.rotate(duty, 2);</span></pre><p>The same rotation by two places, inside the list.</p></div><div class="row"><pre><span class="ln"><i>6</i>System.out.println(duty);</span></pre><p>Show it.</p></div><div class="row"><pre><span class="ln"><i>7</i>Collections.reverse(duty);</span><span class="ln"><i>8</i>System.out.println(duty);</span></pre><p>Turn the whole list around.</p></div></div>
+<p class="say">Put the names on a ready-made list, move everybody on by two, and then turn the list around.</p>
+<div class="out"><span>What you will see</span><pre>[Esha, Faiz, Asha, Bala, Charu, Dev]
+[Dev, Charu, Bala, Asha, Faiz, Esha]</pre></div>
+<p>At the top of the file it needs <code>import java.util.Collections;</code>. For an array of names there is no such command of its own. Now that you have built both, you know what happens inside them.</p>
+</section>
+<section id="dryrun"><h2>Dry run: walk through the finished code</h2>
+<h3>1. Swap</h3>
+<div class="trace"><script type="application/json">{"code": ["static void swap(String[] row, int i, int j) {", "    String hand = row[i];", "    row[i] = row[j];", "    row[j] = hand;", "}"], "frames": [{"note": "swap(row, 0, 5).", "vars": {"i": 0, "j": 5}, "line": 1, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [0, 5]}]}, {"note": "Take the name out of box 0 and hold it.", "vars": {"i": 0, "j": 5, "hand": "Asha"}, "line": 2, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [0]}]}, {"note": "Box 0 gets what is in box 5. For a moment Faiz stands there twice. Asha is only in the hand.", "vars": {"i": 0, "j": 5, "hand": "Asha"}, "line": 3, "rows": [{"label": "row", "cells": ["Faiz", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [0, 5]}]}, {"note": "Box 5 gets the name from the hand.", "vars": {"i": 0, "j": 5, "hand": "Asha"}, "line": 4, "rows": [{"label": "row", "cells": ["Faiz", "Bala", "Charu", "Dev", "Esha", "Asha"], "hot": [5]}]}]}</script></div>
+<h3>2. Turn five names around</h3>
+<div class="trace"><script type="application/json">{"code": ["static void reverse(String[] row, int from, int to) {", "    int left = from;", "    int right = to;", "    while (left < right) {", "        swap(row, left, right);", "        left++;", "        right--;", "    }", "}"], "frames": [{"note": "reverse(row, 0, 4) with five names, so that there is somebody in the middle.", "vars": {"from": 0, "to": 4}, "line": 1, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha"]}]}, {"note": "The left finger.", "vars": {"from": 0, "to": 4, "left": 0}, "line": 2, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha"], "at": {"left": 0}}]}, {"note": "The right finger.", "vars": {"from": 0, "to": 4, "left": 0, "right": 4}, "line": 3, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha"], "at": {"left": 0, "right": 4}}]}, {"note": "0 < 4 is true. There is still a pair.", "vars": {"from": 0, "to": 4, "left": 0, "right": 4}, "line": 4, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha"], "hot": [0, 4], "at": {"left": 0, "right": 4}}]}, {"note": "Asha and Esha change places.", "vars": {"from": 0, "to": 4, "left": 0, "right": 4}, "line": 5, "rows": [{"label": "row", "cells": ["Esha", "Bala", "Charu", "Dev", "Asha"], "hot": [0, 4], "at": {"left": 0, "right": 4}}]}, {"note": "One step to the right.", "vars": {"from": 0, "to": 4, "left": 1, "right": 4}, "line": 6, "rows": [{"label": "row", "cells": ["Esha", "Bala", "Charu", "Dev", "Asha"], "at": {"left": 1, "right": 4}}]}, {"note": "One step to the left.", "vars": {"from": 0, "to": 4, "left": 1, "right": 3}, "line": 7, "rows": [{"label": "row", "cells": ["Esha", "Bala", "Charu", "Dev", "Asha"], "at": {"left": 1, "right": 3}}]}, {"note": "1 < 3 is true. There is still a pair.", "vars": {"from": 0, "to": 4, "left": 1, "right": 3}, "line": 4, "rows": [{"label": "row", "cells": ["Esha", "Bala", "Charu", "Dev", "Asha"], "hot": [1, 3], "at": {"left": 1, "right": 3}}]}, {"note": "Bala and Dev change places.", "vars": {"from": 0, "to": 4, "left": 1, "right": 3}, "line": 5, "rows": [{"label": "row", "cells": ["Esha", "Dev", "Charu", "Bala", "Asha"], "hot": [1, 3], "at": {"left": 1, "right": 3}}]}, {"note": "One step to the right.", "vars": {"from": 0, "to": 4, "left": 2, "right": 3}, "line": 6, "rows": [{"label": "row", "cells": ["Esha", "Dev", "Charu", "Bala", "Asha"], "at": {"left": 2, "right": 3}}]}, {"note": "One step to the left.", "vars": {"from": 0, "to": 4, "left": 2, "right": 2}, "line": 7, "rows": [{"label": "row", "cells": ["Esha", "Dev", "Charu", "Bala", "Asha"], "at": {"left": 2, "right": 2}}]}, {"note": "2 < 2 is false. Both fingers point to Charu, who stands in the middle and is right already. The loop ends.", "vars": {"from": 0, "to": 4, "left": 2, "right": 2}, "line": 4, "rows": [{"label": "row", "cells": ["Esha", "Dev", "Charu", "Bala", "Asha"], "ok": [0, 1, 2, 3, 4], "at": {"both": 2}}]}]}</script></div>
+<h3>3. One round of the slow way, with three names</h3>
+<div class="trace"><script type="application/json">{"code": ["static void slowRotate(String[] row, int k) {", "    for (int turn = 0; turn < k; turn++) {", "        String last = row[row.length - 1];", "        for (int i = row.length - 1; i > 0; i--) {", "            row[i] = row[i - 1];", "        }", "        row[0] = last;", "    }", "}"], "frames": [{"note": "slowRotate(row, 1) with three names.", "vars": {"k": 1}, "line": 1, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu"]}]}, {"note": "0 < 1 is true.", "vars": {"k": 1, "turn": 0}, "line": 2, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu"]}]}, {"note": "Keep the last one, Charu.", "vars": {"k": 1, "turn": 0, "last": "Charu"}, "line": 3, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu"], "hot": [2]}]}, {"note": "2 > 0 is true. We come from the right.", "vars": {"k": 1, "turn": 0, "last": "Charu", "i": 2}, "line": 4, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu"], "hot": [2]}]}, {"note": "Box 2 gets the name from box 1: Bala.", "vars": {"k": 1, "turn": 0, "last": "Charu", "i": 2}, "line": 5, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Bala"], "hot": [1, 2]}]}, {"note": "1 > 0 is true. We come from the right.", "vars": {"k": 1, "turn": 0, "last": "Charu", "i": 1}, "line": 4, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Bala"], "hot": [1]}]}, {"note": "Box 1 gets the name from box 0: Asha.", "vars": {"k": 1, "turn": 0, "last": "Charu", "i": 1}, "line": 5, "rows": [{"label": "row", "cells": ["Asha", "Asha", "Bala"], "hot": [0, 1]}]}, {"note": "0 > 0 is false. Box 0 has no neighbour on its left.", "vars": {"k": 1, "turn": 0, "last": "Charu", "i": 0}, "line": 4, "rows": [{"label": "row", "cells": ["Asha", "Asha", "Bala"]}]}, {"note": "The first box gets the one we kept.", "vars": {"k": 1, "turn": 0, "last": "Charu"}, "line": 7, "rows": [{"label": "row", "cells": ["Charu", "Asha", "Bala"], "hot": [0]}]}, {"note": "1 < 1 is false. One round was wanted.", "vars": {"k": 1, "turn": 1}, "line": 2, "rows": [{"label": "row", "cells": ["Charu", "Asha", "Bala"], "ok": [0, 1, 2]}]}]}</script></div>
+<h3>4. With a second row</h3>
+<div class="trace"><script type="application/json">{"code": ["static String[] rotatedCopy(String[] row, int k) {", "    String[] moved = new String[row.length];", "    for (int i = 0; i < row.length; i++) {", "        moved[(i + k) % row.length] = row[i];", "    }", "    return moved;", "}"], "frames": [{"note": "rotatedCopy(row, 2).", "vars": {"k": 2}, "line": 1, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"]}]}, {"note": "A second row, still empty.", "vars": {"k": 2}, "line": 2, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"]}, {"label": "moved", "cells": ["null", "null", "null", "null", "null", "null"]}]}, {"note": "0 < 6 is true.", "vars": {"k": 2, "i": 0}, "line": 3, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [0]}, {"label": "moved", "cells": ["null", "null", "null", "null", "null", "null"]}]}, {"note": "0 + 2 = 2, and 2 % 6 = 2. Asha goes to box 2.", "vars": {"k": 2, "i": 0}, "line": 4, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [0]}, {"label": "moved", "cells": ["null", "null", "Asha", "null", "null", "null"], "hot": [2]}]}, {"note": "1 < 6 is true.", "vars": {"k": 2, "i": 1}, "line": 3, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [1]}, {"label": "moved", "cells": ["null", "null", "Asha", "null", "null", "null"]}]}, {"note": "1 + 2 = 3, and 3 % 6 = 3. Bala goes to box 3.", "vars": {"k": 2, "i": 1}, "line": 4, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [1]}, {"label": "moved", "cells": ["null", "null", "Asha", "Bala", "null", "null"], "hot": [3]}]}, {"note": "2 < 6 is true.", "vars": {"k": 2, "i": 2}, "line": 3, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [2]}, {"label": "moved", "cells": ["null", "null", "Asha", "Bala", "null", "null"]}]}, {"note": "2 + 2 = 4, and 4 % 6 = 4. Charu goes to box 4.", "vars": {"k": 2, "i": 2}, "line": 4, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [2]}, {"label": "moved", "cells": ["null", "null", "Asha", "Bala", "Charu", "null"], "hot": [4]}]}, {"note": "3 < 6 is true.", "vars": {"k": 2, "i": 3}, "line": 3, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [3]}, {"label": "moved", "cells": ["null", "null", "Asha", "Bala", "Charu", "null"]}]}, {"note": "3 + 2 = 5, and 5 % 6 = 5. Dev goes to box 5.", "vars": {"k": 2, "i": 3}, "line": 4, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [3]}, {"label": "moved", "cells": ["null", "null", "Asha", "Bala", "Charu", "Dev"], "hot": [5]}]}, {"note": "4 < 6 is true.", "vars": {"k": 2, "i": 4}, "line": 3, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [4]}, {"label": "moved", "cells": ["null", "null", "Asha", "Bala", "Charu", "Dev"]}]}, {"note": "4 + 2 = 6, and 6 % 6 = 0. Past the end, so it goes on from the front. Esha goes to box 0.", "vars": {"k": 2, "i": 4}, "line": 4, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [4]}, {"label": "moved", "cells": ["Esha", "null", "Asha", "Bala", "Charu", "Dev"], "hot": [0]}]}, {"note": "5 < 6 is true.", "vars": {"k": 2, "i": 5}, "line": 3, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [5]}, {"label": "moved", "cells": ["Esha", "null", "Asha", "Bala", "Charu", "Dev"]}]}, {"note": "5 + 2 = 7, and 7 % 6 = 1. Past the end, so it goes on from the front. Faiz goes to box 1.", "vars": {"k": 2, "i": 5}, "line": 4, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "hot": [5]}, {"label": "moved", "cells": ["Esha", "Faiz", "Asha", "Bala", "Charu", "Dev"], "hot": [1]}]}, {"note": "6 < 6 is false.", "vars": {"k": 2, "i": 6}, "line": 3, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"]}, {"label": "moved", "cells": ["Esha", "Faiz", "Asha", "Bala", "Charu", "Dev"]}]}, {"note": "Give the new row back. The old one was not changed.", "vars": {"k": 2, "i": 6}, "line": 6, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"]}, {"label": "moved", "cells": ["Esha", "Faiz", "Asha", "Bala", "Charu", "Dev"], "ok": [0, 1, 2, 3, 4, 5]}]}]}</script></div>
+<h3>5. Rotate by eight places, and an empty row</h3>
+<div class="trace"><script type="application/json">{"code": ["static void rotate(String[] row, int k) {", "    int n = row.length;", "    if (n == 0) {", "        return;", "    }", "    k = k % n;", "    reverse(row, 0, n - 1);", "    reverse(row, 0, k - 1);", "    reverse(row, k, n - 1);", "}"], "frames": [{"note": "rotate(row, 8). Eight places, but only six names.", "vars": {"k": 8}, "line": 1, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"]}]}, {"note": "The number of names.", "vars": {"k": 8, "n": 6}, "line": 2, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"]}]}, {"note": "6 == 0 is false.", "vars": {"k": 8, "n": 6}, "line": 3, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"]}]}, {"note": "8 % 6 = 2. After six places everybody is back at home, so only two are left to go.", "vars": {"k": 2, "n": 6}, "line": 6, "rows": [{"label": "row", "cells": ["Asha", "Bala", "Charu", "Dev", "Esha", "Faiz"], "ok": [4, 5]}]}, {"note": "reverse from 0 to 5: the whole row. Esha and Faiz are in front.", "vars": {"k": 2, "n": 6}, "line": 7, "rows": [{"label": "row", "cells": ["Faiz", "Esha", "Dev", "Charu", "Bala", "Asha"], "ok": [0, 1]}]}, {"note": "reverse from 0 to 1: the front group.", "vars": {"k": 2, "n": 6}, "line": 8, "rows": [{"label": "row", "cells": ["Esha", "Faiz", "Dev", "Charu", "Bala", "Asha"], "hot": [0, 1]}]}, {"note": "reverse from 2 to 5: the back group. Done.", "vars": {"k": 2, "n": 6}, "line": 9, "rows": [{"label": "row", "cells": ["Esha", "Faiz", "Asha", "Bala", "Charu", "Dev"], "hot": [2, 3, 4, 5]}]}, {"note": "rotate with an empty row.", "vars": {"k": 3}, "line": 1, "rows": [{"label": "row", "cells": []}]}, {"note": "No names.", "vars": {"k": 3, "n": 0}, "line": 2, "rows": [{"label": "row", "cells": []}]}, {"note": "0 == 0 is true.", "vars": {"k": 3, "n": 0}, "line": 3, "rows": [{"label": "row", "cells": []}]}, {"note": "Leave. In the line k % n we would divide by 0, and the program would stop.", "vars": {"k": 3, "n": 0}, "line": 4, "rows": [{"label": "row", "cells": []}]}]}</script></div>
+<p><b>Do one on paper.</b> Five names: Asha, Bala, Charu, Dev, Esha. Rotate by 3. After the first turn you have Esha, Dev, Charu, Bala, Asha. After the second one Charu, Dev, Esha, Bala, Asha. And in the end <b>Charu, Dev, Esha, Asha, Bala</b>. Check it with the formula: Asha was in box 0, so now Asha must be in box 3.</p>
+</section>
+<section id="breaks"><h2>What goes wrong, and why</h2>
+<h3>A swap without a hand</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>String[] duty = {&quot;Asha&quot;, &quot;Bala&quot;, &quot;Charu&quot;, &quot;Dev&quot;, &quot;Esha&quot;, &quot;Faiz&quot;};</span></pre><p>Six people.</p></div><div class="row"><pre><span class="ln"><i>2</i>duty[0] = duty[5];</span></pre><p>Box 0 gets Faiz. Asha is gone now.</p></div><div class="row"><pre><span class="ln"><i>3</i>duty[5] = duty[0];</span></pre><p>Box 0 is read, but it says Faiz already.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(String.join(&quot; &quot;, duty));</span></pre><p>Show it.</p></div></div>
+<div class="out"><span>What you will see</span><pre>Faiz Bala Charu Dev Esha Faiz</pre></div>
+<p>Faiz is there twice, and Asha is nowhere. Two lines cannot do it. The first one always destroys what the second one needs.</p>
+<h3>Turned around twice</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>String[] duty = {&quot;Asha&quot;, &quot;Bala&quot;, &quot;Charu&quot;, &quot;Dev&quot;, &quot;Esha&quot;, &quot;Faiz&quot;};</span></pre><p>Six people.</p></div><div class="row"><pre><span class="ln"><i>2</i>for (int i = 0; i &lt; duty.length; i++) {</span></pre><p>"Go through all of them."</p></div><div class="row"><pre><span class="ln"><i>3</i>    int j = duty.length - 1 - i;</span></pre><p>The partner on the other side.</p></div><div class="row"><pre><span class="ln"><i>4</i>    String hand = duty[i];</span><span class="ln"><i>5</i>    duty[i] = duty[j];</span><span class="ln"><i>6</i>    duty[j] = hand;</span><span class="ln"><i>7</i>}</span></pre><p>A correct swap.</p></div><div class="row"><pre><span class="ln"><i>8</i>System.out.println(String.join(&quot; &quot;, duty));</span></pre><p>Show it.</p></div></div>
+<div class="out"><span>What you will see</span><pre>Asha Bala Charu Dev Esha Faiz</pre></div>
+<p>It looks as if nothing had happened. In truth a lot has happened. In the first three turns, the row was turned around. In the last three, the same pairs changed places again. Stop in the middle, as our <code>left &lt; right</code> does.</p>
+<h3>More places than names</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>static void rotate(String[] row, int k) {</span></pre><p>Rotate, as in piece 5.</p></div><div class="row"><pre><span class="ln"><i>2</i>    int n = row.length;</span></pre><p>The length.</p></div><div class="row"><pre><span class="ln"><i>3</i>    Duty.reverse(row, 0, n - 1);</span><span class="ln"><i>4</i>    Duty.reverse(row, 0, k - 1);</span><span class="ln"><i>5</i>    Duty.reverse(row, k, n - 1);</span><span class="ln"><i>6</i>}</span></pre><p>The three turns. But the line <code>k = k % n;</code> is missing.</p></div></div>
+<p>Now call it with <code>rotate(duty, 8)</code>:</p>
+<div class="out bad"><span>It starts, then stops with</span><pre>Exception in thread &quot;main&quot; java.lang.ArrayIndexOutOfBoundsException: Index 7 out of bounds for length 6
+	at Duty.swap(Duty.java:8)
+	at Duty.reverse(Duty.java:16)
+	at TooFar.rotate(TooFar.java:7)
+	at TooFar.main(TooFar.java:16)</pre></div>
+<p>The second turn wants to go from box 0 to box 7. But the last box is number 5.</p>
+<h3>The three turns in another order</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>String[] duty = {&quot;Asha&quot;, &quot;Bala&quot;, &quot;Charu&quot;, &quot;Dev&quot;, &quot;Esha&quot;, &quot;Faiz&quot;};</span></pre><p>Six people.</p></div><div class="row"><pre><span class="ln"><i>2</i>int k = 2;</span></pre><p>Two places.</p></div><div class="row"><pre><span class="ln"><i>3</i>Duty.reverse(duty, 0, k - 1);</span></pre><p>First the front group.</p></div><div class="row"><pre><span class="ln"><i>4</i>Duty.reverse(duty, k, duty.length - 1);</span></pre><p>Then the back group.</p></div><div class="row"><pre><span class="ln"><i>5</i>Duty.reverse(duty, 0, duty.length - 1);</span></pre><p>And the whole row last.</p></div><div class="row"><pre><span class="ln"><i>6</i>System.out.println(String.join(&quot; &quot;, duty));</span></pre><p>Show it.</p></div></div>
+<div class="out"><span>What you will see</span><pre>Charu Dev Esha Faiz Asha Bala</pre></div>
+<p>This is not nonsense, but it is something else: now the <b>first</b> two went to the end. Everybody has moved two places to the <b>left</b>. If the whole row is turned first, "the first k boxes" are the people from the back. If it is turned last, they are the people from the front. So think about who is standing in a piece at the moment when you turn it.</p>
+<h3>The edges</h3>
+<ul><li><b>An empty row.</b> <code>rotate</code> leaves at once. <code>reverse(row, 0, -1)</code> does nothing. <code>slowRotate</code> would look for a last name that does not exist, so do not call it with an empty row unless k is 0.</li>
+<li><b>One name.</b> It stays where it is. k % 1 is always 0.</li>
+<li><b>k is 0, or exactly the length.</b> The whole row is turned around, and then the "back group", which is everybody, is turned around again. The row is as before.</li>
+<li><b>An odd number of names.</b> The one in the middle stays where they are.</li></ul>
+</section>
+<section id="cost"><h2>How much work is it?</h2>
+<p>To turn n names around, we need n / 2 swaps: 3 for six names, and also 3 for seven, because the middle one stays. For the three turns together it is about n swaps, <b>no matter how large k is</b>. The slow way needs n moves for each single place, so n × k. In this table k is half of the length:</p>
+<table><tr><th>What</th><th class="n">6 names, k = 3</th><th class="n">1,000, k = 500</th><th class="n">1,000,000, k = 500,000</th><th>Big-O</th></tr>
+<tr><td>one place at a time: moves</td><td class="n">18</td><td class="n">500,000</td><td class="n">500,000,000,000</td><td>O(n × k)</td></tr>
+<tr><td>second row: moves</td><td class="n">6</td><td class="n">1,000</td><td class="n">1,000,000</td><td>O(n)</td></tr>
+<tr><td>three turns: swaps</td><td class="n">5</td><td class="n">1,000</td><td class="n">1,000,000</td><td><b>O(n)</b></td></tr></table>
+<p>This program has 100,000 names and moves them on by 20,000 places:</p>
+<div class="out"><span>What you will see</span><pre>Same order: true
+One place at a time: 1607 ms
+Three reversals:     1 ms</pre></div>
+<p>Your times will be different.</p>
+<p><b>Memory.</b> The second row needs as much space as the first one: O(n). The three turns need two fingers and a hand: <b>O(1)</b>. And a comfort: in a row of names, only the slips with the addresses are moved, as in lesson 007. The names themselves stay where they are on the heap. So long names are not slower than short ones.</p>
+</section>
+<section id="again"><h2>Now build it on your own</h2>
+<p>Empty your file and build it again from the plans, or from this list:</p>
+<ol><li>Swap: keep one, move the other over, put the kept one down.</li><li>Reverse a piece: a finger on each end. Swap, both one step in, as long as the left one is before the right one.</li><li>Slow rotation: take the last one out, everybody moves on by one, that one goes in front. Do this k times.</li><li>With a second row: box i goes to box (i + k) % length.</li><li>In place: first take care of the empty row, then k = k % length. Turn the whole row, then the first k, then the rest.</li></ol>
+<details><summary>The whole program, to compare after you finish yours</summary><pre class="full">public class Duty {
+    static void show(String[] row) {
+        System.out.println(String.join(&quot; &quot;, row));
+    }
+
+    static void swap(String[] row, int i, int j) {
+        String hand = row[i];
+        row[i] = row[j];
+        row[j] = hand;
+    }
+
+    static void reverse(String[] row, int from, int to) {
+        int left = from;
+        int right = to;
+        while (left &lt; right) {
+            swap(row, left, right);
+            left++;
+            right--;
+        }
+    }
+
+    static void slowRotate(String[] row, int k) {
+        for (int turn = 0; turn &lt; k; turn++) {
+            String last = row[row.length - 1];
+            for (int i = row.length - 1; i &gt; 0; i--) {
+                row[i] = row[i - 1];
+            }
+            row[0] = last;
+        }
+    }
+
+    static String[] rotatedCopy(String[] row, int k) {
+        String[] moved = new String[row.length];
+        for (int i = 0; i &lt; row.length; i++) {
+            moved[(i + k) % row.length] = row[i];
+        }
+        return moved;
+    }
+
+    static void rotate(String[] row, int k) {
+        int n = row.length;
+        if (n == 0) {
+            return;
+        }
+        k = k % n;
+        reverse(row, 0, n - 1);
+        reverse(row, 0, k - 1);
+        reverse(row, k, n - 1);
+    }
+
+    public static void main(String[] args) {
+        String[] duty = {&quot;Asha&quot;, &quot;Bala&quot;, &quot;Charu&quot;, &quot;Dev&quot;, &quot;Esha&quot;, &quot;Faiz&quot;};
+        rotate(duty, 2);
+        show(duty);
+        rotate(duty, 6);
+        show(duty);
+        rotate(duty, 10);
+        show(duty);
+    }
+}
+</pre></details>
+</section>
+<section id="change"><h2>Change it yourself</h2>
+<p><b>Change 1.</b> Rotate to the <b>left</b>: the first k people go to the end.</p>
+<details><summary>How to think about it</summary><p>At a round table with six people, two places to the left are the same as four places to the right. So no new machine is needed: <code>rotate(row, row.length - k % row.length);</code>. The <code>% row.length</code> makes sure that the subtraction does not fall below 0. As before, take care of the empty row first. For our six people and k = 2 you get Charu, Dev, Esha, Faiz, Asha, Bala. That is what we saw above with the turns in the other order.</p></details>
+<p><b>Change 2.</b> Everybody changes places with the neighbour: the first with the second, the third with the fourth, and so on.</p>
+<details><summary>How to think about it</summary><p>Here the two fingers do not come from the ends. They stand side by side and go on together, two steps at a time: <code>for (int i = 0; i + 1 &lt; row.length; i = i + 2) swap(row, i, i + 1);</code>. The question in the middle is <code>i + 1 &lt; row.length</code> and not <code>i &lt; row.length</code>, because the partner must exist. With an odd number, the last one has no partner and stays. The result is Bala, Asha, Dev, Charu, Faiz, Esha.</p></details>
+<p><b>Change 3.</b> Rotate only a piece of the row. Asha and Faiz stay where they are, and the four between them move on by one place.</p>
+<details><summary>How to think about it</summary><p>The same three turns, but everything begins at <code>from</code> and not at 0. The number of people in the piece is <code>to - from + 1</code>, so <code>k = k % (to - from + 1)</code>. Then: <code>reverse(row, from, to); reverse(row, from, from + k - 1); reverse(row, from + k, to);</code>. With from = 1, to = 4 and k = 1 you get Asha, Esha, Bala, Charu, Dev, Faiz. Because our <code>reverse</code> could work on a piece from the beginning, you do not have to touch it.</p></details>
+</section>
+<section id="words"><h2>Words to keep</h2>
+<dl><dt>Swap</dt><dd>Two boxes exchange what is in them, with the help of a third place.</dd><dt>Reverse</dt><dd>Turn the order of a row or of a piece around.</dd><dt>Rotate by k</dt><dd>Everybody moves on k places, and whoever leaves at the end comes in at the front.</dd><dt>In place</dt><dd>The work is done in the row itself, without a second one.</dd></dl>
+<p><b>Next:</b> two fingers that start at both ends and move towards each other can do much more than swap. In lesson 024 they find two gifts that fit a budget, and we look closely at why we may move a finger without missing anything.</p>
+</section>
+<p class="key"><a href="practice.html">Practice what you learned: 3 problems</a></p><label class="got"><input type="checkbox" id="got"> I understand this and built it myself</label></main>
+<footer><a href="../022/lesson.html">← 022</a><a href="../024/lesson.html">024 →</a></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

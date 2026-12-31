@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>029 practice</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body><header><a href="../../index.html">All lessons</a> · <a href="lesson.html">Back to lesson 029</a>
+<h1><small>029</small> Practice: Contribution technique</h1></header><main><p>Read the question and try it on an empty file first. Take as long as you like. Being stuck for a while is part of learning, not a sign that something is wrong. Open the solution when you have a plan of your own, or when you want help making one.</p>
+<p>The question comes twice. First as a small story, and then as an <b>exact statement</b> in a box: what goes in, what must come out, and the <b>constraints</b>. These are promises about the input: how small and how large it can be. The sign &le; means "is at most", so 1 &le; n &le; 20 says that n is at least 1 and at most 20. The samples are for trying out your program.</p>
+<ol><li><a href="#P082">Sum of every subarray</a></li></ol><section class="prob" id="P082"><h2>Sum of every subarray</h2><p class="from">P082</p><div class="ask">
+<p>A swimming club gives points in a funny way. It looks at <b>every</b> range of training days in a row: each single day, each two days in a row, and so on up to all days. For each range you get as many points as you swam minutes in it. You swam <code>{2, 5, 1, 3}</code> minutes. How many points do you get in all?</p>
+<p>56. The ranges are 2, 5, 1, 3, then 7, 6, 4, then 8, 9, and 11 for all four days. The app must also be quick when you have trained for 100,000 days.</p>
+<div class="spec">
+<p><b>Function:</b> <code>static long askEachDay(int[] minutes)</code></p>
+<p><b>Input:</b> the minutes of each training day, in their order.</p>
+<p><b>Output:</b> the sum that you get if you add up the minutes of every piece without a gap, and then add all these sums together.</p>
+<p><b>Constraints:</b></p><ul><li>0 &le; number of days &le; 100,000</li><li>0 &le; minutes[i] &le; 1,440 (a day has no more minutes)</li></ul>
+<table><tr><th>Sample input</th><th>Sample output</th><th>Why</th></tr><tr><td><code>minutes = [2, 5, 1, 3]</code></td><td><code>56</code></td><td>2 + 5 + 1 + 3 + 7 + 6 + 4 + 8 + 9 + 11 = 56.</td></tr><tr><td><code>minutes = [7]</code></td><td><code>7</code></td><td>There is only one range.</td></tr><tr><td><code>minutes = [0, 0, 5]</code></td><td><code>15</code></td><td>The 5 is in three ranges: alone, with the day before, and with all three days.</td></tr></table>
+</div></div>
+<details><summary>Show me how to think about it, then the solution</summary>
+<h3>The thinking</h3>
+<p><b>The simple way:</b> go through every range and add up its minutes. With a running sum this takes one step for each range. For 100,000 days there are about 5 thousand million ranges, and that is too slow.</p>
+<p><b>The signal:</b> we do not want the best range, but the sum over <b>all</b> ranges. Then we do not have to look at the ranges themselves. We may add the same numbers in a different order. There are two good orders.</p>
+<h4>Order 1: ask each day</h4>
+<p>This is the way from the lesson. In how many ranges is the 5 from box 1? The range may begin in box 0 or 1, and it may end in box 1, 2 or 3. That is 2 × 3 = 6 ranges. So this day brings 5 × 6 = 30 points. Do the same for each day, and add up.</p>
+<h4>Order 2: ask each end</h4>
+<p>Every range ends on exactly one day. So we can sort the ranges by their last day: first all that end on box 0, then all that end on box 1, and so on. Say we know the points of all ranges that end on box 1: 5 and 2 + 5, together 12. Which ranges end on box 2, where 1 minute was swum?</p>
+<ul><li>The same two ranges, each one day longer: 5 + <b>1</b> and 2 + 5 + <b>1</b>.</li><li>And a new one, which begins here: only <b>1</b>.</li></ul>
+<p>So the 1 comes in three times, and nothing else changes: 12 + 1 × 3 = 15. On box <code>i</code>, <code>i + 1</code> ranges end, and each of them contains the new day. So one number, carried along from day to day, is enough.</p>
+<p><b>Why are both right?</b> In the first way every minute is counted once for each range it is in. In the second way every range is counted once, on its last day. Both add up the same long sum. Only the order is different.</p>
+<h3>The plan</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE askEachDay(minutes)</span></pre><p>Order 1.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET total TO 0</span></pre><p>Nothing yet.</p></div><div class="row"><pre><span class="ln"><i>3</i>  FOR EACH day i of n days</span></pre><p>Every day is asked once.</p></div><div class="row"><pre><span class="ln"><i>4</i>    SET times TO (i + 1) x (n - i)</span></pre><p>The beginnings times the ends. Both numbers count day i itself.</p></div><div class="row"><pre><span class="ln"><i>5</i>    SET total TO total + minutes of day i x times</span></pre><p>The contribution of this day.</p></div><div class="row"><pre><span class="ln"><i>6</i>  GIVE BACK total</span></pre><p>All points.</p></div><div class="row"><pre><span class="ln"><i>7</i> </span><span class="ln"><i>8</i>DEFINE askEachEnd(minutes)</span></pre><p>Order 2.</p></div><div class="row"><pre><span class="ln"><i>9</i>  SET endingHere TO 0, total TO 0</span></pre><p><code>endingHere</code> is the sum of all ranges that end on the present day.</p></div><div class="row"><pre><span class="ln"><i>10</i>  FOR EACH day i</span></pre><p>Every day is the last day of some ranges.</p></div><div class="row"><pre><span class="ln"><i>11</i>    SET endingHere TO endingHere + minutes of day i x (i + 1)</span></pre><p>The old ranges become one day longer, and one new range begins. So the minutes of today come in i + 1 times. The old value stays in, because the ranges still contain their old days.</p></div><div class="row"><pre><span class="ln"><i>12</i>    SET total TO total + endingHere</span></pre><p>Must come after line 11, because the ranges that end <b>today</b> are wanted.</p></div><div class="row"><pre><span class="ln"><i>13</i>  GIVE BACK total</span></pre><p>The same points.</p></div></div>
+<h3>The Java</h3>
+<div class="code"><div class="fn">Type this into Badge.java</div><div class="row"><pre><span class="ln"><i>1</i>static long askEachDay(int[] minutes) {</span></pre><p>A <code>long</code>, because so many ranges together make a large number.</p></div><div class="row"><pre><span class="ln"><i>2</i>    int n = minutes.length;</span></pre><p>A short name for the number of days, because we need it twice.</p></div><div class="row"><pre><span class="ln"><i>3</i>    long total = 0;</span></pre><p>Nothing yet.</p></div><div class="row"><pre><span class="ln"><i>4</i>    for (int i = 0; i &lt; n; i++) {</span></pre><p>Each day.</p></div><div class="row"><pre><span class="ln"><i>5</i>        long times = (long) (i + 1) * (n - i);</span></pre><p><code>(long)</code> stands in front of the first bracket. So Java multiplies with large numbers from the beginning.</p></div><div class="row"><pre><span class="ln"><i>6</i>        total = total + minutes[i] * times;</span><span class="ln"><i>7</i>    }</span></pre><p>The minutes of this day, once for each range it is in.</p></div><div class="row"><pre><span class="ln"><i>8</i>    return total;</span><span class="ln"><i>9</i>}</span></pre><p>All points.</p></div></div>
+<p class="say">Ask each day in how many ranges it is. Multiply its minutes by this number, and add everything up.</p>
+<div class="code"><div class="fn">Type this into Badge.java</div><div class="row"><pre><span class="ln"><i>1</i>static long askEachEnd(int[] minutes) {</span></pre><p>The same question, the other order.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long endingHere = 0;</span></pre><p>The points of all ranges that end on the present day.</p></div><div class="row"><pre><span class="ln"><i>3</i>    long total = 0;</span></pre><p>The points of all ranges so far.</p></div><div class="row"><pre><span class="ln"><i>4</i>    for (int i = 0; i &lt; minutes.length; i++) {</span></pre><p>Each day.</p></div><div class="row"><pre><span class="ln"><i>5</i>        endingHere = endingHere + (long) minutes[i] * (i + 1);</span></pre><p>Today's minutes come in once for each of the <code>i + 1</code> ranges that end today.</p></div><div class="row"><pre><span class="ln"><i>6</i>        total = total + endingHere;</span><span class="ln"><i>7</i>    }</span></pre><p>Add these ranges to the rest.</p></div><div class="row"><pre><span class="ln"><i>8</i>    return total;</span><span class="ln"><i>9</i>}</span></pre><p>All points.</p></div></div>
+<p class="say">Go from day to day. Know what all ranges that end today bring together, and add it to the total.</p>
+<div class="code"><div class="fn">Type this into Badge.java</div><div class="row"><pre><span class="ln"><i>1</i>int[] minutes = {2, 5, 1, 3};</span></pre><p>Four training days.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(askEachDay(minutes));</span><span class="ln"><i>3</i>System.out.println(askEachEnd(minutes));</span></pre><p>Both ways, one below the other.</p></div></div>
+<p class="say">Both ways must give the same number.</p>
+<div class="out"><span>What you will see</span><pre>56
+56</pre></div>
+<h3>Dry run</h3>
+<p>Order 1:</p>
+<div class="trace"><script type="application/json">{"code": ["static long askEachDay(int[] minutes) {", "    int n = minutes.length;", "    long total = 0;", "    for (int i = 0; i < n; i++) {", "        long times = (long) (i + 1) * (n - i);", "        total = total + minutes[i] * times;", "    }", "    return total;", "}"], "frames": [{"line": 1, "note": "Four training days.", "vars": {}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [], "at": {}}]}, {"line": 2, "note": "The number of days.", "vars": {"n": 4}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [], "at": {}}]}, {"line": 3, "note": "Nothing yet.", "vars": {"n": 4, "total": 0}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [], "at": {}}]}, {"line": 4, "note": "i is 0. 0 < 4 is true.", "vars": {"n": 4, "total": 0, "i": 0}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [0], "at": {"i": 0}}]}, {"line": 5, "note": "1 possible beginning, 4 possible ends: 1 x 4 = 4 ranges with this day.", "vars": {"n": 4, "total": 0, "i": 0, "times": 4}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [0], "at": {"i": 0}}]}, {"line": 6, "note": "2 minutes, 4 times: 8. 0 + 8 = 8.", "vars": {"n": 4, "total": 8, "i": 0, "times": 4}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [0], "at": {"i": 0}}]}, {"line": 4, "note": "i is 1. 1 < 4 is true.", "vars": {"n": 4, "total": 8, "i": 1}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [1], "at": {"i": 1}}]}, {"line": 5, "note": "2 possible beginnings, 3 possible ends: 2 x 3 = 6 ranges with this day.", "vars": {"n": 4, "total": 8, "i": 1, "times": 6}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [1], "at": {"i": 1}}]}, {"line": 6, "note": "5 minutes, 6 times: 30. 8 + 30 = 38.", "vars": {"n": 4, "total": 38, "i": 1, "times": 6}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [1], "at": {"i": 1}}]}, {"line": 4, "note": "i is 2. 2 < 4 is true.", "vars": {"n": 4, "total": 38, "i": 2}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [2], "at": {"i": 2}}]}, {"line": 5, "note": "3 possible beginnings, 2 possible ends: 3 x 2 = 6 ranges with this day.", "vars": {"n": 4, "total": 38, "i": 2, "times": 6}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [2], "at": {"i": 2}}]}, {"line": 6, "note": "1 minute, 6 times: 6. 38 + 6 = 44.", "vars": {"n": 4, "total": 44, "i": 2, "times": 6}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [2], "at": {"i": 2}}]}, {"line": 4, "note": "i is 3. 3 < 4 is true.", "vars": {"n": 4, "total": 44, "i": 3}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [3], "at": {"i": 3}}]}, {"line": 5, "note": "4 possible beginnings, 1 possible end: 4 x 1 = 4 ranges with this day.", "vars": {"n": 4, "total": 44, "i": 3, "times": 4}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [3], "at": {"i": 3}}]}, {"line": 6, "note": "3 minutes, 4 times: 12. 44 + 12 = 56.", "vars": {"n": 4, "total": 56, "i": 3, "times": 4}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [3], "at": {"i": 3}}]}, {"line": 4, "note": "i is 4. 4 < 4 is false.", "vars": {"n": 4, "total": 56, "i": 4}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [], "at": {}}]}, {"line": 8, "note": "56 points.", "vars": {"n": 4, "total": 56}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [], "at": {}}]}]}</script></div>
+<p>Order 2:</p>
+<div class="trace"><script type="application/json">{"code": ["static long askEachEnd(int[] minutes) {", "    long endingHere = 0;", "    long total = 0;", "    for (int i = 0; i < minutes.length; i++) {", "        endingHere = endingHere + (long) minutes[i] * (i + 1);", "        total = total + endingHere;", "    }", "    return total;", "}"], "frames": [{"line": 1, "note": "The same four days.", "vars": {}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [], "ok": [], "at": {}}]}, {"line": 2, "note": "No range has ended yet.", "vars": {"endingHere": 0}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [], "ok": [], "at": {}}]}, {"line": 3, "note": "Nothing yet.", "vars": {"endingHere": 0, "total": 0}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [], "ok": [], "at": {}}]}, {"line": 4, "note": "i is 0. 0 < 4 is true.", "vars": {"endingHere": 0, "total": 0, "i": 0}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [0], "ok": [], "at": {"i": 0}}]}, {"line": 5, "note": "1 range ends on this day, and each contains its 2 minutes: 0 + 2 x 1 = 2.", "vars": {"endingHere": 2, "total": 0, "i": 0}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [0], "ok": [], "at": {"i": 0}}]}, {"line": 6, "note": "All ranges that end here go to the total: 0 + 2 = 2.", "vars": {"endingHere": 2, "total": 2, "i": 0}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [0], "ok": [], "at": {"i": 0}}]}, {"line": 4, "note": "i is 1. 1 < 4 is true.", "vars": {"endingHere": 2, "total": 2, "i": 1}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [1], "ok": [0], "at": {"i": 1}}]}, {"line": 5, "note": "2 ranges end on this day, and each contains its 5 minutes: 2 + 5 x 2 = 12.", "vars": {"endingHere": 12, "total": 2, "i": 1}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [1], "ok": [0], "at": {"i": 1}}]}, {"line": 6, "note": "All ranges that end here go to the total: 2 + 12 = 14.", "vars": {"endingHere": 12, "total": 14, "i": 1}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [1], "ok": [0], "at": {"i": 1}}]}, {"line": 4, "note": "i is 2. 2 < 4 is true.", "vars": {"endingHere": 12, "total": 14, "i": 2}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [2], "ok": [0, 1], "at": {"i": 2}}]}, {"line": 5, "note": "3 ranges end on this day, and each contains its 1 minute: 12 + 1 x 3 = 15.", "vars": {"endingHere": 15, "total": 14, "i": 2}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [2], "ok": [0, 1], "at": {"i": 2}}]}, {"line": 6, "note": "All ranges that end here go to the total: 14 + 15 = 29.", "vars": {"endingHere": 15, "total": 29, "i": 2}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [2], "ok": [0, 1], "at": {"i": 2}}]}, {"line": 4, "note": "i is 3. 3 < 4 is true.", "vars": {"endingHere": 15, "total": 29, "i": 3}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [3], "ok": [0, 1, 2], "at": {"i": 3}}]}, {"line": 5, "note": "4 ranges end on this day, and each contains its 3 minutes: 15 + 3 x 4 = 27.", "vars": {"endingHere": 27, "total": 29, "i": 3}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [3], "ok": [0, 1, 2], "at": {"i": 3}}]}, {"line": 6, "note": "All ranges that end here go to the total: 29 + 27 = 56.", "vars": {"endingHere": 27, "total": 56, "i": 3}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [3], "ok": [0, 1, 2], "at": {"i": 3}}]}, {"line": 4, "note": "i is 4. 4 < 4 is false.", "vars": {"endingHere": 27, "total": 56, "i": 4}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [], "ok": [], "at": {}}]}, {"line": 8, "note": "56 again.", "vars": {"endingHere": 27, "total": 56}, "screen": [], "rows": [{"label": "minutes", "cells": [2, 5, 1, 3], "hot": [], "ok": [], "at": {}}]}]}</script></div>
+<p>Try both on paper with <code>{4, 0, 2}</code>. Order 1 gives 12 + 0 + 6. In order 2 the ranges that end on each day bring 4, 4 and 10. The answer is <b>18</b> both times.</p>
+<p class="limits">100,000 days have about 5,000,000,000 ranges, so you cannot visit them all, not even with one step for each. The answer becomes huge: with 1,440 minutes on every day it is about 240,000,000,000,000,000. A <code>long</code> goes up to about 9,200,000,000,000,000,000, so it fits. But one factor is already dangerous: 50,000 × 50,000 = 2,500,000,000 is too large for an <code>int</code>. So calculate with <code>long</code> from the first multiplication on.</p>
+<p class="cost">Each day once: O(n) for both. Memory: a few single numbers, O(1).</p>
+<h3>Watch out for</h3>
+<ul><li><b>Beginning again at 0 for each day</b> in the second way. <code>endingHere</code> must be carried along. Its old value is the whole trick.</li><li><b>Days without training.</b> A 0 brings nothing itself, but the ranges go on through it. In the second way <code>endingHere</code> simply stays the same on that day, and it is added again.</li></ul>
+</details></section>
+</main>
+<footer><a href="lesson.html">← Lesson 029</a><span></span></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

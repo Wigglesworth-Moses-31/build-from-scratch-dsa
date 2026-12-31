@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>004 Making decisions</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body data-lesson="004"><header><a href="../../index.html">All lessons</a><p>Part 1: How a computer runs your program</p>
+<h1><small>004</small> Making decisions</h1></header>
+<main><section id="problem"><h2>The everyday problem</h2>
+<p>A food app shows a delivery fee. For one person it says ₹20, for another ₹60, and for a big order it says "free". It is the same app and the same program.</p>
+<p>The programs we have written so far cannot do that. In lessons 002 and 003 the worker ran <b>every</b> line, from top to bottom, every time. If a line said "add ₹20", everybody paid ₹20. Now some lines must run only when something is true.</p>
+<p>These are our app's rules:</p>
+<ul><li>Food worth ₹200 or more is delivered free. Members always get free delivery.</li>
+<li>Everyone else pays by distance: up to 3 km is ₹20, up to 7 km is ₹40, farther is ₹60.</li>
+<li>If it is raining, a delivery that is not free costs ₹10 more.</li>
+<li>We do not deliver farther than 10 km.</li></ul>
+</section>
+<section id="picture"><h2>Picture it</h2>
+<p>Picture a clerk at a counter with a short list of questions. You step up. The clerk asks the first question. If your answer is yes, you get your fee slip and leave. If it is no, the clerk asks the next question. At the bottom of the list there is a slip for anyone who is still standing there.</p>
+<figure><svg viewBox="0 0 760 190" width="760" role="img" aria-label="Three questions in a row. A yes leads down to a fee. A no leads right to the next question. The last box catches everyone else.">
+<g text-anchor="middle" font-size="15">
+<rect class="s-box" x="5" y="20" width="150" height="54" rx="8"/><text x="80" y="52">₹200 or more?</text>
+<rect class="s-box" x="205" y="20" width="150" height="54" rx="8"/><text x="280" y="52">3 km or less?</text>
+<rect class="s-box" x="405" y="20" width="150" height="54" rx="8"/><text x="480" y="52">7 km or less?</text>
+<rect class="s-ok" x="25" y="125" width="110" height="44" rx="8"/><text x="80" y="152">free</text>
+<rect class="s-ok" x="225" y="125" width="110" height="44" rx="8"/><text x="280" y="152">₹20</text>
+<rect class="s-ok" x="425" y="125" width="110" height="44" rx="8"/><text x="480" y="152">₹40</text>
+<rect class="s-ok" x="625" y="125" width="110" height="44" rx="8"/><text x="680" y="152">₹60</text>
+<path class="s-line" d="M158 47H200M193 41L201 47L193 53M358 47H400M393 41L401 47L393 53M558 47H680V120M674 112L680 121L686 112M80 77V120M74 112L80 121L86 112M280 77V120M274 112L280 121L286 112M480 77V120M474 112L480 121L486 112"/>
+<text class="s-soft" x="179" y="36" font-size="13">no</text><text class="s-soft" x="379" y="36" font-size="13">no</text><text class="s-soft" x="610" y="36" font-size="13">no</text>
+<text class="s-soft" x="100" y="102" font-size="13">yes</text><text class="s-soft" x="300" y="102" font-size="13">yes</text><text class="s-soft" x="500" y="102" font-size="13">yes</text></g></svg>
+<figcaption>Everyone leaves with exactly one slip. Nobody gets two, and nobody gets none.</figcaption></figure>
+<p>Now the real names for the parts of this picture:</p>
+<ul><li>A question with a yes or no answer is a <b>condition</b>. In Java the answer is <code>true</code> or <code>false</code>, the two values a <code>boolean</code> box can hold.</li>
+<li>Each possible path is a <b>branch</b>.</li>
+<li>The first question is <code>if</code>, each later one is <code>else if</code>, and the slip for everyone left over is <code>else</code>.</li></ul>
+<p>Most conditions compare two values. There are six ways to compare:</p>
+<table><tr><th>In Java</th><th>The question it asks</th><th>With 5 on the left</th></tr>
+<tr><td><code>5 &lt; 7</code></td><td>is it less than?</td><td>true</td></tr>
+<tr><td><code>5 &lt;= 5</code></td><td>is it less than, or the same?</td><td>true</td></tr>
+<tr><td><code>5 &gt; 7</code></td><td>is it more than?</td><td>false</td></tr>
+<tr><td><code>5 &gt;= 5</code></td><td>is it more than, or the same?</td><td>true</td></tr>
+<tr><td><code>5 == 7</code></td><td>are they the same?</td><td>false</td></tr>
+<tr><td><code>5 != 7</code></td><td>are they different?</td><td>true</td></tr></table>
+<p>"The same?" needs <b>two</b> equals signs, because a single <code>=</code> already has a job: it puts a value in a box. Use these on numbers. Comparing two pieces of text needs another tool, which comes in lesson 008.</p>
+</section>
+<section id="byhand"><h2>Follow it by hand</h2>
+<p>Here are three orders going past the clerk. For now we leave out members, rain and the 10 km limit, so we can watch the questions themselves. Amounts are in rupees here, to keep the picture small.</p>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "Order A: food for \u20b9136, going 5 km. We start at the first question. No answers yet.", "vars": {"order": "Order A", "items": "\u20b9136", "distance": "5 km", "fee": "not decided"}, "rows": [{"label": "Questions", "cells": ["free?", "3 km or less?", "7 km or less?", "anything else"], "index": ["1st", "2nd", "3rd", "last"], "hot": [], "ok": [], "dim": []}, {"label": "Answers", "cells": ["?", "?", "?", "?"], "index": false, "hot": [], "ok": [], "dim": []}]}, {"note": "Is \u20b9136 at least \u20b9200? No. So we move on to the next question.", "vars": {"order": "Order A", "items": "\u20b9136", "distance": "5 km", "fee": "not decided"}, "rows": [{"label": "Questions", "cells": ["free?", "3 km or less?", "7 km or less?", "anything else"], "index": ["1st", "2nd", "3rd", "last"], "hot": [0], "ok": [], "dim": []}, {"label": "Answers", "cells": ["no", "?", "?", "?"], "index": false, "hot": [0], "ok": [], "dim": []}]}, {"note": "Is 5 at most 3? No. So we move on to the next question.", "vars": {"order": "Order A", "items": "\u20b9136", "distance": "5 km", "fee": "not decided"}, "rows": [{"label": "Questions", "cells": ["free?", "3 km or less?", "7 km or less?", "anything else"], "index": ["1st", "2nd", "3rd", "last"], "hot": [1], "ok": [], "dim": []}, {"label": "Answers", "cells": ["no", "no", "?", "?"], "index": false, "hot": [1], "ok": [], "dim": []}]}, {"note": "Is 5 at most 7? Yes. So the fee is \u20b940. Everything after it is skipped, because the fee is already decided.", "vars": {"order": "Order A", "items": "\u20b9136", "distance": "5 km", "fee": "\u20b940"}, "rows": [{"label": "Questions", "cells": ["free?", "3 km or less?", "7 km or less?", "anything else"], "index": ["1st", "2nd", "3rd", "last"], "hot": [], "ok": [2], "dim": [3]}, {"label": "Answers", "cells": ["no", "no", "yes", "skipped"], "index": false, "hot": [], "ok": [2], "dim": [3]}]}, {"note": "Order B: food for \u20b9250, going 9 km. We start at the first question. No answers yet.", "vars": {"order": "Order B", "items": "\u20b9250", "distance": "9 km", "fee": "not decided"}, "rows": [{"label": "Questions", "cells": ["free?", "3 km or less?", "7 km or less?", "anything else"], "index": ["1st", "2nd", "3rd", "last"], "hot": [], "ok": [], "dim": []}, {"label": "Answers", "cells": ["?", "?", "?", "?"], "index": false, "hot": [], "ok": [], "dim": []}]}, {"note": "Is \u20b9250 at least \u20b9200? Yes. So the fee is \u20b90. Everything after it is skipped, because the fee is already decided.", "vars": {"order": "Order B", "items": "\u20b9250", "distance": "9 km", "fee": "\u20b90"}, "rows": [{"label": "Questions", "cells": ["free?", "3 km or less?", "7 km or less?", "anything else"], "index": ["1st", "2nd", "3rd", "last"], "hot": [], "ok": [0], "dim": [1, 2, 3]}, {"label": "Answers", "cells": ["yes", "skipped", "skipped", "skipped"], "index": false, "hot": [], "ok": [0], "dim": [1, 2, 3]}]}, {"note": "Order C: food for \u20b980, going 9 km. We start at the first question. No answers yet.", "vars": {"order": "Order C", "items": "\u20b980", "distance": "9 km", "fee": "not decided"}, "rows": [{"label": "Questions", "cells": ["free?", "3 km or less?", "7 km or less?", "anything else"], "index": ["1st", "2nd", "3rd", "last"], "hot": [], "ok": [], "dim": []}, {"label": "Answers", "cells": ["?", "?", "?", "?"], "index": false, "hot": [], "ok": [], "dim": []}]}, {"note": "Is \u20b980 at least \u20b9200? No. So we move on to the next question.", "vars": {"order": "Order C", "items": "\u20b980", "distance": "9 km", "fee": "not decided"}, "rows": [{"label": "Questions", "cells": ["free?", "3 km or less?", "7 km or less?", "anything else"], "index": ["1st", "2nd", "3rd", "last"], "hot": [0], "ok": [], "dim": []}, {"label": "Answers", "cells": ["no", "?", "?", "?"], "index": false, "hot": [0], "ok": [], "dim": []}]}, {"note": "Is 9 at most 3? No. So we move on to the next question.", "vars": {"order": "Order C", "items": "\u20b980", "distance": "9 km", "fee": "not decided"}, "rows": [{"label": "Questions", "cells": ["free?", "3 km or less?", "7 km or less?", "anything else"], "index": ["1st", "2nd", "3rd", "last"], "hot": [1], "ok": [], "dim": []}, {"label": "Answers", "cells": ["no", "no", "?", "?"], "index": false, "hot": [1], "ok": [], "dim": []}]}, {"note": "Is 9 at most 7? No. So we move on to the next question.", "vars": {"order": "Order C", "items": "\u20b980", "distance": "9 km", "fee": "not decided"}, "rows": [{"label": "Questions", "cells": ["free?", "3 km or less?", "7 km or less?", "anything else"], "index": ["1st", "2nd", "3rd", "last"], "hot": [2], "ok": [], "dim": []}, {"label": "Answers", "cells": ["no", "no", "no", "?"], "index": false, "hot": [2], "ok": [], "dim": []}]}, {"note": "This is the last box. It has no question: whoever reaches it is far away. So the fee is \u20b960.", "vars": {"order": "Order C", "items": "\u20b980", "distance": "9 km", "fee": "\u20b960"}, "rows": [{"label": "Questions", "cells": ["free?", "3 km or less?", "7 km or less?", "anything else"], "index": ["1st", "2nd", "3rd", "last"], "hot": [], "ok": [3], "dim": []}, {"label": "Answers", "cells": ["no", "no", "no", "take it"], "index": false, "hot": [], "ok": [3], "dim": []}]}]}</script></div>
+<p>Look at Order A at the third question. We asked only "is it 7 km or less?". We never asked "is it more than 3 km?", even though the ₹40 fee is for 3 to 7 km. We did not need to. <b>Anyone who reaches the third question has already said no to "3 km or less".</b> Each "no" tells us something, and the later questions can rely on it. This is why the order of the questions matters.</p>
+<p>Two of our rules join smaller questions together. There are three small words for that:</p>
+<table><tr><th>First answer</th><th>Second answer</th><th>first AND second</th><th>first OR second</th></tr>
+<tr><td>true</td><td>true</td><td>true</td><td>true</td></tr>
+<tr><td>true</td><td>false</td><td>false</td><td>true</td></tr>
+<tr><td>false</td><td>true</td><td>false</td><td>true</td></tr>
+<tr><td>false</td><td>false</td><td>false</td><td>false</td></tr></table>
+<ul><li><b>AND</b> is strict: both must be true. "It is raining <b>and</b> the delivery is not free."</li>
+<li><b>OR</b> is generous: one true is enough. "You are a member <b>or</b> you spent ₹200." If both are true, that is still true.</li>
+<li><b>NOT</b> turns an answer around. NOT true is false, and NOT false is true.</li></ul>
+</section>
+<section id="plan"><h2>The plan in pseudocode, before any Java</h2>
+<p>We need a few new action words. <b>IF</b> asks a question, and the steps pushed to the right under it happen only when the answer is yes. <b>ELSE</b> means "when the answer was no". <b>ELSE IF</b> means "the answer was no, so ask this next question". <b>AND</b>, <b>OR</b> and <b>NOT</b> work as in the table above.</p>
+<p>Our example order: food for ₹136.05, going 5 km, not a member, and it is raining. As in lesson 003, money is in paise.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>SET items TO 13605, distance TO 5</span><span class="ln"><i>2</i>SET member TO false, raining TO true</span></pre><p>The facts about this order. Every question below reads them, so they must be filled first.</p></div><div class="row"><pre><span class="ln"><i>3</i>SET canDeliver TO the answer of &quot;is distance 10 or less?&quot;</span></pre><p>An answer can be kept in a box, like any other value. We give it a name, so that the question near the end reads like a sentence.</p></div><div class="row"><pre><span class="ln"><i>4</i>IF member OR items is 20000 or more</span></pre><p>The free rule comes <b>first</b>. If distance came first, a member 9 km away would be told ₹60 before we ever asked about membership.</p></div><div class="row"><pre><span class="ln"><i>5</i>  SET fee TO 0</span></pre><p>Free means a fee of 0. We still fill the box, because the later steps will read it.</p></div><div class="row"><pre><span class="ln"><i>6</i>ELSE IF distance is 3 or less</span><span class="ln"><i>7</i>  SET fee TO 2000</span></pre><p>We only get here if the delivery is not free. The nearest zone is checked first.</p></div><div class="row"><pre><span class="ln"><i>8</i>ELSE IF distance is 7 or less</span><span class="ln"><i>9</i>  SET fee TO 4000</span></pre><p>We only get here if the distance is more than 3. So "7 or less" now means "more than 3, up to 7".</p></div><div class="row"><pre><span class="ln"><i>10</i>ELSE</span><span class="ln"><i>11</i>  SET fee TO 6000</span></pre><p>No question is needed. Whoever is left is more than 7 km away. This also makes sure the fee box is <b>always</b> filled.</p></div><div class="row"><pre><span class="ln"><i>12</i>IF raining AND fee is more than 0</span></pre><p>This is a new, separate IF. Rain does not replace the zone fee, it adds to it. It comes after the fee is decided, because it needs to know whether the fee is 0.</p></div><div class="row"><pre><span class="ln"><i>13</i>  SET fee TO fee + 1000</span></pre><p>₹10 more, into the same box.</p></div><div class="row"><pre><span class="ln"><i>14</i>IF NOT canDeliver</span><span class="ln"><i>15</i>  SHOW &quot;Sorry, we do not deliver that far.&quot;</span></pre><p>If we cannot deliver, a bill would be misleading. So we show the message and nothing else.</p></div><div class="row"><pre><span class="ln"><i>16</i>ELSE</span><span class="ln"><i>17</i>  SET total TO items + fee</span></pre><p>Everyone else gets a bill. The total is worked out here, when the fee is final.</p></div><div class="row"><pre><span class="ln"><i>18</i>  SET rupees and paise from total</span></pre><p>The same two steps as in lesson 003: the full hundreds, then what is left over.</p></div><div class="row"><pre><span class="ln"><i>19</i>  SET zero TO an empty text</span></pre><p>We start by assuming that no extra zero is needed.</p></div><div class="row"><pre><span class="ln"><i>20</i>  IF paise is less than 10</span><span class="ln"><i>21</i>    SET zero TO &quot;0&quot;</span></pre><p>5 paise must be shown as <code>05</code>. This fixes the problem we left open at the end of lesson 003.</p></div><div class="row"><pre><span class="ln"><i>22</i>  SHOW the fee</span><span class="ln"><i>23</i>  SHOW rupees, a dot, zero, paise</span></pre><p>Showing comes last, when every value is ready.</p></div></div>
+<table><tr><th>In the plan</th><th>In Java</th></tr>
+<tr><td>IF … (steps pushed right)</td><td><code>if (…) { … }</code></td></tr>
+<tr><td>ELSE IF …</td><td><code>} else if (…) {</code></td></tr>
+<tr><td>ELSE</td><td><code>} else {</code></td></tr>
+<tr><td>AND, OR, NOT</td><td><code>&amp;&amp;</code>, <code>||</code>, <code>!</code></td></tr>
+<tr><td>is 20000 or more</td><td><code>&gt;= 20000</code></td></tr></table>
+</section>
+<section id="build"><h2>Build it, one piece at a time</h2>
+<pre class="cmd">mkdir -p ~/Study/DSA/Build_From_Scratch/my-code/004
+cd ~/Study/DSA/Build_From_Scratch/my-code/004
+touch Delivery.java
+open -a "Visual Studio Code" Delivery.java</pre>
+<h3>Piece 1: one question, two paths</h3>
+<p>Write the class <code>Delivery</code> and its <code>main</code> first. We begin with the smallest choice, a small part of plan lines 4 to 7: free from ₹200, otherwise ₹20.</p>
+<div class="code"><div class="fn">Type this into Delivery.java</div><div class="row"><pre><span class="ln"><i>1</i>int itemsPaise = 13605;</span></pre><p>The price of the food, in paise. ₹136.05 is 13605.</p></div><div class="row"><pre><span class="ln"><i>2</i>int feePaise;</span></pre><p>This makes the box but puts nothing in it. We do not know the fee yet. We make it <b>here</b>, outside the braces, because a box made inside <code>{ }</code> is gone as soon as the <code>}</code> is reached, and we need the fee afterwards.</p></div><div class="row"><pre><span class="ln"><i>3</i>if (itemsPaise &gt;= 20000) {</span></pre><p><code>if</code> is followed by a condition in round brackets. Java works it out to true or false. If true, the lines between <code>{</code> and <code>}</code> run. We write <code>&gt;=</code> and not <code>&gt;</code>, because an order of exactly ₹200 must also be free.</p></div><div class="row"><pre><span class="ln"><i>4</i>    feePaise = 0;</span></pre><p>Runs only when the answer was true. There is no <code>int</code> here, because the box already exists.</p></div><div class="row"><pre><span class="ln"><i>5</i>} else {</span></pre><p><code>}</code> ends the first path. <code>else</code> begins the other one, which runs only when the answer was false.</p></div><div class="row"><pre><span class="ln"><i>6</i>    feePaise = 2000;</span></pre><p>The ordinary fee. Exactly one of line 4 and line 6 runs, never both and never neither.</p></div><div class="row"><pre><span class="ln"><i>7</i>}</span><span class="ln"><i>8</i>System.out.println(&quot;Delivery: &quot; + feePaise);</span></pre><p>After the choice, both paths meet again. This line is outside the braces, so it always runs.</p></div></div>
+<p class="say">Look at the price of the food. If it is big enough, write down zero for delivery. If not, write down twenty rupees. Then show what you wrote.</p>
+<pre class="cmd">javac Delivery.java
+java Delivery</pre>
+<div class="out"><span>What you will see</span><pre>Delivery: 2000</pre></div>
+<p>13605 is less than 20000, so the second path ran: 2000 paise, which is ₹20. Now change the first line to <code>20000</code>, compile again and run it. It shows 0. Change it back to 13605 before you go on.</p>
+<h3>Piece 2: more than two paths</h3>
+<p>Plan lines 6 to 11 choose by distance. Add this box below <code>itemsPaise</code>:</p>
+<div class="code"><div class="fn">Type this into Delivery.java</div><div class="row"><pre><span class="ln"><i>1</i>int distanceKm = 5;</span></pre><p>How far the food must travel. The fee questions will read it, so it must exist above them.</p></div></div>
+<p class="say">Write down how far away the customer is.</p>
+<p>Now change the <code>if … else</code> so that it looks like this:</p>
+<div class="code"><div class="fn">Type this into Delivery.java</div><div class="row"><pre><span class="ln"><i>1</i>if (itemsPaise &gt;= 20000) {</span><span class="ln"><i>2</i>    feePaise = 0;</span></pre><p>The same as before. Free is still the first question.</p></div><div class="row"><pre><span class="ln"><i>3</i>} else if (distanceKm &lt;= 3) {</span></pre><p><code>else if</code> asks a new question, but only when every question above it was answered no. So here we know that the order is not free.</p></div><div class="row"><pre><span class="ln"><i>4</i>    feePaise = 2000;</span></pre><p>The nearest zone.</p></div><div class="row"><pre><span class="ln"><i>5</i>} else if (distanceKm &lt;= 7) {</span></pre><p>If we are here, the distance is more than 3. We do not need to write that, because the line above has already settled it.</p></div><div class="row"><pre><span class="ln"><i>6</i>    feePaise = 4000;</span></pre><p>The middle zone.</p></div><div class="row"><pre><span class="ln"><i>7</i>} else {</span></pre><p>No condition. It catches everybody who said no to everything.</p></div><div class="row"><pre><span class="ln"><i>8</i>    feePaise = 6000;</span><span class="ln"><i>9</i>}</span></pre><p>The farthest zone. Thanks to this last branch, <code>feePaise</code> is filled no matter what the distance is.</p></div></div>
+<p class="say">Ask the questions one after another. Stop at the first yes and take that fee. If every answer is no, take the highest fee.</p>
+<div class="out"><span>What you will see</span><pre>Delivery: 4000</pre></div>
+<p>5 km is not 3 or less, but it is 7 or less, so the fee is 4000 paise.</p>
+<h3>Piece 3: joining questions with OR and AND</h3>
+<p>These are plan line 2, the full plan line 4, and lines 12 and 13. First add two facts below <code>distanceKm</code>:</p>
+<div class="code"><div class="fn">Type this into Delivery.java</div><div class="row"><pre><span class="ln"><i>1</i>boolean member = false;</span></pre><p>Whether this person is a member. It is a yes/no fact, so it gets a boolean box.</p></div><div class="row"><pre><span class="ln"><i>2</i>boolean raining = true;</span></pre><p>Whether it is raining now.</p></div></div>
+<p class="say">Note down whether this is a member, and whether it is raining.</p>
+<p>Then change only the first line of the ladder:</p>
+<div class="code"><div class="fn">Type this into Delivery.java</div><div class="row"><pre><span class="ln"><i>1</i>if (member || itemsPaise &gt;= 20000) {</span></pre><p><code>||</code> means OR. Java checks the left side first. If <code>member</code> is true, the whole condition is true, so Java does not look at the right side at all. We write just <code>member</code>, because the box already holds true or false.</p></div></div>
+<p class="say">Delivery is free for a member, and also for anyone who bought enough.</p>
+<p>And add this below the last <code>}</code> of the ladder, above the <code>println</code>:</p>
+<div class="code"><div class="fn">Type this into Delivery.java</div><div class="row"><pre><span class="ln"><i>1</i>if (raining &amp;&amp; feePaise &gt; 0) {</span></pre><p><code>&amp;&amp;</code> means AND. Both sides must be true. If it is not raining, Java stops at the left side, because the answer cannot become true any more. The right side keeps free deliveries free. This is a new <code>if</code>, not an <code>else if</code>, because rain must be checked <b>after</b> any of the paths above.</p></div><div class="row"><pre><span class="ln"><i>2</i>    feePaise = feePaise + 1000;</span><span class="ln"><i>3</i>}</span></pre><p>Adds ₹10 to the fee that was already decided.</p></div></div>
+<p class="say">If it is raining, and this person is paying for delivery, ask for ten rupees more.</p>
+<div class="out"><span>What you will see</span><pre>Delivery: 5000</pre></div>
+<p>40 rupees for the distance plus 10 for the rain makes 5000 paise.</p>
+<p class="key"><b>Stopping early is useful.</b> Java reads <code>&amp;&amp;</code> and <code>||</code> from left to right and stops as soon as the answer is certain. This is called <b>short-circuit</b>. It saves a little work. Later it will also protect us: "if there is a box, AND the box holds 5" never looks inside a box that is not there.</p>
+<p>If you ever mix the two in one condition, use round brackets to say what belongs together. Without brackets Java does <code>&amp;&amp;</code> before <code>||</code>, just as multiplication comes before addition.</p>
+<h3>Piece 4: say no, or show the bill</h3>
+<p>This is plan line 3. Put it just above <code>int feePaise;</code></p>
+<div class="code"><div class="fn">Type this into Delivery.java</div><div class="row"><pre><span class="ln"><i>1</i>boolean canDeliver = distanceKm &lt;= 10;</span></pre><p>The right side is a comparison, so its result is true or false, and that result goes into the box. No <code>if</code> is needed to store an answer.</p></div></div>
+<p class="say">Ask once whether the place is close enough, and remember the answer.</p>
+<p>These are plan lines 14 to 23. Delete the old <code>println</code> and put this in its place:</p>
+<div class="code"><div class="fn">Type this into Delivery.java</div><div class="row"><pre><span class="ln"><i>1</i>if (!canDeliver) {</span></pre><p><code>!</code> means NOT. It turns the answer around. Read it aloud: "if not can deliver".</p></div><div class="row"><pre><span class="ln"><i>2</i>    System.out.println(&quot;Sorry, we do not deliver that far.&quot;);</span></pre><p>The only thing this person should see.</p></div><div class="row"><pre><span class="ln"><i>3</i>} else {</span></pre><p>Everything else belongs in the other path. If we left out this <code>else</code>, the person would get the apology <b>and</b> a bill.</p></div><div class="row"><pre><span class="ln"><i>4</i>    int totalPaise = itemsPaise + feePaise;</span></pre><p>Food plus delivery. The box is made inside the braces, because nobody outside needs it.</p></div><div class="row"><pre><span class="ln"><i>5</i>    int rupees = totalPaise / 100;</span><span class="ln"><i>6</i>    int paise = totalPaise % 100;</span></pre><p>Full rupees, then the leftover paise, as in lesson 003.</p></div><div class="row"><pre><span class="ln"><i>7</i>    String zero = &quot;&quot;;</span></pre><p><code>""</code> is a text with nothing in it. If we join it to other text, nothing is added. It means "no extra zero needed".</p></div><div class="row"><pre><span class="ln"><i>8</i>    if (paise &lt; 10) {</span></pre><p>An <code>if</code> can live inside another branch, and it does not need an <code>else</code>. If the answer is no, Java simply carries on after its <code>}</code>.</p></div><div class="row"><pre><span class="ln"><i>9</i>        zero = &quot;0&quot;;</span><span class="ln"><i>10</i>    }</span></pre><p>One digit needs a zero in front, so 5 becomes 05.</p></div><div class="row"><pre><span class="ln"><i>11</i>    System.out.println(&quot;Delivery: &quot; + feePaise / 100 + &quot; rupees&quot;);</span></pre><p>Division is done before joining, so Java first works out the rupees and then joins the text.</p></div><div class="row"><pre><span class="ln"><i>12</i>    System.out.println(&quot;Total: &quot; + rupees + &quot;.&quot; + zero + paise);</span><span class="ln"><i>13</i>}</span></pre><p>Rupees, a dot, perhaps a zero, then paise.</p></div></div>
+<p class="say">If we cannot go there, say sorry. Otherwise add everything up, write the paise with two digits, and show the bill.</p>
+<div class="out"><span>What you will see</span><pre>Delivery: 50 rupees
+Total: 186.05</pre></div>
+<p>136.05 + 50 = 186.05. Without the extra zero it would say 186.5, which looks like fifty paise.</p>
+</section>
+<section id="dryrun"><h2>Dry run: walk through the finished code</h2>
+<p>The finished code is walked through in two halves. The first half decides the fee. Watch which lines are <b>skipped</b>.</p>
+<div class="trace"><script type="application/json">{"code": ["boolean canDeliver = distanceKm <= 10;", "int feePaise;", "if (member || itemsPaise >= 20000) {", "    feePaise = 0;", "} else if (distanceKm <= 3) {", "    feePaise = 2000;", "} else if (distanceKm <= 7) {", "    feePaise = 4000;", "} else {", "    feePaise = 6000;", "}", "if (raining && feePaise > 0) {", "    feePaise = feePaise + 1000;", "}"], "frames": [{"line": 1, "note": "Right side first: 5 <= 10 is true. That answer goes into canDeliver. We ask now and use the answer later.", "vars": {"itemsPaise": 13605, "distanceKm": 5, "member": "false", "raining": "true", "canDeliver": "true"}, "screen": []}, {"line": 2, "note": "A box for the fee is made, but nothing is in it yet. One of the next branches must fill it.", "vars": {"itemsPaise": 13605, "distanceKm": 5, "member": "false", "raining": "true", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 3, "note": "member is false, so Java asks the second part: 13605 >= 20000 is false too. Both sides are false, so OR gives false. We jump to the next question.", "vars": {"itemsPaise": 13605, "distanceKm": 5, "member": "false", "raining": "true", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 5, "note": "5 <= 3 is false. Next question.", "vars": {"itemsPaise": 13605, "distanceKm": 5, "member": "false", "raining": "true", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 7, "note": "5 <= 7 is true, so we go in.", "vars": {"itemsPaise": 13605, "distanceKm": 5, "member": "false", "raining": "true", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 8, "note": "The fee is 40 rupees. We do not visit the else part, because one branch has already run.", "vars": {"itemsPaise": 13605, "distanceKm": 5, "member": "false", "raining": "true", "canDeliver": "true", "feePaise": 4000}, "screen": []}, {"line": 12, "note": "raining is true, so AND must check the other side: 4000 > 0 is true. Both are true, so we go in.", "vars": {"itemsPaise": 13605, "distanceKm": 5, "member": "false", "raining": "true", "canDeliver": "true", "feePaise": 4000}, "screen": []}, {"line": 13, "note": "4000 + 1000 = 5000, back into the same box.", "vars": {"itemsPaise": 13605, "distanceKm": 5, "member": "false", "raining": "true", "canDeliver": "true", "feePaise": 5000}, "screen": []}]}</script></div>
+<p>We continue with the second half. The boxes keep their values.</p>
+<div class="trace"><script type="application/json">{"code": ["if (!canDeliver) {", "    System.out.println(\"Sorry, we do not deliver that far.\");", "} else {", "    int totalPaise = itemsPaise + feePaise;", "    int rupees = totalPaise / 100;", "    int paise = totalPaise % 100;", "    String zero = \"\";", "    if (paise < 10) {", "        zero = \"0\";", "    }", "    System.out.println(\"Delivery: \" + feePaise / 100 + \" rupees\");", "    System.out.println(\"Total: \" + rupees + \".\" + zero + paise);", "}"], "frames": [{"line": 1, "note": "canDeliver is true. The ! turns it around, so !canDeliver is false. We do not go in.", "vars": {"itemsPaise": 13605, "canDeliver": "true", "feePaise": 5000}, "screen": []}, {"line": 3, "note": "So the else part runs.", "vars": {"itemsPaise": 13605, "canDeliver": "true", "feePaise": 5000}, "screen": []}, {"line": 4, "note": "13605 + 5000 = 18605.", "vars": {"itemsPaise": 13605, "canDeliver": "true", "feePaise": 5000, "totalPaise": 18605}, "screen": []}, {"line": 5, "note": "18605 / 100 keeps only the whole part, 186.", "vars": {"itemsPaise": 13605, "canDeliver": "true", "feePaise": 5000, "totalPaise": 18605, "rupees": 186}, "screen": []}, {"line": 6, "note": "18605 % 100 leaves 5.", "vars": {"itemsPaise": 13605, "canDeliver": "true", "feePaise": 5000, "totalPaise": 18605, "rupees": 186, "paise": 5}, "screen": []}, {"line": 7, "note": "A text box holding an empty text: the quotes have nothing between them.", "vars": {"itemsPaise": 13605, "canDeliver": "true", "feePaise": 5000, "totalPaise": 18605, "rupees": 186, "paise": 5, "zero": "\"\""}, "screen": []}, {"line": 8, "note": "5 < 10 is true. This number has only one digit, so we go in.", "vars": {"itemsPaise": 13605, "canDeliver": "true", "feePaise": 5000, "totalPaise": 18605, "rupees": 186, "paise": 5, "zero": "\"\""}, "screen": []}, {"line": 9, "note": "Now zero holds the text 0.", "vars": {"itemsPaise": 13605, "canDeliver": "true", "feePaise": 5000, "totalPaise": 18605, "rupees": 186, "paise": 5, "zero": "\"0\""}, "screen": []}, {"line": 11, "note": "The division happens before the joining: 5000 / 100 is 50.", "vars": {"itemsPaise": 13605, "canDeliver": "true", "feePaise": 5000, "totalPaise": 18605, "rupees": 186, "paise": 5, "zero": "\"0\""}, "screen": ["Delivery: 50 rupees"]}, {"line": 12, "note": "186, a dot, the text \"0\" and 5 are joined into 186.05.", "vars": {"itemsPaise": 13605, "canDeliver": "true", "feePaise": 5000, "totalPaise": 18605, "rupees": 186, "paise": 5, "zero": "\"0\""}, "screen": ["Delivery: 50 rupees", "Total: 186.05"]}]}</script></div>
+<h3>The branches we did not visit</h3>
+<p>One order can walk down only one path. So here are three other short orders through the same lines. The values at the start are different. Everything else is the same code.</p>
+<div class="trace"><script type="application/json">{"code": ["boolean canDeliver = distanceKm <= 10;", "int feePaise;", "if (member || itemsPaise >= 20000) {", "    feePaise = 0;", "} else if (distanceKm <= 3) {", "    feePaise = 2000;", "} else if (distanceKm <= 7) {", "    feePaise = 4000;", "} else {", "    feePaise = 6000;", "}", "if (raining && feePaise > 0) {", "    feePaise = feePaise + 1000;", "}"], "frames": [{"line": 1, "note": "FIRST ORDER: 80 rupees, 2 km, no member, no rain. Right side first: 2 <= 10 is true. That answer goes into canDeliver. We ask now and use the answer later.", "vars": {"itemsPaise": 8000, "distanceKm": 2, "member": "false", "raining": "false", "canDeliver": "true"}, "screen": []}, {"line": 2, "note": "A box for the fee is made, but nothing is in it yet. One of the next branches must fill it.", "vars": {"itemsPaise": 8000, "distanceKm": 2, "member": "false", "raining": "false", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 3, "note": "member is false, so Java asks the second part: 8000 >= 20000 is false too. Both sides are false, so OR gives false. We jump to the next question.", "vars": {"itemsPaise": 8000, "distanceKm": 2, "member": "false", "raining": "false", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 5, "note": "2 <= 3 is true, so we go in.", "vars": {"itemsPaise": 8000, "distanceKm": 2, "member": "false", "raining": "false", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 6, "note": "The nearest zone costs 20 rupees. The rest of the ladder is skipped.", "vars": {"itemsPaise": 8000, "distanceKm": 2, "member": "false", "raining": "false", "canDeliver": "true", "feePaise": 2000}, "screen": []}, {"line": 12, "note": "raining is false. AND needs both sides true, so Java already knows the answer and skips the second part. Nothing is added.", "vars": {"itemsPaise": 8000, "distanceKm": 2, "member": "false", "raining": "false", "canDeliver": "true", "feePaise": 2000}, "screen": []}, {"line": 1, "note": "SECOND ORDER: the same, but 9 km away. Right side first: 9 <= 10 is true. That answer goes into canDeliver. We ask now and use the answer later.", "vars": {"itemsPaise": 8000, "distanceKm": 9, "member": "false", "raining": "false", "canDeliver": "true"}, "screen": []}, {"line": 2, "note": "A box for the fee is made, but nothing is in it yet. One of the next branches must fill it.", "vars": {"itemsPaise": 8000, "distanceKm": 9, "member": "false", "raining": "false", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 3, "note": "member is false, so Java asks the second part: 8000 >= 20000 is false too. Both sides are false, so OR gives false. We jump to the next question.", "vars": {"itemsPaise": 8000, "distanceKm": 9, "member": "false", "raining": "false", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 5, "note": "9 <= 3 is false. Next question.", "vars": {"itemsPaise": 8000, "distanceKm": 9, "member": "false", "raining": "false", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 7, "note": "9 <= 7 is false. No questions are left, so only else remains.", "vars": {"itemsPaise": 8000, "distanceKm": 9, "member": "false", "raining": "false", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 9, "note": "else asks nothing. Everyone who reaches it goes in.", "vars": {"itemsPaise": 8000, "distanceKm": 9, "member": "false", "raining": "false", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 10, "note": "The farthest zone costs 60 rupees.", "vars": {"itemsPaise": 8000, "distanceKm": 9, "member": "false", "raining": "false", "canDeliver": "true", "feePaise": 6000}, "screen": []}, {"line": 12, "note": "raining is false. AND needs both sides true, so Java already knows the answer and skips the second part. Nothing is added.", "vars": {"itemsPaise": 8000, "distanceKm": 9, "member": "false", "raining": "false", "canDeliver": "true", "feePaise": 6000}, "screen": []}, {"line": 1, "note": "THIRD ORDER: 9 km again, but now a member, and it is raining. Right side first: 9 <= 10 is true. That answer goes into canDeliver. We ask now and use the answer later.", "vars": {"itemsPaise": 8000, "distanceKm": 9, "member": "true", "raining": "true", "canDeliver": "true"}, "screen": []}, {"line": 2, "note": "A box for the fee is made, but nothing is in it yet. One of the next branches must fill it.", "vars": {"itemsPaise": 8000, "distanceKm": 9, "member": "true", "raining": "true", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 3, "note": "member is true. With OR, one true is enough, so Java does not even look at the amount. We go in.", "vars": {"itemsPaise": 8000, "distanceKm": 9, "member": "true", "raining": "true", "canDeliver": "true", "feePaise": "(empty)"}, "screen": []}, {"line": 4, "note": "Free delivery. The rest of the ladder is skipped, so the next line is 12.", "vars": {"itemsPaise": 8000, "distanceKm": 9, "member": "true", "raining": "true", "canDeliver": "true", "feePaise": 0}, "screen": []}, {"line": 12, "note": "raining is true, but 0 > 0 is false. AND needs both, so we do not go in. A free delivery stays free, even in the rain.", "vars": {"itemsPaise": 8000, "distanceKm": 9, "member": "true", "raining": "true", "canDeliver": "true", "feePaise": 0}, "screen": []}]}</script></div>
+<h3>Too far away</h3>
+<p>Finally, our first order again, but going 12 km. The first half gives <code>canDeliver</code> = false and a fee of 7000. The second half then does this:</p>
+<div class="trace"><script type="application/json">{"code": ["if (!canDeliver) {", "    System.out.println(\"Sorry, we do not deliver that far.\");", "} else {", "    int totalPaise = itemsPaise + feePaise;", "    int rupees = totalPaise / 100;", "    int paise = totalPaise % 100;", "    String zero = \"\";", "    if (paise < 10) {", "        zero = \"0\";", "    }", "    System.out.println(\"Delivery: \" + feePaise / 100 + \" rupees\");", "    System.out.println(\"Total: \" + rupees + \".\" + zero + paise);", "}"], "frames": [{"line": 1, "note": "canDeliver is false. The ! turns it around, so !canDeliver is true. We go in.", "vars": {"itemsPaise": 13605, "canDeliver": "false", "feePaise": 7000}, "screen": []}, {"line": 2, "note": "The message appears. The whole else part is skipped, so no bill is shown for food that cannot be sent.", "vars": {"itemsPaise": 13605, "canDeliver": "false", "feePaise": 7000}, "screen": ["Sorry, we do not deliver that far."]}]}</script></div>
+<p>And this is what the real program shows when the distance is 12:</p>
+<div class="out"><span>What you will see</span><pre>Sorry, we do not deliver that far.</pre></div>
+<p><b>Do one on paper.</b> Food for ₹199.99, which is 19999 paise. Distance 3 km, not a member, not raining. Write down the answer to every question. You should finish with "Delivery: 20 rupees" and "Total: 219.99".</p>
+</section>
+<section id="breaks"><h2>What goes wrong, and why</h2>
+<h3>The wide question comes first</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>if (distanceKm &lt;= 7) {</span></pre><p>The distance here is 2 km. 2 is 7 or less, so this is already true.</p></div><div class="row"><pre><span class="ln"><i>2</i>    feePaise = 4000;</span></pre><p>The person pays ₹40.</p></div><div class="row"><pre><span class="ln"><i>3</i>} else if (distanceKm &lt;= 3) {</span><span class="ln"><i>4</i>    feePaise = 2000;</span></pre><p>This can never run. Everyone who is 3 km or less is also 7 km or less, so they were all caught above.</p></div><div class="row"><pre><span class="ln"><i>5</i>} else {</span><span class="ln"><i>6</i>    feePaise = 6000;</span></pre><p>Still right for far places.</p></div><div class="row"><pre><span class="ln"><i>7</i>}</span><span class="ln"><i>8</i>System.out.println(&quot;2 km costs &quot; + feePaise);</span></pre><p>Shows the wrong fee.</p></div></div>
+<div class="out"><span>What you will see</span><pre>2 km costs 4000</pre></div>
+<p>There is no error message. When you use "or less", put the <b>smallest</b> limit first. When you use "or more", put the <b>largest</b> limit first.</p>
+<h3>Separate ifs, when only one should run</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int feePaise = 6000;</span></pre><p>Starts with the highest fee.</p></div><div class="row"><pre><span class="ln"><i>2</i>if (distanceKm &lt;= 3) {</span><span class="ln"><i>3</i>    feePaise = 2000;</span><span class="ln"><i>4</i>}</span></pre><p>For 2 km this is true, so the fee becomes 2000. Correct so far.</p></div><div class="row"><pre><span class="ln"><i>5</i>if (distanceKm &lt;= 7) {</span><span class="ln"><i>6</i>    feePaise = 4000;</span><span class="ln"><i>7</i>}</span></pre><p>This is a new <code>if</code>, so it is asked as well. It is also true, and it writes over the right answer.</p></div><div class="row"><pre><span class="ln"><i>8</i>System.out.println(&quot;2 km costs &quot; + feePaise);</span></pre><p>Shows the last value written.</p></div></div>
+<div class="out"><span>What you will see</span><pre>2 km costs 4000</pre></div>
+<p>Use <code>else if</code> when exactly one path should run. Use a separate <code>if</code>, like our rain rule, when something may happen <b>in addition</b>.</p>
+<h3>One equals sign inside the question</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>boolean member = false;</span></pre><p>This person is not a member.</p></div><div class="row"><pre><span class="ln"><i>2</i>if (member = true) {</span></pre><p>A single <code>=</code> does not ask anything. It puts true into <code>member</code>, and the condition then takes that value. So it is always true.</p></div><div class="row"><pre><span class="ln"><i>3</i>    System.out.println(&quot;Free delivery&quot;);</span><span class="ln"><i>4</i>}</span></pre><p>Everybody gets free delivery.</p></div></div>
+<div class="out"><span>What you will see</span><pre>Free delivery</pre></div>
+<p>For a boolean, write just <code>if (member)</code>. Then there is no equals sign to get wrong. With numbers, Java catches this mistake for you, because <code>distanceKm = 7</code> gives a number and not true or false.</p>
+<h3>A path that leaves the box empty</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int feePaise;</span></pre><p>An empty box.</p></div><div class="row"><pre><span class="ln"><i>2</i>if (distanceKm &lt;= 3) {</span><span class="ln"><i>3</i>    feePaise = 2000;</span></pre><p>Fills it for near places.</p></div><div class="row"><pre><span class="ln"><i>4</i>} else if (distanceKm &lt;= 7) {</span><span class="ln"><i>5</i>    feePaise = 4000;</span><span class="ln"><i>6</i>}</span></pre><p>Fills it for middle distances. There is no <code>else</code>, so a distance of 9 fills nothing.</p></div><div class="row"><pre><span class="ln"><i>7</i>System.out.println(feePaise);</span></pre><p>What should be shown for 9 km?</p></div></div>
+<div class="out bad"><span>Java refuses to compile it</span><pre>Delivery.java:11: error: variable feePaise might not have been initialized
+        System.out.println(feePaise);
+                           ^
+1 error</pre></div>
+<p>"Might not have been initialized" means: there is a way to reach this line with an empty box. Java checks every path before it lets the program run. The cure is the missing <code>else</code>.</p>
+<h3>The edges</h3>
+<p>Mistakes with decisions hide at the exact limits. For each limit, try the number itself and its neighbours: 19999, 20000 and 20001 paise, then 3 and 4 km, 7 and 8 km, 10 and 11 km. If the rule says "₹200 or more", then 20000 must be free. If you had written <code>&gt;</code>, only this one test would show the mistake.</p>
+</section>
+<section id="cost"><h2>How much work is it?</h2>
+<p>Count the small questions for one order. At most there are 9: one for 10 km, four in the ladder (member, amount, 3 km, 7 km), two about rain, one for NOT, and one about the single digit.</p>
+<table><tr><th>Orders</th><th>Questions at most</th></tr><tr><td>1</td><td>9</td></tr><tr><td>1,000</td><td>9,000</td></tr><tr><td>1,000,000</td><td>9,000,000</td></tr></table>
+<p>An order for ₹10,000 needs no more questions than an order for ₹100. The work for one order has a fixed limit, whatever the amounts are. Memory is fixed too: a handful of boxes.</p>
+</section>
+<section id="again"><h2>Now build it on your own</h2>
+<p>Empty the file and build it again from the pseudocode, or from this list:</p>
+<ol><li>Store the four facts: the price of the food, the distance, member or not, raining or not.</li><li>Ask whether the place is within 10 km and keep the answer.</li><li>Make an empty box for the fee.</li><li>Ask in order: free? near? middle? Otherwise far. Fill the fee once.</li><li>Separately, if it rains and the fee is not zero, add ₹10.</li><li>If we cannot deliver, say sorry.</li><li>Otherwise add up the total, split it, decide about the extra zero, and show two lines.</li></ol>
+<details><summary>The whole program, to compare after you finish yours</summary><pre class="full">public class Delivery {
+    public static void main(String[] args) {
+        int itemsPaise = 13605;
+        int distanceKm = 5;
+        boolean member = false;
+        boolean raining = true;
+        boolean canDeliver = distanceKm &lt;= 10;
+        int feePaise;
+        if (member || itemsPaise &gt;= 20000) {
+            feePaise = 0;
+        } else if (distanceKm &lt;= 3) {
+            feePaise = 2000;
+        } else if (distanceKm &lt;= 7) {
+            feePaise = 4000;
+        } else {
+            feePaise = 6000;
+        }
+        if (raining &amp;&amp; feePaise &gt; 0) {
+            feePaise = feePaise + 1000;
+        }
+        if (!canDeliver) {
+            System.out.println(&quot;Sorry, we do not deliver that far.&quot;);
+        } else {
+            int totalPaise = itemsPaise + feePaise;
+            int rupees = totalPaise / 100;
+            int paise = totalPaise % 100;
+            String zero = &quot;&quot;;
+            if (paise &lt; 10) {
+                zero = &quot;0&quot;;
+            }
+            System.out.println(&quot;Delivery: &quot; + feePaise / 100 + &quot; rupees&quot;);
+            System.out.println(&quot;Total: &quot; + rupees + &quot;.&quot; + zero + paise);
+        }
+    }
+}
+</pre></details>
+</section>
+<section id="change"><h2>Change it yourself</h2>
+<p><b>Change 1.</b> However far and however rainy, the fee should never be more than ₹50.</p>
+<details><summary>How to think about it</summary><p>This is a limit on the final fee, so it must come after the rain has been added. It is one more separate question: is the fee above the limit? If so, replace it with the limit. <code>if (feePaise &gt; 5000) { feePaise = 5000; }</code> If you put it before the rain rule, a ₹60 fee would become ₹50, and then the rain would lift it to ₹60 again.</p></details>
+<p><b>Change 2.</b> Members get free delivery only up to 7 km. Orders of ₹200 or more are still always free.</p>
+<details><summary>How to think about it</summary><p>Say it aloud: "(a member <b>and</b> within 7 km) <b>or</b> ₹200 or more". The first two belong together, so they get brackets: <code>if ((member &amp;&amp; distanceKm &lt;= 7) || itemsPaise &gt;= 20000)</code>. A member 9 km away now falls through to the last branch and pays ₹60.</p></details>
+<p><b>Change 3.</b> Show "Lunch offer!" when the hour is from 12 up to, but not including, 15.</p>
+<details><summary>How to think about it</summary><p>In maths you may have written 12 ≤ hour &lt; 15. Java cannot read that. It would work out <code>12 &lt;= hour</code> first, get true or false, and then try to compare true with 15. So ask two full questions and join them: <code>if (hour &gt;= 12 &amp;&amp; hour &lt; 15)</code>. Test it with 11, 12, 14 and 15. Only 12 and 14 should show the offer.</p></details>
+</section>
+<section id="words"><h2>Words to keep</h2>
+<dl><dt>Condition</dt><dd>A question whose answer is <code>true</code> or <code>false</code>.</dd><dt>Branch</dt><dd>One of the possible paths. Only the chosen one runs.</dd><dt>else</dt><dd>The path for everyone who said no to every question above.</dd><dt>&amp;&amp;, ||, !</dt><dd>And, or, not.</dd><dt>Short-circuit</dt><dd>Java stops reading a joined condition as soon as the answer is certain.</dd><dt>Edge</dt><dd>The exact value where a rule changes. Always try it.</dd></dl>
+<p><b>Next:</b> lesson 005 teaches the program to do the same steps again and again, without writing them again and again.</p>
+</section>
+<!--practice-link--><label class="got"><input type="checkbox" id="got"> I understand this and built it myself</label></main>
+<footer><a href="../003/lesson.html">← 003</a><a href="../005/lesson.html">005 →</a></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

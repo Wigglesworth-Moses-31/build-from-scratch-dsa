@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>015 Array: a row of boxes</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+</style></head>
+<body data-lesson="015"><header><a href="../../index.html">All lessons</a><p>Part 3: Arrays</p>
+<h1><small>015</small> Array: a row of boxes</h1></header>
+<main><section id="problem"><h2>The everyday problem</h2>
+<p>You want to know how much you spent on each day of March. March has 31 days. With what we know so far you would need 31 boxes with 31 names: <code>day1</code>, <code>day2</code>, <code>day3</code>, and so on.</p>
+<p>Typing them would be boring, but that is not the worst part. Suppose somebody types in "add 56 rupees on day 2". The 2 is now in a box called <code>day</code>. How do you get from there to the box <code>day2</code>? You cannot put a name together while the program runs. You would need 31 questions: is it day 1? Is it day 2? …</p>
+<p>What we need is a <b>row</b> of boxes with one common name, and a number that says which one we mean. In lesson 009 we could not keep all the expenses, only the biggest one. That was missing as well.</p>
+</section>
+<section id="picture"><h2>Picture it</h2>
+<p>Think of a long street in which all houses are exactly equally wide, say 4 metres. They stand wall to wall, without any gap. The first house begins at metre 1000.</p>
+<p>Where does a house begin that has three houses in front of it? You do not need to walk along and count. You calculate: 3 houses times 4 metres, so 12 metres after the beginning. That is metre 1012. For house number one thousand it is the same calculation, and it takes just as long.</p>
+<figure><svg viewBox="0 0 760 130" width="760" role="img" aria-label="Five equally wide boxes beside each other. They begin at the addresses 1000, 1004, 1008, 1012 and 1016. The box with index 3 begins at 1000 plus 3 times 4, which is 1012."><g text-anchor="middle" font-size="16"><text x="115" y="22" font-size="14" class="s-soft">0</text><rect x="60" y="32" width="110" height="50" class="s-box"/><text x="115" y="63" class="">50</text><text x="60" y="104" font-size="13" class="s-soft">1000</text><text x="225" y="22" font-size="14" class="s-soft">1</text><rect x="170" y="32" width="110" height="50" class="s-box"/><text x="225" y="63" class="">380</text><text x="170" y="104" font-size="13" class="s-soft">1004</text><text x="335" y="22" font-size="14" class="s-soft">2</text><rect x="280" y="32" width="110" height="50" class="s-box"/><text x="335" y="63" class="">56</text><text x="280" y="104" font-size="13" class="s-soft">1008</text><text x="445" y="22" font-size="14" class="s-soft">3</text><rect x="390" y="32" width="110" height="50" class="s-hot"/><text x="445" y="63" class="s-onhot">120</text><text x="390" y="104" font-size="13" class="s-soft">1012</text><text x="555" y="22" font-size="14" class="s-soft">4</text><rect x="500" y="32" width="110" height="50" class="s-box"/><text x="555" y="63" class="">24</text><text x="500" y="104" font-size="13" class="s-soft">1016</text><text x="390" y="125" font-size="13">1000 + 3 x 4 = 1012</text></g></svg>
+<figcaption>Above: the index, which says how many boxes are in front. Below: the address where the box begins.</figcaption></figure>
+<p>This works because of three things, and all three are needed:</p>
+<ul><li>The houses stand <b>directly beside each other</b>. With gaps the calculation would be wrong.</li><li>All of them are <b>equally wide</b>. In lesson 014 you saw that every <code>int</code> has the same size, no matter which number is in it.</li><li>We know <b>where the first one begins</b>.</li></ul>
+<table><tr><th>In the picture</th><th>Its name</th></tr>
+<tr><td>the street</td><td><b>array</b></td></tr>
+<tr><td>one house</td><td><b>element</b>, or simply a box</td></tr>
+<tr><td>how many houses are in front of it</td><td><b>index</b></td></tr>
+<tr><td>the metre where a house begins</td><td><b>address</b></td></tr>
+<tr><td>how many houses there are</td><td><b>length</b></td></tr></table>
+</section>
+<section id="byhand"><h2>Follow it by hand</h2>
+<h3>Finding one box: the slow way and the better way</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "THE SLOW WAY. The five amounts lie anywhere in memory. Below each box is its address. In each box there is also a note that says where the next one is. We know only where the first one is, and we want the one behind three others.", "vars": {"steps": 0}, "rows": [{"label": "Boxes", "cells": ["50, next 7310", "380, next 2204", "56, next 9008", "120, next 5120", "24, next end"], "index": ["4100", "7310", "2204", "9008", "5120"], "hot": [0], "dim": []}]}, {"note": "Read the note, and go there. Step 1.", "vars": {"steps": 1}, "rows": [{"label": "Boxes", "cells": ["50, next 7310", "380, next 2204", "56, next 9008", "120, next 5120", "24, next end"], "index": ["4100", "7310", "2204", "9008", "5120"], "hot": [1], "dim": [0]}]}, {"note": "Read the note, and go there. Step 2.", "vars": {"steps": 2}, "rows": [{"label": "Boxes", "cells": ["50, next 7310", "380, next 2204", "56, next 9008", "120, next 5120", "24, next end"], "index": ["4100", "7310", "2204", "9008", "5120"], "hot": [2], "dim": [0, 1]}]}, {"note": "Read the note, and go there. Step 3.", "vars": {"steps": 3}, "rows": [{"label": "Boxes", "cells": ["50, next 7310", "380, next 2204", "56, next 9008", "120, next 5120", "24, next end"], "index": ["4100", "7310", "2204", "9008", "5120"], "hot": [3], "dim": [0, 1, 2]}]}, {"note": "Here it is: 120. There was no quicker way, because only the note in one box tells us where the next one is. For the thousandth amount it would be 999 steps.", "vars": {"steps": 3}, "rows": [{"label": "Boxes", "cells": ["50, next 7310", "380, next 2204", "56, next 9008", "120, next 5120", "24, next end"], "index": ["4100", "7310", "2204", "9008", "5120"], "hot": [3], "dim": [0, 1, 2]}]}, {"note": "THE BETTER WAY. Now all amounts lie directly beside each other, and all boxes are equally large: 4 bytes each. The first one begins at address 1000.", "vars": {}, "rows": [{"label": "Boxes", "cells": [50, 380, 56, 120, 24], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": [0], "dim": []}]}, {"note": "We want the box that has 3 others in front of it. Each of them takes 4 bytes. So we must skip 3 x 4 = 12 bytes.", "vars": {"to skip": 3, "bytes": 12}, "rows": [{"label": "Boxes", "cells": [50, 380, 56, 120, 24], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": [], "dim": [0, 1, 2]}]}, {"note": "1000 + 12 = 1012. We go straight there and find 120. We did not open a single other box.", "vars": {"address": "1000 + 3 x 4 = 1012"}, "rows": [{"label": "Boxes", "cells": [50, 380, 56, 120, 24], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": [3], "dim": []}]}, {"note": "For the thousandth amount: skip 999 boxes, 1000 + 999 x 4 = 4996. Also one multiplication and one addition. This is why it takes equally long everywhere in the row.", "vars": {"address": "1000 + 999 x 4 = 4996"}, "rows": [{"label": "Boxes", "cells": [50, 380, 56, 120, 24], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": [], "dim": []}]}]}</script></div>
+<p>This is the <b>address formula</b>:</p>
+<p class="key">address = start + index × size of one box</p>
+<p>Can the formula ever be wrong? Only if a box had another size, or if there were a gap. An array makes sure that neither can happen. And one multiplication and one addition are the same work for box 3 and for box 3 million. So reaching any box is <b>O(1)</b>.</p>
+<h3>Why does counting start at 0?</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "The numbers below the boxes are the INDEX. It does not say 'the first, the second'. It says how many boxes you must skip.", "rows": [{"label": "Spent", "cells": [50, 380, 56, 120, 24], "hot": []}]}, {"note": "To reach the first box you skip nothing. So its index is 0.", "rows": [{"label": "Spent", "cells": [50, 380, 56, 120, 24], "hot": [0], "at": {"skip 0": 0}}]}, {"note": "The second box has index 1, because one box is in front of it.", "rows": [{"label": "Spent", "cells": [50, 380, 56, 120, 24], "hot": [1], "at": {"skip 1": 1}}]}, {"note": "The last of five boxes has index 4. There are always as many boxes in front of it as there are boxes in all, minus one. So the last index is length - 1.", "rows": [{"label": "Spent", "cells": [50, 380, 56, 120, 24], "hot": [4], "at": {"skip 4": 4}}]}, {"note": "There is no box with index 5. For that one you would have to skip all five, and then you stand outside the row.", "rows": [{"label": "Spent", "cells": [50, 380, 56, 120, 24], "hot": []}]}]}</script></div>
+<p>If the first box had index 1, the formula would need "index minus 1" every time. So counting from 0 is not a strange habit. It is the number of boxes that you skip.</p>
+</section>
+<section id="plan"><h2>The plan in pseudocode, before any Java</h2>
+<p>First we build a row ourselves, on bare memory, so that you see the formula at work. After that we use Java's own array for the month.</p>
+<h3>Plan A: our own row</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>MAKE a row (length)</span></pre><p>Whoever makes a row says how many boxes it should have.</p></div><div class="row"><pre><span class="ln"><i>2</i>  REMEMBER length</span></pre><p>We need it later, to know where the row ends.</p></div><div class="row"><pre><span class="ln"><i>3</i>  GET memory for all the boxes, start at 1000</span></pre><p>All the memory at once, in one piece. Only then do the boxes lie beside each other. This is also why a row cannot grow later: right behind it, something else may be stored.</p></div><div class="row"><pre><span class="ln"><i>4</i> </span><span class="ln"><i>5</i>DEFINE address(index)</span></pre><p>The heart of it all.</p></div><div class="row"><pre><span class="ln"><i>6</i>  IF index is below 0 OR index is at least length</span><span class="ln"><i>7</i>    STOP with an error</span></pre><p>The formula itself would happily calculate an address for index 700 as well. But there is somebody else's memory. So we check first.</p></div><div class="row"><pre><span class="ln"><i>8</i>  GIVE BACK start + index x 4</span></pre><p>Skip <code>index</code> boxes of 4 bytes each.</p></div><div class="row"><pre><span class="ln"><i>9</i> </span><span class="ln"><i>10</i>DEFINE set(index, value)</span><span class="ln"><i>11</i>  WRITE value at address(index)</span></pre><p>Go straight to the address and write. No searching.</p></div><div class="row"><pre><span class="ln"><i>12</i> </span><span class="ln"><i>13</i>DEFINE get(index)</span><span class="ln"><i>14</i>  GIVE BACK what stands at address(index)</span></pre><p>Go straight to the address and read.</p></div></div>
+<h3>Plan B: a month of expenses</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>MAKE a month (days)</span><span class="ln"><i>2</i>  MAKE a row called spent with that many boxes, all 0</span></pre><p>One box for each day. At the beginning nothing is spent on any day, so 0 is just right.</p></div><div class="row"><pre><span class="ln"><i>3</i> </span><span class="ln"><i>4</i>DEFINE add(day, rupees)</span></pre><p>Write down an expense.</p></div><div class="row"><pre><span class="ln"><i>5</i>  IF there is no such day, OR rupees is 0 or less</span><span class="ln"><i>6</i>    GIVE BACK false</span></pre><p>A person may type day 32. We refuse politely and change nothing.</p></div><div class="row"><pre><span class="ln"><i>7</i>  SET box (day - 1) TO box (day - 1) + rupees</span></pre><p>People count days from 1, and boxes count from 0. So day 1 lies in box 0. We <b>add</b> to what is there, because one can buy several things on one day.</p></div><div class="row"><pre><span class="ln"><i>8</i>  GIVE BACK true</span></pre><p>It worked.</p></div><div class="row"><pre><span class="ln"><i>9</i> </span><span class="ln"><i>10</i>DEFINE on(day)</span></pre><p>What was spent on this day?</p></div><div class="row"><pre><span class="ln"><i>11</i>  IF there is no such day, GIVE BACK -1</span></pre><p>−1 cannot be a real amount, so it can serve as a sign.</p></div><div class="row"><pre><span class="ln"><i>12</i>  GIVE BACK box (day - 1)</span></pre><p>One step, for any day.</p></div><div class="row"><pre><span class="ln"><i>13</i> </span><span class="ln"><i>14</i>DEFINE show()</span></pre><p>All days on which something was spent.</p></div><div class="row"><pre><span class="ln"><i>15</i>  REPEAT for i from 0 while i is less than the length</span></pre><p>From the first box to the last. With length 31 the last index is 30, so "less than" and not "at most".</p></div><div class="row"><pre><span class="ln"><i>16</i>    IF box i is more than 0</span></pre><p>Days without expenses would only make the list longer.</p></div><div class="row"><pre><span class="ln"><i>17</i>      SHOW day i + 1 and box i</span></pre><p>Back from the index to the day, so plus 1.</p></div></div>
+<table><tr><th>In the plan</th><th>In Java</th></tr>
+<tr><td>make a row of whole numbers</td><td><code>int[] spent = new int[31];</code></td></tr>
+<tr><td>box 3 of the row</td><td><code>spent[3]</code></td></tr>
+<tr><td>the length</td><td><code>spent.length</code>, without brackets behind it</td></tr>
+<tr><td>stop with an error</td><td><code>throw new …Exception("…");</code></td></tr></table>
+</section>
+<section id="build"><h2>Build it, one piece at a time</h2>
+<pre class="cmd">mkdir -p ~/Study/DSA/Build_From_Scratch/my-code/015
+cd ~/Study/DSA/Build_From_Scratch/my-code/015
+touch MyRow.java RowApp.java RealRow.java Month.java MonthApp.java
+open -a "Visual Studio Code" .</pre>
+<h3>Piece 1: our own row, and the formula</h3>
+<p>Java normally hides the memory from us. But there is a class with which we can have a piece of bare memory: <code>ByteBuffer</code>. It is nothing but numbered bytes. This line goes at the top of <code>MyRow.java</code>:</p>
+<div class="code"><div class="fn">Type this into MyRow.java</div><div class="row"><pre><span class="ln"><i>1</i>import java.nio.ByteBuffer;</span></pre><p><code>ByteBuffer</code> lies in the package <code>java.nio</code>. You know <code>import</code> from lesson 009.</p></div></div>
+<p class="say">I need a piece of bare memory.</p>
+<p>Then the class <code>MyRow</code>. Inside it:</p>
+<div class="code"><div class="fn">Type this into MyRow.java</div><div class="row"><pre><span class="ln"><i>1</i>private ByteBuffer memory;</span></pre><p>The bare memory. Private, so that nobody can write into it past our checks.</p></div><div class="row"><pre><span class="ln"><i>2</i>private int start = 1000;</span></pre><p>Our row does not begin at 0 but at 1000, as in the picture. In a real computer, too, a row begins wherever there was room.</p></div><div class="row"><pre><span class="ln"><i>3</i>private int length;</span></pre><p>How many boxes there are.</p></div><div class="row"><pre><span class="ln"><i>4</i> </span><span class="ln"><i>5</i>public MyRow(int length) {</span></pre><p>The constructor from lesson 008. It gets the number of boxes.</p></div><div class="row"><pre><span class="ln"><i>6</i>    this.length = length;</span></pre><p><code>this.length</code> is the field, and <code>length</code> is the input.</p></div><div class="row"><pre><span class="ln"><i>7</i>    memory = ByteBuffer.allocate(start + length * 4);</span><span class="ln"><i>8</i>}</span></pre><p><code>allocate</code> gets so many bytes at once and fills them with 0. We need the 1000 in front of our row, and then 4 for each box.</p></div></div>
+<p class="say">Remember how many boxes there should be, and get enough memory for all of them in one piece.</p>
+<div class="code"><div class="fn">Type this into MyRow.java</div><div class="row"><pre><span class="ln"><i>1</i>public int address(int index) {</span></pre><p>An index goes in, and the place in memory comes out.</p></div><div class="row"><pre><span class="ln"><i>2</i>    return start + index * 4;</span><span class="ln"><i>3</i>}</span></pre><p>The address formula. Skip <code>index</code> boxes, and each one is 4 bytes wide.</p></div></div>
+<p class="say">Start at the beginning of the row and skip as many boxes as the number says.</p>
+<p>In <code>RowApp.java</code>, write the class <code>RowApp</code> with a <code>main</code>. Inside:</p>
+<div class="code"><div class="fn">Type this into RowApp.java</div><div class="row"><pre><span class="ln"><i>1</i>MyRow row = new MyRow(5);</span></pre><p>A row with five boxes.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;Box 0 begins at &quot; + row.address(0));</span></pre><p>Skip nothing.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(&quot;Box 3 begins at &quot; + row.address(3));</span></pre><p>Skip three.</p></div></div>
+<p class="say">Make a row of five and ask where two of the boxes begin.</p>
+<pre class="cmd">javac MyRow.java RowApp.java
+java RowApp</pre>
+<div class="out"><span>What you will see</span><pre>Box 0 begins at 1000
+Box 3 begins at 1012</pre></div>
+<h3>Piece 2: write, read, and stay inside</h3>
+<p>Below <code>address</code>:</p>
+<div class="code"><div class="fn">Type this into MyRow.java</div><div class="row"><pre><span class="ln"><i>1</i>public void set(int index, int value) {</span></pre><p>Which box, and what goes in.</p></div><div class="row"><pre><span class="ln"><i>2</i>    memory.putInt(address(index), value);</span><span class="ln"><i>3</i>}</span></pre><p><code>putInt</code> writes four bytes, beginning at this address. The brackets inside are worked out first: <code>address</code> tells us where.</p></div><div class="row"><pre><span class="ln"><i>4</i> </span><span class="ln"><i>5</i>public int get(int index) {</span></pre><p>Which box do you want to see?</p></div><div class="row"><pre><span class="ln"><i>6</i>    return memory.getInt(address(index));</span><span class="ln"><i>7</i>}</span></pre><p><code>getInt</code> reads four bytes from there and gives them back as an <code>int</code>.</p></div></div>
+<p class="say">To write or to read, work out the address and go straight there.</p>
+<p>And at the top of <code>address</code>, before the formula:</p>
+<div class="code"><div class="fn">Type this into MyRow.java</div><div class="row"><pre><span class="ln"><i>1</i>if (index &lt; 0 || index &gt;= length) {</span></pre><p>The smallest index is 0, and the largest is <code>length - 1</code>. Everything else is outside. <code>&gt;=</code> and not <code>&gt;</code>, because index <code>length</code> itself is already outside.</p></div><div class="row"><pre><span class="ln"><i>2</i>    throw new IndexOutOfBoundsException(&quot;No box &quot; + index + &quot; in a row of &quot; + length);</span><span class="ln"><i>3</i>}</span></pre><p><code>throw</code> means: stop here and report a problem. We make the problem object ourselves and put a clear sentence into it. The class <code>IndexOutOfBoundsException</code> comes with Java. You read such messages in lesson 010, and now you write one.</p></div></div>
+<p class="say">If there is no such box, stop at once and say why.</p>
+<p>In <code>main</code>:</p>
+<div class="code"><div class="fn">Type this into RowApp.java</div><div class="row"><pre><span class="ln"><i>1</i>MyRow row = new MyRow(5);</span></pre><p>Five boxes.</p></div><div class="row"><pre><span class="ln"><i>2</i>row.set(0, 50);</span></pre><p>The first one.</p></div><div class="row"><pre><span class="ln"><i>3</i>row.set(3, 120);</span></pre><p>The one behind three others.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(&quot;Box 3: &quot; + row.get(3));</span></pre><p>Read it again.</p></div><div class="row"><pre><span class="ln"><i>5</i>System.out.println(&quot;Box 4: &quot; + row.get(4));</span></pre><p>We have never written anything into this one.</p></div></div>
+<p class="say">Write into two boxes. Then read one of these, and one that was never written.</p>
+<div class="out"><span>What you will see</span><pre>Box 3: 120
+Box 4: 0</pre></div>
+<p>And if we ask for box 5, in a row that has only the boxes 0 to 4:</p>
+<div class="out bad"><span>It starts, then stops with</span><pre>Exception in thread &quot;main&quot; java.lang.IndexOutOfBoundsException: No box 5 in a row of 5
+	at MyRow.address(MyRow.java:15)
+	at MyRow.get(MyRow.java:25)
+	at RowApp.main(RowApp.java:5)</pre></div>
+<p>You have built an array. Now you know everything that happens inside one.</p>
+<h3>Piece 3: Java's own array</h3>
+<p>Arrays are so important that Java has its own signs for them: the square brackets. Write this into the <code>main</code> of <code>RealRow.java</code>:</p>
+<div class="code"><div class="fn">Type this into RealRow.java</div><div class="row"><pre><span class="ln"><i>1</i>int[] spent = new int[5];</span></pre><p><code>int[]</code> is the type "a row of int boxes". <code>new int[5]</code> makes the row, with five boxes. It is an object on the heap, as in lesson 007, and <code>spent</code> holds a reference to it.</p></div><div class="row"><pre><span class="ln"><i>2</i>spent[0] = 50;</span></pre><p>The number in the brackets is the index. This writes into the first box, like our <code>set(0, 50)</code>.</p></div><div class="row"><pre><span class="ln"><i>3</i>spent[3] = 120;</span></pre><p>Skip three, then write.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(&quot;Box 3: &quot; + spent[3]);</span></pre><p>The same brackets, but on the right side they <b>read</b>. Like our <code>get(3)</code>.</p></div><div class="row"><pre><span class="ln"><i>5</i>System.out.println(&quot;Box 4: &quot; + spent[4]);</span></pre><p>Never written. What is in there?</p></div><div class="row"><pre><span class="ln"><i>6</i>System.out.println(&quot;Boxes: &quot; + spent.length);</span></pre><p>Every array knows its length. For an array there are no brackets behind <code>length</code>. For a text, there are: <code>text.length()</code>. That is easily mixed up, and javac will tell you.</p></div><div class="row"><pre><span class="ln"><i>7</i>int[] week = {50, 380, 56, 120, 24};</span></pre><p>The short way, when you know the values already. Java counts them and makes a row of the right size.</p></div><div class="row"><pre><span class="ln"><i>8</i>System.out.println(&quot;Last one: &quot; + week[week.length - 1]);</span></pre><p>The last index is always the length minus 1. If you write it like this, it is right for any length.</p></div></div>
+<p class="say">Make a row, write into two boxes, read two, and ask how long it is. Then make a row from five numbers and read the last one.</p>
+<pre class="cmd">javac RealRow.java
+java RealRow</pre>
+<div class="out"><span>What you will see</span><pre>Box 3: 120
+Box 4: 0
+Boxes: 5
+Last one: 24</pre></div>
+<p>The same results as with our own row. Compare them:</p>
+<table><tr><th>What we built</th><th>What Java has</th></tr>
+<tr><td><code>new MyRow(5)</code></td><td><code>new int[5]</code></td></tr>
+<tr><td><code>row.set(3, 120)</code></td><td><code>spent[3] = 120</code></td></tr>
+<tr><td><code>row.get(3)</code></td><td><code>spent[3]</code></td></tr>
+<tr><td>our check in <code>address</code></td><td>the same check, on every access</td></tr>
+<tr><td>only <code>int</code></td><td>any type: <code>double[]</code>, <code>String[]</code>, <code>Expense[]</code></td></tr></table>
+<p><b>What is in a new array?</b> Every box gets a value at once, so that nobody finds old rubbish in it. Which value depends on the type. This program makes four arrays and shows the first box of each:</p>
+<div class="code"><div class="fn">Type this into Fresh.java</div><div class="row"><pre><span class="ln"><i>1</i>int[] numbers = new int[2];</span></pre><p>Whole numbers.</p></div><div class="row"><pre><span class="ln"><i>2</i>double[] prices = new double[2];</span></pre><p>Numbers with a decimal point.</p></div><div class="row"><pre><span class="ln"><i>3</i>boolean[] paid = new boolean[2];</span></pre><p>Yes or no.</p></div><div class="row"><pre><span class="ln"><i>4</i>String[] names = new String[2];</span></pre><p>Texts, and in the same way all other objects.</p></div><div class="row"><pre><span class="ln"><i>5</i>System.out.println(numbers[0]);</span><span class="ln"><i>6</i>System.out.println(prices[0]);</span><span class="ln"><i>7</i>System.out.println(paid[0]);</span><span class="ln"><i>8</i>System.out.println(names[0]);</span></pre><p>Show the first box of each.</p></div></div>
+<p class="say">Look into new boxes of four kinds.</p>
+<div class="out"><span>What you will see</span><pre>0
+0.0
+false
+null</pre></div>
+<p>The last one is important. A <code>String[]</code> holds <b>references</b>. All references are equally large, however long the text is that they lead to. So the formula works for texts, too. But at the beginning they lead nowhere: <code>null</code>.</p>
+<h3>Piece 4: the month, and adding</h3>
+<p>Now the app. In <code>Month.java</code>, inside the class <code>Month</code>:</p>
+<div class="code"><div class="fn">Type this into Month.java</div><div class="row"><pre><span class="ln"><i>1</i>private int[] spent;</span></pre><p>The row belongs to the month and is closed to the outside. Here it is only a reference, there are no boxes yet.</p></div><div class="row"><pre><span class="ln"><i>2</i> </span><span class="ln"><i>3</i>public Month(int days) {</span></pre><p>The number of days comes from the caller, because months are not equally long.</p></div><div class="row"><pre><span class="ln"><i>4</i>    spent = new int[days];</span><span class="ln"><i>5</i>}</span></pre><p>Now the boxes are made. They are all 0, which means "nothing spent". That is exactly what we want.</p></div></div>
+<p class="say">A new month has one empty box for each day.</p>
+<div class="code"><div class="fn">Type this into Month.java</div><div class="row"><pre><span class="ln"><i>1</i>public boolean add(int day, int rupees) {</span></pre><p>It gives back whether it worked.</p></div><div class="row"><pre><span class="ln"><i>2</i>    if (day &lt; 1 || day &gt; spent.length || rupees &lt;= 0) {</span></pre><p>Three reasons to refuse. The day comes from a person, so it may be anything. We use <code>spent.length</code> and not 31, so the check is right for every month.</p></div><div class="row"><pre><span class="ln"><i>3</i>        return false;</span><span class="ln"><i>4</i>    }</span></pre><p>Refused, and nothing was changed.</p></div><div class="row"><pre><span class="ln"><i>5</i>    spent[day - 1] = spent[day - 1] + rupees;</span></pre><p><code>day - 1</code> turns the day into an index. The right side first: read the old amount and add. Then write it back into the same box.</p></div><div class="row"><pre><span class="ln"><i>6</i>    return true;</span><span class="ln"><i>7</i>}</span></pre><p>It worked.</p></div></div>
+<p class="say">If the day exists and the amount makes sense, add it to that day's box.</p>
+<p>In the <code>main</code> of <code>MonthApp.java</code>:</p>
+<div class="code"><div class="fn">Type this into MonthApp.java</div><div class="row"><pre><span class="ln"><i>1</i>Month march = new Month(31);</span></pre><p>March.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;Day 2: &quot; + march.add(2, 380));</span></pre><p>A good day.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(&quot;Day 32: &quot; + march.add(32, 24));</span></pre><p>A day that does not exist.</p></div></div>
+<p class="say">Try a real day and one that does not exist.</p>
+<pre class="cmd">javac Month.java MonthApp.java
+java MonthApp</pre>
+<div class="out"><span>What you will see</span><pre>Day 2: true
+Day 32: false</pre></div>
+<h3>Piece 5: one day</h3>
+<div class="code"><div class="fn">Type this into Month.java</div><div class="row"><pre><span class="ln"><i>1</i>public int on(int day) {</span></pre><p>A day goes in, and an amount comes out.</p></div><div class="row"><pre><span class="ln"><i>2</i>    if (day &lt; 1 || day &gt; spent.length) {</span><span class="ln"><i>3</i>        return -1;</span><span class="ln"><i>4</i>    }</span></pre><p>The same check for the day. −1 tells the caller: no such day. We cannot take 0 for this, because 0 means "nothing spent", and that is a proper answer.</p></div><div class="row"><pre><span class="ln"><i>5</i>    return spent[day - 1];</span><span class="ln"><i>6</i>}</span></pre><p>Straight to the box. No loop, no search, whichever day it is.</p></div></div>
+<p class="say">If the day exists, say what is in its box.</p>
+<div class="code"><div class="fn">Type this into MonthApp.java</div><div class="row"><pre><span class="ln"><i>1</i>Month march = new Month(31);</span></pre><p>March.</p></div><div class="row"><pre><span class="ln"><i>2</i>march.add(2, 380);</span><span class="ln"><i>3</i>march.add(2, 56);</span></pre><p>Two expenses on the same day.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(&quot;On day 2: &quot; + march.on(2));</span></pre><p>Both together.</p></div><div class="row"><pre><span class="ln"><i>5</i>System.out.println(&quot;On day 3: &quot; + march.on(3));</span></pre><p>A day without expenses.</p></div><div class="row"><pre><span class="ln"><i>6</i>System.out.println(&quot;On day 40: &quot; + march.on(40));</span></pre><p>No such day.</p></div></div>
+<p class="say">Spend twice on one day, and then ask about three days.</p>
+<div class="out"><span>What you will see</span><pre>On day 2: 436
+On day 3: 0
+On day 40: -1</pre></div>
+<h3>Piece 6: the whole month</h3>
+<div class="code"><div class="fn">Type this into Month.java</div><div class="row"><pre><span class="ln"><i>1</i>public void show() {</span></pre><p>It only shows things.</p></div><div class="row"><pre><span class="ln"><i>2</i>    for (int i = 0; i &lt; spent.length; i++) {</span></pre><p>This is the usual loop for an array: start at 0, go on as long as <code>i</code> is <b>less than</b> the length. In every turn <code>i</code> is a valid index.</p></div><div class="row"><pre><span class="ln"><i>3</i>        if (spent[i] &gt; 0) {</span></pre><p>Skip the days on which nothing was spent.</p></div><div class="row"><pre><span class="ln"><i>4</i>            System.out.println(&quot;Day &quot; + (i + 1) + &quot;: &quot; + spent[i] + &quot; rupees&quot;);</span><span class="ln"><i>5</i>        }</span><span class="ln"><i>6</i>    }</span><span class="ln"><i>7</i>}</span></pre><p>Back from index to day: <code>i + 1</code>. The brackets are needed. Without them, Java would join the text with <code>i</code> and then with a 1, and day 2 would become "Day 11".</p></div></div>
+<p class="say">Go through all the boxes. If something is in one, show the day and the amount.</p>
+<div class="code"><div class="fn">Type this into MonthApp.java</div><div class="row"><pre><span class="ln"><i>1</i>Month march = new Month(31);</span></pre><p>March.</p></div><div class="row"><pre><span class="ln"><i>2</i>march.add(1, 50);</span></pre><p>The first day, box 0.</p></div><div class="row"><pre><span class="ln"><i>3</i>march.add(2, 380);</span><span class="ln"><i>4</i>march.add(2, 56);</span></pre><p>Twice on the same day.</p></div><div class="row"><pre><span class="ln"><i>5</i>march.add(31, 120);</span></pre><p>The last day, box 30.</p></div><div class="row"><pre><span class="ln"><i>6</i>if (!march.add(32, 24)) {</span><span class="ln"><i>7</i>    System.out.println(&quot;March has no day 32.&quot;);</span><span class="ln"><i>8</i>}</span></pre><p><code>add</code> is called and gives back false. The <code>!</code> turns it around: if it did <b>not</b> work, say so.</p></div><div class="row"><pre><span class="ln"><i>9</i>march.show();</span></pre><p>Show the month.</p></div></div>
+<p class="say">Fill in a few days, also the first and the last. Try a day that does not exist. Then show everything.</p>
+<div class="out"><span>What you will see</span><pre>March has no day 32.
+Day 1: 50 rupees
+Day 2: 436 rupees
+Day 31: 120 rupees</pre></div>
+</section>
+<section id="dryrun"><h2>Dry run: walk through the finished code</h2>
+<h3>1. Our own row</h3>
+<p>We make a row of five, write into box 3, read it, and then ask for box 5. The number below each box is its address.</p>
+<div class="trace"><script type="application/json">{"code": ["private ByteBuffer memory;", "private int start = 1000;", "private int length;", "", "public MyRow(int length) {", "    this.length = length;", "    memory = ByteBuffer.allocate(start + length * 4);", "}", "", "public int address(int index) {", "    if (index < 0 || index >= length) {", "        throw new IndexOutOfBoundsException(\"No box \" + index + \" in a row of \" + length);", "    }", "    return start + index * 4;", "}", "", "public void set(int index, int value) {", "    memory.putInt(address(index), value);", "}", "", "public int get(int index) {", "    return memory.getInt(address(index));", "}"], "frames": [{"line": 1, "note": "new MyRow(5) begins. The object has a slip for its memory. It leads nowhere yet.", "vars": {"memory": "null"}}, {"line": 2, "note": "Our row will begin at 1000.", "vars": {"memory": "null", "start": 1000}}, {"line": 3, "note": "And a box for the number of boxes. It holds 0 at first.", "vars": {"memory": "null", "start": 1000, "length": 0}}, {"line": 5, "note": "Now the constructor. Its input is also called length.", "vars": {"memory": "null", "start": 1000, "length": 0, "input length": 5}}, {"line": 6, "note": "The object remembers how many boxes it has.", "vars": {"memory": "null", "start": 1000, "length": 5, "input length": 5}}, {"line": 7, "note": "1000 + 5 x 4 = 1020 bytes of memory. The last 20 are for our row. All of them are 0. We show the 20 bytes as five boxes of 4 bytes each.", "vars": {"memory": "1020 bytes", "start": 1000, "length": 5, "input length": 5}, "rows": [{"label": "Memory", "cells": [0, 0, 0, 0, 0], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": []}]}, {"line": 17, "note": "set(3, 120). Before anything is written, we need the address.", "vars": {"memory": "1020 bytes", "start": 1000, "length": 5, "index": 3, "value": 120}, "rows": [{"label": "Memory", "cells": [0, 0, 0, 0, 0], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": []}]}, {"line": 18, "note": "So first address(3) is called.", "vars": {"memory": "1020 bytes", "start": 1000, "length": 5, "index": 3, "value": 120}, "rows": [{"label": "Memory", "cells": [0, 0, 0, 0, 0], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": []}]}, {"line": 10, "note": "Inside address.", "vars": {"memory": "1020 bytes", "start": 1000, "length": 5, "index": 3, "value": 120}, "rows": [{"label": "Memory", "cells": [0, 0, 0, 0, 0], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": []}]}, {"line": 11, "note": "3 < 0 is false, and 3 >= 5 is false. There is such a box.", "vars": {"memory": "1020 bytes", "start": 1000, "length": 5, "index": 3, "value": 120}, "rows": [{"label": "Memory", "cells": [0, 0, 0, 0, 0], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": []}]}, {"line": 14, "note": "1000 + 3 x 4 = 1012.", "vars": {"memory": "1020 bytes", "start": 1000, "length": 5, "index": 3, "value": 120, "gives back": 1012}, "rows": [{"label": "Memory", "cells": [0, 0, 0, 0, 0], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": [3]}]}, {"line": 18, "note": "Now putInt writes 120 into the four bytes from 1012 on.", "vars": {"memory": "1020 bytes", "start": 1000, "length": 5, "index": 3, "value": 120}, "rows": [{"label": "Memory", "cells": [0, 0, 0, 120, 0], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": [3]}]}, {"line": 21, "note": "get(3).", "vars": {"memory": "1020 bytes", "start": 1000, "length": 5, "index": 3}, "rows": [{"label": "Memory", "cells": [0, 0, 0, 120, 0], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": []}]}, {"line": 22, "note": "address(3) gives 1012 again, by the same way. getInt reads the four bytes from there: 120.", "vars": {"memory": "1020 bytes", "start": 1000, "length": 5, "index": 3, "gives back": 120}, "rows": [{"label": "Memory", "cells": [0, 0, 0, 120, 0], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": [3]}]}, {"line": 21, "note": "get(5).", "vars": {"memory": "1020 bytes", "start": 1000, "length": 5, "index": 5}, "rows": [{"label": "Memory", "cells": [0, 0, 0, 120, 0], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": []}]}, {"line": 22, "note": "First address(5) is called.", "vars": {"memory": "1020 bytes", "start": 1000, "length": 5, "index": 5}, "rows": [{"label": "Memory", "cells": [0, 0, 0, 120, 0], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": []}]}, {"line": 11, "note": "5 < 0 is false, but 5 >= 5 is true. There is no box number 5.", "vars": {"memory": "1020 bytes", "start": 1000, "length": 5, "index": 5}, "rows": [{"label": "Memory", "cells": [0, 0, 0, 120, 0], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": []}]}, {"line": 12, "note": "throw stops the work here with an error. Nobody reads memory that does not belong to our row.", "vars": {"memory": "1020 bytes", "start": 1000, "length": 5, "index": 5}, "rows": [{"label": "Memory", "cells": [0, 0, 0, 120, 0], "index": ["1000", "1004", "1008", "1012", "1016"], "hot": []}]}]}</script></div>
+<h3>2. Java's array</h3>
+<div class="trace"><script type="application/json">{"code": ["int[] spent = new int[5];", "spent[0] = 50;", "spent[3] = 120;", "System.out.println(\"Box 3: \" + spent[3]);", "System.out.println(\"Box 4: \" + spent[4]);", "System.out.println(\"Boxes: \" + spent.length);", "int[] week = {50, 380, 56, 120, 24};", "System.out.println(\"Last one: \" + week[week.length - 1]);"], "frames": [{"line": 1, "note": "Java finds a free place for five int boxes beside each other, and fills them with 0. The box spent holds a reference to them.", "vars": {"spent": "-> 5 boxes"}, "rows": [{"label": "spent", "cells": [0, 0, 0, 0, 0], "hot": []}]}, {"line": 2, "note": "Index 0: the first box.", "vars": {"spent": "-> 5 boxes"}, "rows": [{"label": "spent", "cells": [50, 0, 0, 0, 0], "hot": [0]}]}, {"line": 3, "note": "Index 3: skip three boxes.", "vars": {"spent": "-> 5 boxes"}, "rows": [{"label": "spent", "cells": [50, 0, 0, 120, 0], "hot": [3]}]}, {"line": 4, "note": "Read box 3.", "vars": {"spent": "-> 5 boxes"}, "screen": ["Box 3: 120"], "rows": [{"label": "spent", "cells": [50, 0, 0, 120, 0], "hot": [3]}]}, {"line": 5, "note": "Box 4 was never written. It still holds the 0 from the beginning.", "vars": {"spent": "-> 5 boxes"}, "screen": ["Box 3: 120", "Box 4: 0"], "rows": [{"label": "spent", "cells": [50, 0, 0, 120, 0], "hot": [4]}]}, {"line": 6, "note": "The array knows how long it is.", "vars": {"spent": "-> 5 boxes"}, "screen": ["Box 3: 120", "Box 4: 0", "Boxes: 5"], "rows": [{"label": "spent", "cells": [50, 0, 0, 120, 0], "hot": []}]}, {"line": 7, "note": "A second array. Its size comes from the number of values.", "vars": {"spent": "-> 5 boxes", "week": "-> 5 boxes"}, "screen": ["Box 3: 120", "Box 4: 0", "Boxes: 5"], "rows": [{"label": "spent", "cells": [50, 0, 0, 120, 0], "hot": []}, {"label": "week", "cells": [50, 380, 56, 120, 24], "hot": []}]}, {"line": 8, "note": "week.length is 5, and 5 - 1 = 4. Box 4 is the last one.", "vars": {"spent": "-> 5 boxes", "week": "-> 5 boxes"}, "screen": ["Box 3: 120", "Box 4: 0", "Boxes: 5", "Last one: 24"], "rows": [{"label": "spent", "cells": [50, 0, 0, 120, 0], "hot": []}, {"label": "week", "cells": [50, 380, 56, 120, 24], "hot": [4]}]}]}</script></div>
+<h3>3. A tiny month with five days</h3>
+<div class="trace"><script type="application/json">{"code": ["private int[] spent;", "", "public Month(int days) {", "    spent = new int[days];", "}", "", "public boolean add(int day, int rupees) {", "    if (day < 1 || day > spent.length || rupees <= 0) {", "        return false;", "    }", "    spent[day - 1] = spent[day - 1] + rupees;", "    return true;", "}", "", "public int on(int day) {", "    if (day < 1 || day > spent.length) {", "        return -1;", "    }", "    return spent[day - 1];", "}"], "frames": [{"line": 1, "note": "new Month(5): a tiny month with five days, so that we can see everything.", "vars": {"spent": "null"}}, {"line": 3, "note": "The constructor gets the number of days.", "vars": {"spent": "null", "days": 5}}, {"line": 4, "note": "Five boxes, all 0.", "vars": {"spent": "-> 5 boxes", "days": 5}, "rows": [{"label": "spent", "cells": [0, 0, 0, 0, 0], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 7, "note": "add(2, 380).", "vars": {"spent": "-> 5 boxes", "day": 2, "rupees": 380}, "rows": [{"label": "spent", "cells": [0, 0, 0, 0, 0], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 8, "note": "2 < 1 is false, 2 > 5 is false, 380 <= 0 is false. All in order.", "vars": {"spent": "-> 5 boxes", "day": 2, "rupees": 380}, "rows": [{"label": "spent", "cells": [0, 0, 0, 0, 0], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 11, "note": "Day 2 lies in box 2 - 1 = 1. There we find 0. 0 + 380 = 380, and this goes back into the same box.", "vars": {"spent": "-> 5 boxes", "day": 2, "rupees": 380}, "rows": [{"label": "spent", "cells": [0, 380, 0, 0, 0], "hot": [1], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 12, "note": "It worked.", "vars": {"spent": "-> 5 boxes", "day": 2, "rupees": 380, "gives back": "true"}, "rows": [{"label": "spent", "cells": [0, 380, 0, 0, 0], "hot": [1], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 7, "note": "add(2, 56).", "vars": {"spent": "-> 5 boxes", "day": 2, "rupees": 56}, "rows": [{"label": "spent", "cells": [0, 380, 0, 0, 0], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 8, "note": "2 < 1 is false, 2 > 5 is false, 56 <= 0 is false. All in order.", "vars": {"spent": "-> 5 boxes", "day": 2, "rupees": 56}, "rows": [{"label": "spent", "cells": [0, 380, 0, 0, 0], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 11, "note": "Day 2 lies in box 2 - 1 = 1. There we find 380. 380 + 56 = 436, and this goes back into the same box.", "vars": {"spent": "-> 5 boxes", "day": 2, "rupees": 56}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 0], "hot": [1], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 12, "note": "It worked.", "vars": {"spent": "-> 5 boxes", "day": 2, "rupees": 56, "gives back": "true"}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 0], "hot": [1], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 7, "note": "add(5, 24).", "vars": {"spent": "-> 5 boxes", "day": 5, "rupees": 24}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 0], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 8, "note": "5 < 1 is false, 5 > 5 is false, 24 <= 0 is false. All in order.", "vars": {"spent": "-> 5 boxes", "day": 5, "rupees": 24}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 0], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 11, "note": "Day 5 lies in box 5 - 1 = 4. There we find 0. 0 + 24 = 24, and this goes back into the same box.", "vars": {"spent": "-> 5 boxes", "day": 5, "rupees": 24}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [4], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 12, "note": "It worked.", "vars": {"spent": "-> 5 boxes", "day": 5, "rupees": 24, "gives back": "true"}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [4], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 7, "note": "add(6, 24).", "vars": {"spent": "-> 5 boxes", "day": 6, "rupees": 24}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 8, "note": "6 < 1 is false, 6 > 5 is true. One yes is enough for OR.", "vars": {"spent": "-> 5 boxes", "day": 6, "rupees": 24}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 9, "note": "Refuse. Nothing has been changed.", "vars": {"spent": "-> 5 boxes", "day": 6, "rupees": 24, "gives back": "false"}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 15, "note": "on(2).", "vars": {"spent": "-> 5 boxes", "day": 2}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 16, "note": "2 < 1 is false, and 2 > 5 is false.", "vars": {"spent": "-> 5 boxes", "day": 2}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 19, "note": "Read box 1.", "vars": {"spent": "-> 5 boxes", "day": 2, "gives back": 436}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [1], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 15, "note": "on(0).", "vars": {"spent": "-> 5 boxes", "day": 0}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 16, "note": "0 < 1 is true. There is no day 0.", "vars": {"spent": "-> 5 boxes", "day": 0}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}, {"line": 17, "note": "-1 is the sign for 'no such day'.", "vars": {"spent": "-> 5 boxes", "day": 0, "gives back": -1}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [], "index": ["0 (day 1)", "1 (day 2)", "2 (day 3)", "3 (day 4)", "4 (day 5)"]}]}]}</script></div>
+<h3>4. Showing it</h3>
+<div class="trace"><script type="application/json">{"code": ["public void show() {", "    for (int i = 0; i < spent.length; i++) {", "        if (spent[i] > 0) {", "            System.out.println(\"Day \" + (i + 1) + \": \" + spent[i] + \" rupees\");", "        }", "    }", "}"], "frames": [{"line": 1, "note": "show(), for the tiny month from above.", "vars": {}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": []}]}, {"line": 2, "note": "0 < 5 is true.", "vars": {"i": 0}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [0]}]}, {"line": 3, "note": "spent[0] is 0. 0 > 0 is false. Nothing to show.", "vars": {"i": 0}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [0]}]}, {"line": 2, "note": "1 < 5 is true.", "vars": {"i": 1}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [1]}]}, {"line": 3, "note": "spent[1] is 436. 436 > 0 is true.", "vars": {"i": 1}, "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [1]}]}, {"line": 4, "note": "Box 1 belongs to day 1 + 1 = 2.", "vars": {"i": 1}, "screen": ["Day 2: 436 rupees"], "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [1]}]}, {"line": 2, "note": "2 < 5 is true.", "vars": {"i": 2}, "screen": ["Day 2: 436 rupees"], "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [2]}]}, {"line": 3, "note": "spent[2] is 0. 0 > 0 is false. Nothing to show.", "vars": {"i": 2}, "screen": ["Day 2: 436 rupees"], "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [2]}]}, {"line": 2, "note": "3 < 5 is true.", "vars": {"i": 3}, "screen": ["Day 2: 436 rupees"], "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [3]}]}, {"line": 3, "note": "spent[3] is 0. 0 > 0 is false. Nothing to show.", "vars": {"i": 3}, "screen": ["Day 2: 436 rupees"], "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [3]}]}, {"line": 2, "note": "4 < 5 is true.", "vars": {"i": 4}, "screen": ["Day 2: 436 rupees"], "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [4]}]}, {"line": 3, "note": "spent[4] is 24. 24 > 0 is true.", "vars": {"i": 4}, "screen": ["Day 2: 436 rupees"], "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [4]}]}, {"line": 4, "note": "Box 4 belongs to day 4 + 1 = 5.", "vars": {"i": 4}, "screen": ["Day 2: 436 rupees", "Day 5: 24 rupees"], "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": [4]}]}, {"line": 2, "note": "5 < 5 is false. The last box had index 4, so this is exactly the right moment to stop.", "vars": {"i": 5}, "screen": ["Day 2: 436 rupees", "Day 5: 24 rupees"], "rows": [{"label": "spent", "cells": [0, 436, 0, 0, 24], "hot": []}]}]}</script></div>
+<h3>5. The app</h3>
+<div class="trace"><script type="application/json">{"code": ["Month march = new Month(31);", "march.add(1, 50);", "march.add(2, 380);", "march.add(2, 56);", "march.add(31, 120);", "if (!march.add(32, 24)) {", "    System.out.println(\"March has no day 32.\");", "}", "march.show();"], "frames": [{"line": 1, "note": "A month with 31 boxes.", "vars": {"days that are not 0": "none"}}, {"line": 2, "note": "Day 1: 0 + 50 = 50.", "vars": {"days that are not 0": "1: 50"}}, {"line": 3, "note": "Day 2: 0 + 380 = 380.", "vars": {"days that are not 0": "1: 50, 2: 380"}}, {"line": 4, "note": "Day 2: 380 + 56 = 436. The second amount on the same day is added to the first.", "vars": {"days that are not 0": "1: 50, 2: 436"}}, {"line": 5, "note": "Day 31: 0 + 120 = 120.", "vars": {"days that are not 0": "1: 50, 2: 436, 31: 120"}}, {"line": 6, "note": "add(32, 24) gives back false. The ! turns this into true, so we go in.", "vars": {"days that are not 0": "1: 50, 2: 436, 31: 120"}}, {"line": 7, "note": "Tell the person.", "vars": {"days that are not 0": "1: 50, 2: 436, 31: 120"}, "screen": ["March has no day 32."]}, {"line": 9, "note": "show walks through all 31 boxes and shows the three that are not 0.", "vars": {"days that are not 0": "1: 50, 2: 436, 31: 120"}, "screen": ["March has no day 32.", "Day 1: 50 rupees", "Day 2: 436 rupees", "Day 31: 120 rupees"]}]}</script></div>
+<p><b>Do one on paper.</b> Draw a row with six boxes and write the indexes 0 to 5 below them. Do <code>add(6, 40)</code>, <code>add(1, 15)</code>, <code>add(6, 5)</code> and <code>add(7, 9)</code>. In the end box 0 holds <b>15</b>, box 5 holds <b>45</b>, all others hold 0, and the last call gave back <b>false</b>. If the row begins at address 1000, box 5 begins at 1000 + 5 × 4 = <b>1020</b>.</p>
+</section>
+<section id="breaks"><h2>What goes wrong, and why</h2>
+<h3>One step too far</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int[] week = {50, 380, 56, 120, 24};</span></pre><p>Five values, so the indexes are 0 to 4.</p></div><div class="row"><pre><span class="ln"><i>2</i>for (int i = 0; i &lt;= week.length; i++) {</span></pre><p><code>&lt;=</code> instead of <code>&lt;</code>. In the last turn <code>i</code> is 5.</p></div><div class="row"><pre><span class="ln"><i>3</i>    System.out.println(week[i]);</span><span class="ln"><i>4</i>}</span></pre><p>Box 5 does not exist.</p></div></div>
+<div class="out bad"><span>It starts, then stops with</span><pre>50
+380
+56
+120
+24
+Exception in thread &quot;main&quot; java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 5
+	at Edge.main(Edge.java:6)</pre></div>
+<p>This is the most common array mistake of all. The message tells you everything: which index was asked for, and how long the array is. If both numbers are the same, look for a <code>&lt;=</code>.</p>
+<h3>A second name is not a copy</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int[] week = {50, 380, 56};</span></pre><p>One row.</p></div><div class="row"><pre><span class="ln"><i>2</i>int[] backup = week;</span></pre><p>This copies only the <b>reference</b>. Now two names lead to the same row, like the two slips to one wallet in lesson 007.</p></div><div class="row"><pre><span class="ln"><i>3</i>int[] copy = week.clone();</span></pre><p><code>clone()</code> makes a second row with the same values.</p></div><div class="row"><pre><span class="ln"><i>4</i>week[0] = 999;</span></pre><p>Change the first box.</p></div><div class="row"><pre><span class="ln"><i>5</i>System.out.println(&quot;backup: &quot; + backup[0]);</span></pre><p>The "backup" has changed as well.</p></div><div class="row"><pre><span class="ln"><i>6</i>System.out.println(&quot;copy: &quot; + copy[0]);</span></pre><p>The real copy has not.</p></div></div>
+<div class="out"><span>What you will see</span><pre>backup: 999
+copy: 50</pre></div>
+<p>For the same reason a function can change the boxes of an array that you give to it. It gets a copy of the reference, and that leads to your row.</p>
+<h3>Printing the row itself</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int[] week = {50, 380, 56};</span></pre><p>Three values.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(week);</span></pre><p>An array cannot describe itself well.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(java.util.Arrays.toString(week));</span></pre><p><code>java.util.Arrays</code> is a toolbox for arrays that comes with Java. Its <code>toString</code> shows the values.</p></div></div>
+<div class="out"><span>What you will see</span><pre>[I@2a139a55
+[50, 380, 56]</pre></div>
+<p>In the first line, <code>[I</code> means "an array of int", and the rest is a code number, which will be different for you. Nothing is broken. For a quick look, use <code>Arrays.toString</code>.</p>
+<h3>Boxes that lead nowhere</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>String[] names = new String[3];</span></pre><p>Three references, all <code>null</code>.</p></div><div class="row"><pre><span class="ln"><i>2</i>names[0] = &quot;Coffee&quot;;</span></pre><p>Only the first one gets a text.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(names[0].length());</span></pre><p>Works.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(names[1].length());</span></pre><p>Box 1 leads nowhere, so there is no text whose length we could ask for.</p></div></div>
+<div class="out bad"><span>It starts, then stops with</span><pre>6
+Exception in thread &quot;main&quot; java.lang.NullPointerException: Cannot invoke &quot;String.length()&quot; because &quot;&lt;local1&gt;[1]&quot; is null
+	at Names.main(Names.java:7)</pre></div>
+<p><code>new String[3]</code> makes three boxes <b>for</b> texts, but not a single text.</p>
+<h3>The edges</h3>
+<ul><li><b>A row with no boxes.</b> <code>new int[0]</code> is allowed. Its length is 0, and the usual loop does not run even once. But <code>week[week.length - 1]</code> would be box −1, and that does not exist. So before you take the first or the last one, ask whether there is one.</li>
+<li><b>One box.</b> Index 0 is the first and the last at the same time.</li>
+<li><b>It cannot grow.</b> The length is fixed when the row is made. You can write <code>spent = new int[62]</code>, but that is a <b>new</b> row, full of zeros, and the old values are gone unless you copied them. Lesson 018 builds a row that seems to grow.</li></ul>
+</section>
+<section id="cost"><h2>How much work is it?</h2>
+<table><tr><th>What</th><th class="n">31 days</th><th class="n">1,000</th><th class="n">1,000,000</th><th>Big-O</th></tr>
+<tr><td>read or write one box</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td><b>O(1)</b></td></tr>
+<tr><td>ask for the length</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td>O(1), it is stored</td></tr>
+<tr><td><code>show</code>, which visits every box</td><td class="n">31</td><td class="n">1,000</td><td class="n">1,000,000</td><td>O(n)</td></tr>
+<tr><td>make a new row, because every box is set to 0</td><td class="n">31</td><td class="n">1,000</td><td class="n">1,000,000</td><td>O(n)</td></tr>
+<tr><td>for comparison: follow notes from box to box, to the last one</td><td class="n">30</td><td class="n">999</td><td class="n">999,999</td><td>O(n)</td></tr></table>
+<p><b>Memory.</b> n boxes, so O(n). A million <code>int</code> values take 4 million bytes, about 4 megabytes, and a few bytes more for the length. That is very little beyond the numbers themselves.</p>
+<p>Reaching a box is quick only if you <b>know the index</b>. "What did I spend on day 20?" is one step. "On which day did I spend 120?" is another question. For that you must look through the boxes, and this is the subject of the next lesson.</p>
+</section>
+<section id="again"><h2>Now build it on your own</h2>
+<p>Empty your files and build them again from the plans, or from this list:</p>
+<ol><li>A row on bare memory: remember the length, and get all the bytes at once.</li><li>The address: skip as many boxes as the index says. Refuse indexes that are too small or too large.</li><li>Write and read, both by way of the address.</li><li>Do the same with Java's square brackets.</li><li>A month with one box for each day.</li><li>Add an expense: check the day and the amount, day minus 1, and add to what is there.</li><li>Say what was spent on one day, and −1 if there is no such day.</li><li>Show all days with expenses, index plus 1.</li></ol>
+<details><summary>MyRow.java, to compare after you finish yours</summary><pre class="full">import java.nio.ByteBuffer;
+
+public class MyRow {
+    private ByteBuffer memory;
+    private int start = 1000;
+    private int length;
+
+    public MyRow(int length) {
+        this.length = length;
+        memory = ByteBuffer.allocate(start + length * 4);
+    }
+
+    public int address(int index) {
+        if (index &lt; 0 || index &gt;= length) {
+            throw new IndexOutOfBoundsException(&quot;No box &quot; + index + &quot; in a row of &quot; + length);
+        }
+        return start + index * 4;
+    }
+
+    public void set(int index, int value) {
+        memory.putInt(address(index), value);
+    }
+
+    public int get(int index) {
+        return memory.getInt(address(index));
+    }
+}
+</pre></details>
+<details><summary>Month.java</summary><pre class="full">public class Month {
+    private int[] spent;
+
+    public Month(int days) {
+        spent = new int[days];
+    }
+
+    public boolean add(int day, int rupees) {
+        if (day &lt; 1 || day &gt; spent.length || rupees &lt;= 0) {
+            return false;
+        }
+        spent[day - 1] = spent[day - 1] + rupees;
+        return true;
+    }
+
+    public int on(int day) {
+        if (day &lt; 1 || day &gt; spent.length) {
+            return -1;
+        }
+        return spent[day - 1];
+    }
+
+    public void show() {
+        for (int i = 0; i &lt; spent.length; i++) {
+            if (spent[i] &gt; 0) {
+                System.out.println(&quot;Day &quot; + (i + 1) + &quot;: &quot; + spent[i] + &quot; rupees&quot;);
+            }
+        }
+    }
+}
+</pre></details>
+<details><summary>MonthApp.java</summary><pre class="full">public class MonthApp {
+    public static void main(String[] args) {
+        Month march = new Month(31);
+        march.add(1, 50);
+        march.add(2, 380);
+        march.add(2, 56);
+        march.add(31, 120);
+        if (!march.add(32, 24)) {
+            System.out.println(&quot;March has no day 32.&quot;);
+        }
+        march.show();
+    }
+}
+</pre></details>
+</section>
+<section id="change"><h2>Change it yourself</h2>
+<p><b>Change 1.</b> Write a method <code>move(int from, int to)</code> for <code>Month</code>. You entered an expense on the wrong day, and now everything from one day should go to another.</p>
+<details><summary>How to think about it</summary><p>First check both days, as in <code>add</code>. Then two steps, and their order matters: add the amount to the new day, and only then set the old day to 0. If you set it to 0 first, the amount is lost. The edge case: what if both days are the same? Then you would add the amount to itself and set it to 0 afterwards, and the money is gone. So first ask <code>if (from == to) { return true; }</code>, because there is nothing to do.</p></details>
+<p><b>Change 2.</b> Count how often something was bought on each day, too.</p>
+<details><summary>How to think about it</summary><p>That is a second number for each day. So take a second row with the same length: <code>private int[] times;</code>. In <code>add</code>, below the line that adds the money: <code>times[day - 1]++;</code>. The same index in both rows belongs to the same day. Do not forget to make the second row in the constructor. Otherwise <code>times</code> is <code>null</code>, and you get a NullPointerException.</p></details>
+<p><b>Change 3.</b> Make a <code>MyLongRow</code> that holds <code>long</code> values.</p>
+<details><summary>How to think about it</summary><p>What changes? Only the size of a box: a <code>long</code> has 8 bytes. So it is <code>start + index * 8</code>, and the memory is <code>start + length * 8</code>. Instead of <code>putInt</code> and <code>getInt</code> you use <code>putLong</code> and <code>getLong</code>. If you forget one of the 8s, the boxes overlap: whoever writes into box 1 destroys half of box 0. Try it once on purpose.</p></details>
+</section>
+<section id="words"><h2>Words to keep</h2>
+<dl><dt>Array</dt><dd>A row of equally large boxes, directly beside each other, with one common name.</dd><dt>Element</dt><dd>One of the boxes, or what is in it.</dd><dt>Index</dt><dd>How many boxes must be skipped to get there. The first is 0, and the last is the length minus 1.</dd><dt>Address formula</dt><dd>start + index × size. This is why every box can be reached equally quickly.</dd><dt>length</dt><dd>How many boxes the array has. It never changes.</dd><dt>Default value</dt><dd>What is in a new box: 0, 0.0, false or null.</dd><dt>throw</dt><dd>Stop and report a problem.</dd><dt>ArrayIndexOutOfBoundsException</dt><dd>You asked for a box that does not exist.</dd></dl>
+<p><b>Next:</b> now we have a row, and we want to ask it things. How much was it all together? What was the largest? On which day? Lesson 016 walks along the row.</p>
+</section>
+<p class="key"><a href="practice.html">Practice what you learned: 2 problems</a></p><label class="got"><input type="checkbox" id="got"> I understand this and built it myself</label></main>
+<footer><a href="../014/lesson.html">← 014</a><a href="../016/lesson.html">016 →</a></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

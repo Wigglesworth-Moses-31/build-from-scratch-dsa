@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>072 practice</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body><header><a href="../../index.html">All lessons</a> · <a href="lesson.html">Back to lesson 072</a>
+<h1><small>072</small> Practice: Stack by hand</h1></header><main><p>Read the question and try it on an empty file first. Take as long as you like. Being stuck for a while is part of learning, not a sign that something is wrong. Open the solution when you have a plan of your own, or when you want help making one.</p>
+<p>There is one problem here. It is a good example of where a pile is useful: something comes out <b>in the wrong order</b>, and you need it the other way round.</p>
+<ol><li><a href="#P266">Decimal to Binary Conversion</a></li></ol><section class="prob" id="P266"><h2>Decimal to Binary Conversion</h2><p class="from">P266</p><div class="ask">
+<p>A man at the market has a pair of scales and a box of weights: 1 kg, 2 kg, 4 kg, 8 kg, 16 kg and so on. Each one is twice as heavy as the one before, and there is only <b>one</b> of each.</p>
+<p>He wants to weigh 13 kg of rice. For that he takes 8 + 4 + 1. He writes it down like this: from the heaviest weight he needs down to the 1 kg weight, a <b>1</b> for "taken" and a <b>0</b> for "stays in the box":</p>
+<table><tr><th>8 kg</th><th>4 kg</th><th>2 kg</th><th>1 kg</th></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td></tr></table>
+<p>So 13 becomes the text <b>1101</b>. Write a function that does this for any whole number of kilograms from 1 on. Do not use a ready-made function from Java for it.</p>
+<div class="spec">
+<p><b>Function:</b> <code>static String weights(int amount)</code></p>
+<p><b>Input:</b> the weight of the rice in whole kilograms.</p>
+<p><b>Output:</b> a text of the digits 1 and 0, from the heaviest weight that is needed down to the 1 kg weight. 1 means "taken", 0 means "stays in the box". So the text always begins with 1.</p>
+<p><b>Constraints:</b></p><ul><li>1 &le; amount &le; 2,147,483,647, the largest <code>int</code>. The sign &le; means "is at most".</li><li>Imagine that the box has as many weights as are needed, but only one of each.</li></ul>
+<table><tr><th>Sample input</th><th>Sample output</th><th>Why</th></tr><tr><td><code>amount = 13</code></td><td><code>1101</code></td><td>8 + 4 + 1 = 13. The 2 kg weight stays in the box.</td></tr><tr><td><code>amount = 8</code></td><td><code>1000</code></td><td>Only the 8 kg weight is taken, and the three lighter ones stay.</td></tr><tr><td><code>amount = 1</code></td><td><code>1</code></td><td>The 1 kg weight is enough.</td></tr><tr><td><code>amount = 6</code></td><td><code>110</code></td><td>4 + 2 = 6. The 1 kg weight is not needed, but its 0 is still written.</td></tr></table>
+</div>
+</div>
+<details><summary>Show me how to think about it, then the solution</summary>
+<h3>The thinking</h3>
+<p>This way of writing has a name: it is the number in <b>binary</b>. Computers store all numbers like this. For each number there is exactly one way to do it.</p>
+<p><b>One way:</b> begin with the heaviest weight that fits, take it off, and go on with the next lighter one. That works, but first you have to find the heaviest one.</p>
+<p><b>Another way: begin with the lightest weight.</b> Do we need the 1 kg weight for 13 kg? All the other weights are even: 2, 4, 8. With them alone you can only ever make an even number. 13 is odd. So <b>yes</b>, we need it. That is just the question whether something is left over when you divide by 2: 13 % 2 = 1.</p>
+<p><b>What is left?</b> 12 kg, to be made from 2, 4, 8 and so on. Now think of it in <b>pairs</b> of kilograms. 12 kg are 6 pairs. And the weights are 1 pair, 2 pairs, 4 pairs. That is exactly the same question again, with 6 instead of 13! So:</p>
+<ul><li>13 % 2 = 1, take the 1 kg weight. 13 / 2 = 6 pairs are left.</li><li>6 % 2 = 0, the 2 kg weight stays. 6 / 2 = 3.</li><li>3 % 2 = 1, take the 4 kg weight. 3 / 2 = 1.</li><li>1 % 2 = 1, take the 8 kg weight. 1 / 2 = 0. Done.</li></ul>
+<p><b>The trouble:</b> the digits come out as 1, 0, 1, 1. That is from the lightest to the heaviest, and we want it the other way round. What came out last has to be written first. Last in, first out: that is a <b>pile</b>.</p>
+<h3>The plan</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE weights(amount)</span></pre><p>A number of kilograms goes in, and a text of ones and zeros comes out.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET pile TO an empty pile</span></pre><p>The digits wait here until all of them are known.</p></div><div class="row"><pre><span class="ln"><i>3</i>  REPEAT WHILE amount is more than 0</span></pre><p>At 0, nothing is left to weigh.</p></div><div class="row"><pre><span class="ln"><i>4</i>    PUSH the remainder of amount divided by 2 onto pile</span></pre><p>1 means that this weight is needed, and 0 means that it stays in the box.</p></div><div class="row"><pre><span class="ln"><i>5</i>    SET amount TO amount / 2, without the rest</span></pre><p>From here on, count in pairs. The rest has been dealt with already in line 4. Without this line, the loop would never end.</p></div><div class="row"><pre><span class="ln"><i>6</i>  SET text TO nothing</span></pre><p>Now it is written down.</p></div><div class="row"><pre><span class="ln"><i>7</i>  REPEAT WHILE something lies on pile</span><span class="ln"><i>8</i>    POP a digit from pile, and add it to the end of text</span></pre><p>The heaviest weight was found last. So it lies on top and comes first.</p></div><div class="row"><pre><span class="ln"><i>9</i>  GIVE BACK text</span></pre><p>From the heaviest to the lightest.</p></div></div>
+<h3>The Java</h3>
+<p>At the very top of the file goes <code>import java.util.ArrayDeque;</code>.</p>
+<div class="code"><div class="fn">Type this into Scales.java</div><div class="row"><pre><span class="ln"><i>1</i>static String weights(int amount) {</span></pre><p>A <code>String</code> comes out, because we want to write it down and not calculate with it.</p></div><div class="row"><pre><span class="ln"><i>2</i>    ArrayDeque&lt;Integer&gt; pile = new ArrayDeque&lt;&gt;();</span></pre><p>The ready-made pile from the lesson, this time for whole numbers. In the brackets it must say <code>Integer</code> and not <code>int</code>.</p></div><div class="row"><pre><span class="ln"><i>3</i>    while (amount &gt; 0) {</span></pre><p>Is anything left to weigh?</p></div><div class="row"><pre><span class="ln"><i>4</i>        pile.push(amount % 2);</span></pre><p>The remainder is 0 or 1. It goes on top.</p></div><div class="row"><pre><span class="ln"><i>5</i>        amount = amount / 2;</span></pre><p>Dividing whole numbers drops the rest: 13 / 2 is 6.</p></div><div class="row"><pre><span class="ln"><i>6</i>    }</span><span class="ln"><i>7</i>    StringBuilder text = new StringBuilder();</span></pre><p>A text that can grow (lesson 036).</p></div><div class="row"><pre><span class="ln"><i>8</i>    while (!pile.isEmpty()) {</span></pre><p>As long as something lies there. Without this question, <code>pop</code> would stop with an error on an empty pile.</p></div><div class="row"><pre><span class="ln"><i>9</i>        text.append(pile.pop());</span></pre><p>Take off the top one and write it down.</p></div><div class="row"><pre><span class="ln"><i>10</i>    }</span><span class="ln"><i>11</i>    return text.toString();</span><span class="ln"><i>12</i>}</span></pre><p>Turn it into an ordinary text.</p></div></div>
+<p class="say">Halve again and again and put each remainder on a pile. Then write down the pile from top to bottom.</p>
+<div class="code"><div class="fn">Type this into Scales.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;13 kg: &quot; + weights(13));</span></pre><p>The rice from the question.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;8 kg: &quot; + weights(8));</span></pre><p>Here a single weight is enough.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(&quot;1 kg: &quot; + weights(1));</span></pre><p>The smallest number.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(&quot;1000000000 kg: &quot; + weights(1000000000));</span></pre><p>A thousand million: even that needs only 30 weights.</p></div></div>
+<p class="say">Try 13, a number with only one weight, the smallest number, and a very large one.</p>
+<div class="out"><span>What you will see</span><pre>13 kg: 1101
+8 kg: 1000
+1 kg: 1
+1000000000 kg: 111011100110101100101000000000</pre></div>
+<h3>Dry run</h3>
+<div class="trace"><script type="application/json">{"code": ["static String weights(int amount) {", "    ArrayDeque<Integer> pile = new ArrayDeque<>();", "    while (amount > 0) {", "        pile.push(amount % 2);", "        amount = amount / 2;", "    }", "    StringBuilder text = new StringBuilder();", "    while (!pile.isEmpty()) {", "        text.append(pile.pop());", "    }", "    return text.toString();", "}"], "frames": [{"line": 1, "note": "13 kilograms.", "vars": {"amount": 13}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [""], "index": false, "hot": []}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 2, "note": "An empty pile.", "vars": {"amount": 13}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [""], "index": false, "hot": []}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 3, "note": "13 > 0 is true.", "vars": {"amount": 13}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [""], "index": false, "hot": []}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 4, "note": "13 % 2 is 1. One is left over, so the 1 kg weight is needed.", "vars": {"amount": 13}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 5, "note": "13 / 2 is 6: so many pairs of 1 kg are left, and each pair is 2 kg.", "vars": {"amount": 6}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 3, "note": "6 > 0 is true.", "vars": {"amount": 6}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 4, "note": "6 % 2 is 0. Nothing is left over, so the 2 kg weight stays in the box.", "vars": {"amount": 6}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 5, "note": "6 / 2 is 3: so many pairs of 2 kg are left, and each pair is 4 kg.", "vars": {"amount": 3}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 3, "note": "3 > 0 is true.", "vars": {"amount": 3}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 4, "note": "3 % 2 is 1. One is left over, so the 4 kg weight is needed.", "vars": {"amount": 3}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1, 0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 5, "note": "3 / 2 is 1: so many pairs of 4 kg are left, and each pair is 8 kg.", "vars": {"amount": 1}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1, 0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 3, "note": "1 > 0 is true.", "vars": {"amount": 1}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1, 0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 4, "note": "1 % 2 is 1. One is left over, so the 8 kg weight is needed.", "vars": {"amount": 1}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1, 1, 0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 5, "note": "1 / 2 is 0: so many pairs of 8 kg are left, and each pair is 16 kg.", "vars": {"amount": 0}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1, 1, 0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 3, "note": "0 > 0 is false. Every weight is decided.", "vars": {"amount": 0}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1, 1, 0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 7, "note": "An empty text.", "vars": {"amount": 0}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1, 1, 0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 8, "note": "4 digits lie on the pile.", "vars": {"amount": 0}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1, 1, 0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [""], "index": false}]}, {"line": 9, "note": "Take off the 1 and write it down.", "vars": {"amount": 0}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1, 0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [1], "index": false}]}, {"line": 8, "note": "3 digits lie on the pile.", "vars": {"amount": 0}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1, 0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [1], "index": false}]}, {"line": 9, "note": "Take off the 1 and write it down.", "vars": {"amount": 0}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [1, 1], "index": false}]}, {"line": 8, "note": "2 digits lie on the pile.", "vars": {"amount": 0}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [0, 1], "index": false, "hot": [0]}, {"label": "Text", "cells": [1, 1], "index": false}]}, {"line": 9, "note": "Take off the 0 and write it down.", "vars": {"amount": 0}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1], "index": false, "hot": [0]}, {"label": "Text", "cells": [1, 1, 0], "index": false}]}, {"line": 8, "note": "One digit lies on the pile.", "vars": {"amount": 0}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [1], "index": false, "hot": [0]}, {"label": "Text", "cells": [1, 1, 0], "index": false}]}, {"line": 9, "note": "Take off the 1 and write it down.", "vars": {"amount": 0}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [""], "index": false, "hot": []}, {"label": "Text", "cells": [1, 1, 0, 1], "index": false}]}, {"line": 8, "note": "The pile is empty.", "vars": {"amount": 0}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [""], "index": false, "hot": []}, {"label": "Text", "cells": [1, 1, 0, 1], "index": false}]}, {"line": 11, "note": "13 is 1101.", "vars": {"amount": 0}, "screen": [], "rows": [{"label": "Pile, top first", "cells": [""], "index": false, "hot": []}, {"label": "Text", "cells": [1, 1, 0, 1], "index": false}]}]}</script></div>
+<p>Try it on paper with 10. The remainders are 0, 1, 0, 1. The last one lies on top, so you write <b>1010</b>. And 8 + 2 is 10.</p>
+<p class="limits">The amount can be more than 2,000,000,000, so taking away one kilogram at a time would be slow. Halving gets from the largest <code>int</code> to 0 in only 31 rounds. The text then has 31 digits. That is too long for an <code>int</code> or a <code>long</code>, so it is right that a text comes back and not a number. The amount is at least 1, and so the text is never empty.</p>
+<p class="cost">The number is halved in each round. For 1,000,000 that is 20 rounds, and for the largest <code>int</code> 31: O(log n) time. As many digits lie on the pile: O(log n) memory.</p>
+<h3>Watch out for</h3>
+<ul><li><b>Writing the remainders down at once.</b> For 13 you would get 1011, and that is 11. With 13 you might not notice that something is wrong. For 8 you would get 0001, and there you see it.</li><li><b>0 kilograms.</b> The loop does not run, and the text is empty. The question begins at 1. If you want 0 as well, give back <code>"0"</code> for it at the very beginning.</li></ul>
+</details></section>
+</main>
+<footer><a href="lesson.html">← Lesson 072</a><span></span></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

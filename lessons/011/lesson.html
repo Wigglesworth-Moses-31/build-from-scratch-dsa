@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>011 Counting steps</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+</style></head>
+<body data-lesson="011"><header><a href="../../index.html">All lessons</a><p>Part 2: Measuring work</p>
+<h1><small>011</small> Counting steps</h1></header>
+<main><section id="problem"><h2>The everyday problem</h2>
+<p>You write a small app for a party with 4 guests. It is instantly ready with everything. Then a wedding hall wants to use it for 1,000 guests, and after that a stadium for a million. One part of the app has 1,000,000 small jobs to do for the stadium. A computer can do that easily. Another part, which looked just as harmless at the party, suddenly has 1,000,000,000,000 jobs. That is a million times a million.</p>
+<p>It is the same app and there is no mistake in it. So what is the difference between the two parts?</p>
+<p>The difference is <b>how many steps</b> each part has to do when the party grows. In this lesson you learn to count these steps, just by looking at the loops. Then you know it before you build it, and not when the stadium calls.</p>
+</section>
+<section id="picture"><h2>Picture it</h2>
+<p>Think of the party itself. The host can do different things, and each needs a different amount of work:</p>
+<ul>
+<li><b>Greet every guest once.</b> One more guest means one more greeting.</li>
+<li><b>Greet everyone, and afterwards serve the dishes.</b> First one job, then the other. The work is added.</li>
+<li><b>Every guest tastes every dish.</b> For each guest, the whole row of dishes begins again. The work is multiplied.</li>
+<li><b>Everybody shakes hands with everybody.</b> The later you come, the more people are already there. So each guest has a different number of handshakes.</li>
+<li><b>Put half of a pile of cards away, again and again.</b> A huge pile is gone in a few steps.</li></ul>
+<p>Each of these is a loop you will meet hundreds of times. The real names:</p>
+<table><tr><th>At the party</th><th>Its name</th></tr>
+<tr><td>Greet everyone</td><td>single loop</td></tr>
+<tr><td>Greet, then serve</td><td>loops one after another</td></tr>
+<tr><td>Everyone tastes everything</td><td>nested loop: a loop inside a loop, as in lesson 005</td></tr>
+<tr><td>Handshakes</td><td><b>dependent</b> loop: how far the inside loop goes depends on where the outside loop is</td></tr>
+<tr><td>Halve the pile</td><td><b>halving</b> loop</td></tr></table>
+<p><b>Why do we count and not take the time?</b> A clock would tell you something different on every phone, and something different again when the phone is hot or busy. The number of steps is the same everywhere. It belongs to the program and not to the phone.</p>
+<p>Everywhere in this lesson, <b>n</b> stands for "how many there are": guests, dishes or cards. It is a short name for a number that we do not know yet.</p>
+</section>
+<section id="byhand"><h2>Follow it by hand</h2>
+<h3>What is one step?</h3>
+<p>A loop that greets n guests does several small things. Let us count every single one, for 4 guests and for n:</p>
+<table><tr><th>What the worker does</th><th>4 guests</th><th>n guests</th></tr>
+<tr><td>set the counter to 0</td><td>1</td><td>1</td></tr>
+<tr><td>set i to 1</td><td>1</td><td>1</td></tr>
+<tr><td>ask: is i still at most n?</td><td>5</td><td>n + 1</td></tr>
+<tr><td>greet one guest</td><td>4</td><td>n</td></tr>
+<tr><td>make i one larger</td><td>4</td><td>n</td></tr>
+<tr><td>give the answer back</td><td>1</td><td>1</td></tr>
+<tr><td><b>together</b></td><td><b>16</b></td><td><b>3n + 4</b></td></tr></table>
+<p>The question is asked once more than the body runs, because the last "no" is a question too. You saw that in lesson 005.</p>
+<p>Now look at what makes this number grow. With 1,000 guests it is 3,004. The 4 hardly matters any more. Almost everything comes from the things that happen <b>once in every turn</b>. So we make life easier: <b>we count how often the innermost body runs, and call that the number of steps.</b> For greeting, that is n.</p>
+<h3>Handshakes, the slow way and the better way</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "THE SLOW WAY. Four guests come to a party, one after another. Each one shakes hands with everybody who is already there. We count every handshake.", "vars": {"handshakes": 0}, "rows": [{"label": "Guests", "cells": ["Asha", "Ravi", "Meena", "John"], "index": [1, 2, 3, 4], "hot": [], "ok": []}]}, {"note": "Asha comes first. Nobody is there yet, so there is nothing to shake.", "vars": {"handshakes": 0}, "rows": [{"label": "Guests", "cells": ["Asha", "Ravi", "Meena", "John"], "index": [1, 2, 3, 4], "hot": [0], "ok": []}]}, {"note": "Ravi comes in and shakes hands with Asha. That was all for Ravi: 1 handshake.", "vars": {"handshakes": 1}, "rows": [{"label": "Guests", "cells": ["Asha", "Ravi", "Meena", "John"], "index": [1, 2, 3, 4], "hot": [1, 0], "ok": []}]}, {"note": "Meena comes in and shakes hands with Asha.", "vars": {"handshakes": 2}, "rows": [{"label": "Guests", "cells": ["Asha", "Ravi", "Meena", "John"], "index": [1, 2, 3, 4], "hot": [2, 0], "ok": [1]}]}, {"note": "Meena comes in and shakes hands with Ravi. That was all for Meena: 2 handshakes.", "vars": {"handshakes": 3}, "rows": [{"label": "Guests", "cells": ["Asha", "Ravi", "Meena", "John"], "index": [1, 2, 3, 4], "hot": [2, 1], "ok": [0]}]}, {"note": "John comes in and shakes hands with Asha.", "vars": {"handshakes": 4}, "rows": [{"label": "Guests", "cells": ["Asha", "Ravi", "Meena", "John"], "index": [1, 2, 3, 4], "hot": [3, 0], "ok": [1, 2]}]}, {"note": "John comes in and shakes hands with Ravi.", "vars": {"handshakes": 5}, "rows": [{"label": "Guests", "cells": ["Asha", "Ravi", "Meena", "John"], "index": [1, 2, 3, 4], "hot": [3, 1], "ok": [0, 2]}]}, {"note": "John comes in and shakes hands with Meena. That was all for John: 3 handshakes.", "vars": {"handshakes": 6}, "rows": [{"label": "Guests", "cells": ["Asha", "Ravi", "Meena", "John"], "index": [1, 2, 3, 4], "hot": [3, 2], "ok": [0, 1]}]}, {"note": "Together: 0 + 1 + 2 + 3 = 6. We had to go through each one of them. With 1,000 guests we would be counting for hours.", "vars": {"handshakes": 6}, "rows": [{"label": "Guests", "cells": ["Asha", "Ravi", "Meena", "John"], "index": [1, 2, 3, 4], "hot": [], "ok": [0, 1, 2, 3]}]}, {"note": "THE BETTER WAY. Look at the end of the evening instead. Each guest has shaken hands with all the others, so with 3 people.", "vars": {"guests": 4, "each one shook": 3}, "rows": [{"label": "Guests", "cells": ["Asha", "Ravi", "Meena", "John"], "index": [1, 2, 3, 4], "hot": [], "ok": [0, 1, 2, 3]}]}, {"note": "4 guests times 3 makes 12.", "vars": {"guests": 4, "each one shook": 3, "guests x others": 12}, "rows": [{"label": "Guests", "cells": ["Asha", "Ravi", "Meena", "John"], "index": [1, 2, 3, 4], "hot": [], "ok": [0, 1, 2, 3]}]}, {"note": "But a handshake has two people in it. The one between Asha and Ravi was counted once for Asha and once for Ravi. The same is true for every handshake. So we counted everything exactly twice.", "vars": {"guests x others": 12}, "rows": [{"label": "Guests", "cells": ["Asha", "Ravi", "Meena", "John"], "index": [1, 2, 3, 4], "hot": [0, 1], "ok": [2, 3]}]}, {"note": "Half of 12 is 6. The same answer, with one multiplication and one division. For 1,000 guests: 1,000 x 999 / 2 = 499,500. That is just as quick.", "vars": {"guests x others": 12, "handshakes": 6}, "rows": [{"label": "Guests", "cells": ["Asha", "Ravi", "Meena", "John"], "index": [1, 2, 3, 4], "hot": [], "ok": [0, 1, 2, 3]}]}]}</script></div>
+<p>We can also see it as a picture. The coloured boxes are the handshakes: none for the first guest, 1 for the second, then 2, then 3. That is a staircase. Put a second staircase of the same size on top, upside down, and the two make a full rectangle.</p>
+<figure><svg viewBox="0 0 760 185" width="760" role="img" aria-label="A staircase of 0, 1, 2 and 3 boxes, and a second one upside down, together fill a rectangle of 4 rows and 3 columns, which is 12 boxes. Half of that is 6.">
+<g font-size="15"><text x="20" y="37">Asha</text><text x="20" y="77">Ravi</text><text x="20" y="117">Meena</text><text x="20" y="157">John</text>
+<rect class="s-box" x="90" y="15" width="54" height="34" rx="5"/><rect class="s-box" x="150" y="15" width="54" height="34" rx="5"/><rect class="s-box" x="210" y="15" width="54" height="34" rx="5"/><rect class="s-hot" x="90" y="55" width="54" height="34" rx="5"/><rect class="s-box" x="150" y="55" width="54" height="34" rx="5"/><rect class="s-box" x="210" y="55" width="54" height="34" rx="5"/><rect class="s-hot" x="90" y="95" width="54" height="34" rx="5"/><rect class="s-hot" x="150" y="95" width="54" height="34" rx="5"/><rect class="s-box" x="210" y="95" width="54" height="34" rx="5"/><rect class="s-hot" x="90" y="135" width="54" height="34" rx="5"/><rect class="s-hot" x="150" y="135" width="54" height="34" rx="5"/><rect class="s-hot" x="210" y="135" width="54" height="34" rx="5"/>
+<text x="300" y="60">4 rows, one for each guest</text><text x="300" y="87">3 columns, one for each other guest</text><text x="300" y="114">4 x 3 = 12 boxes in the rectangle</text><text x="300" y="141">Half of them are coloured: 6</text></g></svg>
+<figcaption>Two equal staircases make a rectangle. So one staircase is half of it.</figcaption></figure>
+<p>So for n guests there are <b>n × (n − 1) / 2</b> handshakes. This can never be wrong, because it does not depend on the 4: every guest meets n − 1 others, and every handshake belongs to exactly two people.</p>
+<h3>Halving</h3>
+<p>Now a loop that behaves very differently:</p>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "Eight cards lie on a pile. In each step we put half of the pile away.", "vars": {"cards": 8, "steps": 0}, "rows": [{"label": "Pile", "cells": ["card", "card", "card", "card", "card", "card", "card", "card"], "index": [1, 2, 3, 4, 5, 6, 7, 8], "dim": [], "hot": [0, 1, 2, 3, 4, 5, 6, 7]}]}, {"note": "Step 1: 8 cards become 4.", "vars": {"cards": 4, "steps": 1}, "rows": [{"label": "Pile", "cells": ["card", "card", "card", "card", "card", "card", "card", "card"], "index": [1, 2, 3, 4, 5, 6, 7, 8], "dim": [4, 5, 6, 7], "hot": [0, 1, 2, 3]}]}, {"note": "Step 2: 4 cards become 2.", "vars": {"cards": 2, "steps": 2}, "rows": [{"label": "Pile", "cells": ["card", "card", "card", "card", "card", "card", "card", "card"], "index": [1, 2, 3, 4, 5, 6, 7, 8], "dim": [2, 3, 4, 5, 6, 7], "hot": [0, 1]}]}, {"note": "Step 3: 2 cards become 1.", "vars": {"cards": 1, "steps": 3}, "rows": [{"label": "Pile", "cells": ["card", "card", "card", "card", "card", "card", "card", "card"], "index": [1, 2, 3, 4, 5, 6, 7, 8], "dim": [1, 2, 3, 4, 5, 6, 7], "hot": [0]}]}, {"note": "Only one card is left, so we stop. Eight cards took only 3 steps, because each step takes away half of all that is left, not just one card.", "vars": {"cards": 1, "steps": 3}, "rows": [{"label": "Pile", "cells": ["card", "card", "card", "card", "card", "card", "card", "card"], "index": [1, 2, 3, 4, 5, 6, 7, 8], "dim": [1, 2, 3, 4, 5, 6, 7], "hot": [0]}]}, {"note": "A pile that is twice as big: 16 cards. The first step brings us to 8, and from there we know the way. So it is only ONE step more: 4.", "vars": {"cards": 16, "steps": 4}, "rows": [{"label": "Pile size", "cells": [16, 8, 4, 2, 1], "index": false}]}, {"note": "1,000 cards need 9 steps. When the number is odd, one card more than half is put away: 125 becomes 62.", "vars": {"cards": 1000, "steps": 9}, "rows": [{"label": "Pile size", "cells": [1000, 500, 250, 125, 62, 31, 15, 7, 3, 1], "index": false}]}, {"note": "And a million cards need only 19 steps. Here you see where the pile stands after each step.", "vars": {"cards": 1000000, "steps": 19}, "rows": [{"label": "Pile size", "cells": [1000000, 500000, 250000, 125000, 62500, 31250, 15625, 7812, 3906, 1953, 976, "...", 3, 1], "index": false}]}]}</script></div>
+<p>That is the surprise of this lesson. From a thousand to a million the pile became a thousand times bigger, but the work only went from 9 to 19 steps.</p>
+</section>
+<section id="plan"><h2>The plan in pseudocode, before any Java</h2>
+<p>We build a <b>step counter</b>: one small machine for each kind of loop. In real life the inside of the loop would do something useful. Here it only counts, so that we see the number of steps and nothing else.</p>
+<h3>Plan A: greet everyone, and a street that does not begin at 1</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE greetAll(guests)</span></pre><p>One number goes in: how many guests there are.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET steps TO 0</span></pre><p>Nobody is greeted yet.</p></div><div class="row"><pre><span class="ln"><i>3</i>  REPEAT for i from 1 up to guests</span></pre><p>One turn for each guest.</p></div><div class="row"><pre><span class="ln"><i>4</i>    SET steps TO steps + 1</span></pre><p>This stands for "greet guest i".</p></div><div class="row"><pre><span class="ln"><i>5</i>  GIVE BACK steps</span></pre><p>Now the caller knows how many steps it took. Here it is simply <code>guests</code>.</p></div><div class="row"><pre><span class="ln"><i>6</i> </span><span class="ln"><i>7</i>DEFINE houses(first, last)</span></pre><p>The same idea for a street. You bring a leaflet to every house, but only from house <code>first</code> to house <code>last</code>.</p></div><div class="row"><pre><span class="ln"><i>8</i>  SET steps TO 0</span></pre><p>Begins with nothing.</p></div><div class="row"><pre><span class="ln"><i>9</i>  REPEAT for number from first up to last</span></pre><p>Both ends belong to it. House <code>first</code> gets a leaflet and house <code>last</code> gets one too.</p></div><div class="row"><pre><span class="ln"><i>10</i>    SET steps TO steps + 1</span></pre><p>This stands for one leaflet.</p></div><div class="row"><pre><span class="ln"><i>11</i>  GIVE BACK steps</span></pre><p>From 3 to 10 this gives 8 and not 7. The reason comes when we build it.</p></div></div>
+<h3>Plan B: two loops, after each other or inside each other</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE greetThenServe(guests, dishes)</span><span class="ln"><i>2</i>  SET steps TO 0</span></pre><p>One counter for the whole job.</p></div><div class="row"><pre><span class="ln"><i>3</i>  REPEAT for i from 1 up to guests</span><span class="ln"><i>4</i>    SET steps TO steps + 1</span></pre><p>The first job, one step for each guest.</p></div><div class="row"><pre><span class="ln"><i>5</i>  REPEAT for j from 1 up to dishes</span><span class="ln"><i>6</i>    SET steps TO steps + 1</span></pre><p>This begins only when the first loop is <b>completely</b> finished. Look at the indentation: it stands beside the first loop, not inside it.</p></div><div class="row"><pre><span class="ln"><i>7</i>  GIVE BACK steps</span></pre><p>guests + dishes.</p></div><div class="row"><pre><span class="ln"><i>8</i> </span><span class="ln"><i>9</i>DEFINE tasteAll(guests, dishes)</span><span class="ln"><i>10</i>  SET steps TO 0</span></pre><p>The same two numbers go in, and again there is one counter.</p></div><div class="row"><pre><span class="ln"><i>11</i>  REPEAT for i from 1 up to guests</span></pre><p>For each guest ...</p></div><div class="row"><pre><span class="ln"><i>12</i>    REPEAT for j from 1 up to dishes</span></pre><p>... the row of dishes starts again from the first. This line stands <b>inside</b> the other loop.</p></div><div class="row"><pre><span class="ln"><i>13</i>      SET steps TO steps + 1</span></pre><p>One guest tastes one dish.</p></div><div class="row"><pre><span class="ln"><i>14</i>  GIVE BACK steps</span></pre><p>guests × dishes.</p></div></div>
+<h3>Plan C: handshakes</h3>
+<p>First the slow plan, which goes through every handshake:</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE handshakes(guests)</span><span class="ln"><i>2</i>  SET steps TO 0</span></pre><p>As before.</p></div><div class="row"><pre><span class="ln"><i>3</i>  REPEAT for guest from 1 up to guests</span></pre><p>The guests come in one after another.</p></div><div class="row"><pre><span class="ln"><i>4</i>    REPEAT for other from 1 while other is less than guest</span></pre><p>The new guest meets only those who came <b>before</b>. So this loop is short at first and becomes longer. That is what "dependent" means.</p></div><div class="row"><pre><span class="ln"><i>5</i>      SET steps TO steps + 1</span></pre><p>One handshake.</p></div><div class="row"><pre><span class="ln"><i>6</i>  GIVE BACK steps</span></pre><p>0 + 1 + 2 + ... up to guests − 1.</p></div></div>
+<p>Then the better plan, which only calculates:</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE handshakesShort(guests)</span></pre><p>The same input.</p></div><div class="row"><pre><span class="ln"><i>2</i>  GIVE BACK guests x (guests - 1) / 2</span></pre><p>Each guest meets all others. That counts every handshake twice, so we take half. There is no loop at all.</p></div></div>
+<h3>Plan D: halve</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE halve(cards)</span><span class="ln"><i>2</i>  SET steps TO 0</span></pre><p>As before.</p></div><div class="row"><pre><span class="ln"><i>3</i>  REPEAT WHILE cards is more than 1</span></pre><p>One card cannot be halved any further. We do not know how many turns it will be, so it is a REPEAT WHILE.</p></div><div class="row"><pre><span class="ln"><i>4</i>    SET cards TO half of cards</span></pre><p>This is the line that makes everything quick. It does not take one card away, but half of <b>all</b> that are left.</p></div><div class="row"><pre><span class="ln"><i>5</i>    SET steps TO steps + 1</span></pre><p>One round is done.</p></div><div class="row"><pre><span class="ln"><i>6</i>  GIVE BACK steps</span></pre><p>Surprisingly few.</p></div></div>
+<h3>Plan E: show all of them side by side</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE showRow(n)</span></pre><p>One number, used for everything. Then the results can be compared.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SHOW n</span></pre><p>So that we know which size this is about.</p></div><div class="row"><pre><span class="ln"><i>3</i>  SHOW greetAll(n)</span></pre><p>Single loop.</p></div><div class="row"><pre><span class="ln"><i>4</i>  SHOW tasteAll(n, n)</span></pre><p>Nested loop. There are as many dishes as guests here.</p></div><div class="row"><pre><span class="ln"><i>5</i>  SHOW handshakes(n)</span></pre><p>Dependent loop.</p></div><div class="row"><pre><span class="ln"><i>6</i>  SHOW halve(n)</span></pre><p>Halving loop.</p></div></div>
+<table><tr><th>In the plan</th><th>In Java</th></tr>
+<tr><td>REPEAT for i from 1 up to n</td><td><code>for (int i = 1; i &lt;= n; i++)</code></td></tr>
+<tr><td>while other is less than guest</td><td><code>other &lt; guest</code> as the middle part of the <code>for</code></td></tr>
+<tr><td>half of cards</td><td><code>cards / 2</code></td></tr>
+<tr><td>a box for a very large count</td><td><code>long</code> instead of <code>int</code></td></tr></table>
+</section>
+<section id="build"><h2>Build it, one piece at a time</h2>
+<pre class="cmd">mkdir -p ~/Study/DSA/Build_From_Scratch/my-code/011
+cd ~/Study/DSA/Build_From_Scratch/my-code/011
+touch StepCounter.java
+open -a "Visual Studio Code" StepCounter.java</pre>
+<p>Write the class <code>StepCounter</code> with an empty <code>main</code>. The new functions go above <code>main</code>, one below the other. After each piece you put one or two lines into <code>main</code> to try it.</p>
+<h3>Piece 1: the single loop</h3>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>static long greetAll(int guests) {</span></pre><p>The function gives back a <code>long</code>, the big whole-number box from lesson 003. Counts of steps soon grow past what an <code>int</code> can hold.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long steps = 0;</span></pre><p>The counter must be made before the loop. Inside it would begin at 0 again on every turn.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int i = 1; i &lt;= guests; i++) {</span></pre><p>From 1 up to and <b>including</b> <code>guests</code>, so exactly one turn for each guest.</p></div><div class="row"><pre><span class="ln"><i>4</i>        steps++;</span></pre><p>One step. In a real app the work would be here.</p></div><div class="row"><pre><span class="ln"><i>5</i>    }</span><span class="ln"><i>6</i>    return steps;</span><span class="ln"><i>7</i>}</span></pre><p>Only after the last turn is the count complete.</p></div></div>
+<p class="say">Go through the guests one by one, count each, and say how many it was.</p>
+<p>In <code>main</code>:</p>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;Greet 4 guests: &quot; + greetAll(4));</span></pre><p>Call it with 4 and show what comes back.</p></div></div>
+<p class="say">How many steps for 4 guests?</p>
+<pre class="cmd">javac StepCounter.java
+java StepCounter</pre>
+<div class="out"><span>What you will see</span><pre>Greet 4 guests: 4</pre></div>
+<p>With n guests it takes <b>n</b> steps. Twice as many guests, twice as much work.</p>
+<h3>Piece 2: a loop that does not begin at 1</h3>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>static long houses(int first, int last) {</span></pre><p>The first and the last house number.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long steps = 0;</span></pre><p>Nothing done yet.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int number = first; number &lt;= last; number++) {</span></pre><p><code>number</code> starts at <code>first</code> and not at 1. Because of <code>&lt;=</code>, the last house is included.</p></div><div class="row"><pre><span class="ln"><i>4</i>        steps++;</span></pre><p>One leaflet.</p></div><div class="row"><pre><span class="ln"><i>5</i>    }</span><span class="ln"><i>6</i>    return steps;</span><span class="ln"><i>7</i>}</span></pre><p>The number of houses.</p></div></div>
+<p class="say">Walk from the first house to the last, and count each one.</p>
+<p>In <code>main</code>, write this in place of the old line:</p>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;Houses 3 to 10: &quot; + houses(3, 10));</span></pre><p>Houses 3 to 10.</p></div></div>
+<p class="say">How many houses are there from 3 to 10?</p>
+<div class="out"><span>What you will see</span><pre>Houses 3 to 10: 8</pre></div>
+<p>8, although 10 − 3 is 7. Count on your fingers: 3, 4, 5, 6, 7, 8, 9, 10. The subtraction counts the <b>jumps</b> from one house to the next, and there is always one house more than there are jumps. So the rule is:</p>
+<table><tr><th>The loop</th><th>Turns</th><th>Example</th></tr>
+<tr><td>from <code>first</code> while <code>&lt;= last</code></td><td>last − first + 1</td><td>3 to 10: 8 turns</td></tr>
+<tr><td>from <code>first</code> while <code>&lt; last</code></td><td>last − first</td><td>3 to 9, because 10 is left out: 7 turns</td></tr></table>
+<p>This works when the counter goes up by 1 and nothing in the body changes it. If it goes up by 2 each time, as in <code>i = i + 2</code>, it visits every second number, so there are about half as many turns.</p>
+<h3>Piece 3: one after another</h3>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>static long greetThenServe(int guests, int dishes) {</span></pre><p>Two different numbers.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long steps = 0;</span></pre><p>One counter for both jobs together.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int i = 1; i &lt;= guests; i++) {</span><span class="ln"><i>4</i>        steps++;</span></pre><p>Job one: greet each guest.</p></div><div class="row"><pre><span class="ln"><i>5</i>    }</span><span class="ln"><i>6</i>    for (int j = 1; j &lt;= dishes; j++) {</span></pre><p>The <code>}</code> closes the first loop. Only now does the second one begin.</p></div><div class="row"><pre><span class="ln"><i>7</i>        steps++;</span></pre><p>Job two: serve each dish. The counter is not set back to 0, it simply goes on.</p></div><div class="row"><pre><span class="ln"><i>8</i>    }</span><span class="ln"><i>9</i>    return steps;</span><span class="ln"><i>10</i>}</span></pre><p>Both jobs are finished.</p></div></div>
+<p class="say">First greet all the guests. When that is done, serve all the dishes.</p>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;Greet 4, then serve 3: &quot; + greetThenServe(4, 3));</span></pre><p>4 guests and 3 dishes.</p></div></div>
+<p class="say">How many steps for 4 greetings and then 3 dishes?</p>
+<div class="out"><span>What you will see</span><pre>Greet 4, then serve 3: 7</pre></div>
+<p>4 + 3 = 7. <b>Loops one after another: add.</b></p>
+<h3>Piece 4: one inside the other</h3>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>static long tasteAll(int guests, int dishes) {</span></pre><p>The same two numbers as before.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long steps = 0;</span></pre><p>One counter.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int i = 1; i &lt;= guests; i++) {</span></pre><p>The outside loop: one turn for each guest.</p></div><div class="row"><pre><span class="ln"><i>4</i>        for (int j = 1; j &lt;= dishes; j++) {</span></pre><p>The inside loop. It stands between the braces of the outside loop, so it runs <b>completely</b> for each guest. <code>int j = 1</code> is carried out again each time, so every guest starts with the first dish.</p></div><div class="row"><pre><span class="ln"><i>5</i>            steps++;</span></pre><p>One guest tastes one dish.</p></div><div class="row"><pre><span class="ln"><i>6</i>        }</span><span class="ln"><i>7</i>    }</span><span class="ln"><i>8</i>    return steps;</span><span class="ln"><i>9</i>}</span></pre><p>When both loops are finished, give the count back.</p></div></div>
+<p class="say">For each guest, go through all the dishes, and count each taste.</p>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;4 guests taste 3 dishes: &quot; + tasteAll(4, 3));</span></pre><p>Again 4 guests and 3 dishes.</p></div></div>
+<p class="say">How many tastes are there for 4 guests and 3 dishes?</p>
+<div class="out"><span>What you will see</span><pre>4 guests taste 3 dishes: 12</pre></div>
+<p>Each of the 4 guests adds 3: 3 + 3 + 3 + 3 = 4 × 3 = 12. <b>A loop inside a loop: multiply</b>, if the inside loop is equally long every time. With as many dishes as guests it is n × n. This is called n squared and written n².</p>
+<h3>Piece 5: the inside depends on the outside</h3>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>static long handshakes(int guests) {</span></pre><p>Only one number this time.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long steps = 0;</span></pre><p>No handshake yet.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int guest = 1; guest &lt;= guests; guest++) {</span></pre><p>Guest 1 comes in, then guest 2, and so on.</p></div><div class="row"><pre><span class="ln"><i>4</i>        for (int other = 1; other &lt; guest; other++) {</span></pre><p>The end of this loop is <code>guest</code>, and <code>guest</code> changes. This is the only difference to piece 4, and it is why we may not simply multiply. <code>&lt;</code> and not <code>&lt;=</code>, because nobody shakes hands with himself or herself.</p></div><div class="row"><pre><span class="ln"><i>5</i>            steps++;</span></pre><p>One handshake.</p></div><div class="row"><pre><span class="ln"><i>6</i>        }</span><span class="ln"><i>7</i>    }</span><span class="ln"><i>8</i>    return steps;</span><span class="ln"><i>9</i>}</span></pre><p>All of them together.</p></div></div>
+<p class="say">Each new guest shakes hands with everybody who came earlier. Count them all.</p>
+<p>And the way without a loop:</p>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>static long handshakesShort(int guests) {</span></pre><p>The same input and the same kind of answer.</p></div><div class="row"><pre><span class="ln"><i>2</i>    return (long) guests * (guests - 1) / 2;</span><span class="ln"><i>3</i>}</span></pre><p><code>guests - 1</code> is the number of others. <code>(long)</code> turns the first number into a <code>long</code> <b>before</b> the multiplication, so that the result is worked out in the large box. Without it, a million guests give nonsense. You will see that below. The product is always even, because of two neighbouring numbers one is always even, so dividing by 2 loses nothing.</p></div></div>
+<p class="say">Everyone meets all the others, and that counts each handshake twice. So take half.</p>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;Handshakes of 4: &quot; + handshakes(4));</span></pre><p>Counted one by one.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;The short way: &quot; + handshakesShort(4));</span></pre><p>Calculated. Both must agree.</p></div></div>
+<p class="say">Ask both ways for 4 guests.</p>
+<div class="out"><span>What you will see</span><pre>Handshakes of 4: 6
+The short way: 6</pre></div>
+<p>When the inside depends on the outside, <b>write down the turns for each round and add them</b>: 0 + 1 + 2 + 3 = 6. It becomes a staircase, and a staircase is half of a rectangle.</p>
+<h3>Piece 6: halving</h3>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>static long halve(int cards) {</span></pre><p>The size of the pile.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long steps = 0;</span></pre><p>No step yet.</p></div><div class="row"><pre><span class="ln"><i>3</i>    while (cards &gt; 1) {</span></pre><p>With one card left, or none, there is nothing to halve.</p></div><div class="row"><pre><span class="ln"><i>4</i>        cards = cards / 2;</span></pre><p>Half of the pile stays. Both are <code>int</code>, so 5 / 2 is 2: the odd card is put away as well.</p></div><div class="row"><pre><span class="ln"><i>5</i>        steps++;</span></pre><p>One step, no matter whether it took away two cards or half a million.</p></div><div class="row"><pre><span class="ln"><i>6</i>    }</span><span class="ln"><i>7</i>    return steps;</span><span class="ln"><i>8</i>}</span></pre><p>Give back the number of rounds.</p></div></div>
+<p class="say">As long as more than one card is there, put half of them away and count one step.</p>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;Halve 8 cards: &quot; + halve(8));</span></pre><p>The pile from our picture.</p></div></div>
+<p class="say">How many times can I halve 8 cards?</p>
+<div class="out"><span>What you will see</span><pre>Halve 8 cards: 3</pre></div>
+<p>8, 4, 2, 1. It also works backwards. Start with 1 and double it: 1, 2, 4, 8. That is 3 times as well. So the question "how often can I halve n?" is the same as "how often must I double 1 to reach n?".</p>
+<h3>Piece 7: everything side by side</h3>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>static void showRow(int n) {</span></pre><p><code>void</code>, because it only shows things.</p></div><div class="row"><pre><span class="ln"><i>2</i>    System.out.println(n + &quot; guests&quot;);</span></pre><p>The heading.</p></div><div class="row"><pre><span class="ln"><i>3</i>    System.out.println(&quot;  greet:      &quot; + greetAll(n));</span></pre><p>The spaces inside the quotes put the numbers below each other.</p></div><div class="row"><pre><span class="ln"><i>4</i>    System.out.println(&quot;  taste:      &quot; + tasteAll(n, n));</span></pre><p>n guests and n dishes.</p></div><div class="row"><pre><span class="ln"><i>5</i>    System.out.println(&quot;  handshakes: &quot; + handshakes(n));</span></pre><p>The slow way, because we want to see how many steps it really does.</p></div><div class="row"><pre><span class="ln"><i>6</i>    System.out.println(&quot;  halve:      &quot; + halve(n));</span><span class="ln"><i>7</i>}</span></pre><p>And the quickest one.</p></div></div>
+<p class="say">For one size, show what each kind of loop costs.</p>
+<div class="code"><div class="fn">Type this into StepCounter.java</div><div class="row"><pre><span class="ln"><i>1</i>showRow(4);</span><span class="ln"><i>2</i>showRow(8);</span><span class="ln"><i>3</i>showRow(1000);</span></pre><p>The same table for a small party, for one twice as big, and for a wedding.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(&quot;Handshakes of 1000000: &quot; + handshakesShort(1000000));</span></pre><p>For a million we take the way without a loop. The slow one would have to go through every single handshake.</p></div></div>
+<p class="say">Compare three sizes, and then calculate one very large one.</p>
+<div class="out"><span>What you will see</span><pre>4 guests
+  greet:      4
+  taste:      16
+  handshakes: 6
+  halve:      2
+8 guests
+  greet:      8
+  taste:      64
+  handshakes: 28
+  halve:      3
+1000 guests
+  greet:      1000
+  taste:      1000000
+  handshakes: 499500
+  halve:      9
+Handshakes of 1000000: 499999500000</pre></div>
+<p>Take your time with this table. From 4 to 8 guests, the size doubled. What happened to the steps?</p>
+<ul><li><b>greet</b> doubled: 4 to 8.</li><li><b>taste</b> became four times as much: 16 to 64. Twice as many guests, and each has twice as many dishes.</li><li><b>handshakes</b> went from 6 to 28. That is a little more than four times. The larger the party, the closer it comes to four times.</li><li><b>halve</b> needed just one step more: 2 to 3.</li></ul>
+<h3>Extra build: two loops that look alike</h3>
+<p>What if there is a halving loop <b>and</b> a normal loop together? Then you must look closely at where the pile is made. Open a second file, <code>TwoPiles.java</code>, and write both versions into it.</p>
+<p><b>Version 1.</b> You count all the cards of a pile, then put half of it away, count again, and so on. Plan and code:</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE countPile(cards)</span><span class="ln"><i>2</i>  SET steps TO 0</span></pre><p>As always.</p></div><div class="row"><pre><span class="ln"><i>3</i>  REPEAT WHILE cards is more than 0</span></pre><p>This time also the last card is counted. So we stop only when nothing is left.</p></div><div class="row"><pre><span class="ln"><i>4</i>    REPEAT for i from 1 up to cards</span><span class="ln"><i>5</i>      SET steps TO steps + 1</span></pre><p>Go through all the cards that are left now.</p></div><div class="row"><pre><span class="ln"><i>6</i>    SET cards TO half of cards</span></pre><p>Only after counting do we put half away. So the next count is only half as long.</p></div><div class="row"><pre><span class="ln"><i>7</i>  GIVE BACK steps</span></pre><p>4 + 2 + 1 for four cards.</p></div></div>
+<div class="code"><div class="fn">Type this into TwoPiles.java</div><div class="row"><pre><span class="ln"><i>1</i>static long countPile(int cards) {</span></pre><p>One pile.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long steps = 0;</span></pre><p>No card counted yet.</p></div><div class="row"><pre><span class="ln"><i>3</i>    while (cards &gt; 0) {</span></pre><p>As long as there are cards. The halving ends safely, because 1 / 2 is 0 for an <code>int</code>.</p></div><div class="row"><pre><span class="ln"><i>4</i>        for (int i = 1; i &lt;= cards; i++) {</span></pre><p>How long this loop is depends on the pile of this round.</p></div><div class="row"><pre><span class="ln"><i>5</i>            steps++;</span></pre><p>One card counted.</p></div><div class="row"><pre><span class="ln"><i>6</i>        }</span><span class="ln"><i>7</i>        cards = cards / 2;</span></pre><p>This stands behind the inside loop, so it happens once in each round.</p></div><div class="row"><pre><span class="ln"><i>8</i>    }</span><span class="ln"><i>9</i>    return steps;</span><span class="ln"><i>10</i>}</span></pre><p>The sum of all rounds.</p></div></div>
+<p class="say">Count the pile, put half away, count again, until nothing is left.</p>
+<p><b>Version 2.</b> Every guest gets a fresh, full pile and halves it alone.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE everyoneHalves(guests)</span><span class="ln"><i>2</i>  SET steps TO 0</span></pre><p>There are as many cards in each pile as there are guests.</p></div><div class="row"><pre><span class="ln"><i>3</i>  REPEAT for i from 1 up to guests</span></pre><p>One round for each guest.</p></div><div class="row"><pre><span class="ln"><i>4</i>    SET cards TO guests</span></pre><p>The pile is <b>full again</b> in each round. This line makes all the difference.</p></div><div class="row"><pre><span class="ln"><i>5</i>    REPEAT WHILE cards is more than 1</span><span class="ln"><i>6</i>      SET cards TO half of cards</span><span class="ln"><i>7</i>      SET steps TO steps + 1</span></pre><p>The halving loop from piece 6.</p></div><div class="row"><pre><span class="ln"><i>8</i>  GIVE BACK steps</span></pre><p>guests × the steps of one halving.</p></div></div>
+<div class="code"><div class="fn">Type this into TwoPiles.java</div><div class="row"><pre><span class="ln"><i>1</i>static long everyoneHalves(int guests) {</span></pre><p>The number of guests is also the size of each pile.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long steps = 0;</span></pre><p>No step yet.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int i = 1; i &lt;= guests; i++) {</span></pre><p>Every guest has a turn.</p></div><div class="row"><pre><span class="ln"><i>4</i>        int cards = guests;</span></pre><p>The box is made inside the loop, so it is new and full for every guest.</p></div><div class="row"><pre><span class="ln"><i>5</i>        while (cards &gt; 1) {</span></pre><p>The same question as in <code>halve</code>.</p></div><div class="row"><pre><span class="ln"><i>6</i>            cards = cards / 2;</span><span class="ln"><i>7</i>            steps++;</span></pre><p>Half away, one step.</p></div><div class="row"><pre><span class="ln"><i>8</i>        }</span><span class="ln"><i>9</i>    }</span><span class="ln"><i>10</i>    return steps;</span><span class="ln"><i>11</i>}</span></pre><p>All guests together.</p></div></div>
+<p class="say">Every guest takes a full pile and halves it down to one card.</p>
+<div class="code"><div class="fn">Type this into TwoPiles.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;Count the pile, 4 cards: &quot; + countPile(4));</span><span class="ln"><i>2</i>System.out.println(&quot;Count the pile, 1000 cards: &quot; + countPile(1000));</span></pre><p>Version 1 with a small pile and a large one.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(&quot;Everyone halves, 4 guests: &quot; + everyoneHalves(4));</span><span class="ln"><i>4</i>System.out.println(&quot;Everyone halves, 1000 guests: &quot; + everyoneHalves(1000));</span></pre><p>Version 2 with the same sizes.</p></div></div>
+<p class="say">Compare the two versions, small and large.</p>
+<pre class="cmd">javac TwoPiles.java
+java TwoPiles</pre>
+<div class="out"><span>What you will see</span><pre>Count the pile, 4 cards: 7
+Count the pile, 1000 cards: 1994
+Everyone halves, 4 guests: 8
+Everyone halves, 1000 guests: 9000</pre></div>
+<p>Both have a loop inside a loop. But in version 1 the rounds become shorter: 1000 + 500 + 250 + 125 + … = 1,994. This is always <b>less than twice</b> the first pile. Imagine you eat half of a cake, then half of the rest, then half of that rest. However long you go on, you never eat more than one cake. In the same way, all the later rounds together never come to more than the first pile.</p>
+<p>In version 2 each of the 1,000 guests does 9 steps, so 9,000. So <b>look at the values and not only at the shape</b> of the loops.</p>
+</section>
+<section id="dryrun"><h2>Dry run: walk through the finished code</h2>
+<p>Now we walk through every function. Watch the counter, and watch how often each line has its turn.</p>
+<h3>1. The single loop</h3>
+<div class="trace"><script type="application/json">{"code": ["static long greetAll(int guests) {", "    long steps = 0;", "    for (int i = 1; i <= guests; i++) {", "        steps++;", "    }", "    return steps;", "}"], "frames": [{"line": 1, "note": "main calls greetAll(4).", "vars": {"guests": 4}}, {"line": 2, "note": "The counter begins at 0.", "vars": {"guests": 4, "steps": 0}}, {"line": 3, "note": "i starts at 1. 1 <= 4 is true. Go in.", "vars": {"guests": 4, "steps": 0, "i": 1}}, {"line": 4, "note": "One guest is greeted. steps becomes 1.", "vars": {"guests": 4, "steps": 1, "i": 1}}, {"line": 3, "note": "i goes up to 2. 2 <= 4 is true. Go in.", "vars": {"guests": 4, "steps": 1, "i": 2}}, {"line": 4, "note": "One guest is greeted. steps becomes 2.", "vars": {"guests": 4, "steps": 2, "i": 2}}, {"line": 3, "note": "i goes up to 3. 3 <= 4 is true. Go in.", "vars": {"guests": 4, "steps": 2, "i": 3}}, {"line": 4, "note": "One guest is greeted. steps becomes 3.", "vars": {"guests": 4, "steps": 3, "i": 3}}, {"line": 3, "note": "i goes up to 4. 4 <= 4 is true. Go in.", "vars": {"guests": 4, "steps": 3, "i": 4}}, {"line": 4, "note": "One guest is greeted. steps becomes 4.", "vars": {"guests": 4, "steps": 4, "i": 4}}, {"line": 3, "note": "i goes up to 5. 5 <= 4 is false. This is question number 5, and the loop ends.", "vars": {"guests": 4, "steps": 4, "i": 5}}, {"line": 6, "note": "Give back 4. The body ran 4 times, and the question was asked 5 times.", "vars": {"guests": 4, "steps": 4}}]}</script></div>
+<h3>2. From one house to another</h3>
+<div class="trace"><script type="application/json">{"code": ["static long houses(int first, int last) {", "    long steps = 0;", "    for (int number = first; number <= last; number++) {", "        steps++;", "    }", "    return steps;", "}"], "frames": [{"line": 1, "note": "A shorter street, so that it stays readable: houses(3, 5).", "vars": {"first": 3, "last": 5}}, {"line": 2, "note": "The counter begins at 0.", "vars": {"first": 3, "last": 5, "steps": 0}}, {"line": 3, "note": "number starts at first, which is 3. 3 <= 5 is true. Go in.", "vars": {"first": 3, "last": 5, "steps": 0, "number": 3}}, {"line": 4, "note": "House 3 gets its leaflet. steps becomes 1.", "vars": {"first": 3, "last": 5, "steps": 1, "number": 3}}, {"line": 3, "note": "number goes up to 4. 4 <= 5 is true. Go in.", "vars": {"first": 3, "last": 5, "steps": 1, "number": 4}}, {"line": 4, "note": "House 4 gets its leaflet. steps becomes 2.", "vars": {"first": 3, "last": 5, "steps": 2, "number": 4}}, {"line": 3, "note": "number goes up to 5. 5 <= 5 is true. Go in.", "vars": {"first": 3, "last": 5, "steps": 2, "number": 5}}, {"line": 4, "note": "House 5 gets its leaflet. steps becomes 3.", "vars": {"first": 3, "last": 5, "steps": 3, "number": 5}}, {"line": 3, "note": "6 <= 5 is false. The loop ends.", "vars": {"first": 3, "last": 5, "steps": 3, "number": 6}}, {"line": 6, "note": "Give back 3. The rule says 5 - 3 + 1 = 3. They agree.", "vars": {"first": 3, "last": 5, "steps": 3}}]}</script></div>
+<h3>3. One after another, with 2 guests and 3 dishes</h3>
+<div class="trace"><script type="application/json">{"code": ["static long greetThenServe(int guests, int dishes) {", "    long steps = 0;", "    for (int i = 1; i <= guests; i++) {", "        steps++;", "    }", "    for (int j = 1; j <= dishes; j++) {", "        steps++;", "    }", "    return steps;", "}"], "frames": [{"line": 1, "note": "greetThenServe(2, 3).", "vars": {"guests": 2, "dishes": 3}}, {"line": 2, "note": "One counter for both loops.", "vars": {"guests": 2, "dishes": 3, "steps": 0}}, {"line": 3, "note": "1 <= 2 is true. Go in.", "vars": {"guests": 2, "dishes": 3, "steps": 0, "i": 1}}, {"line": 4, "note": "Greet guest 1.", "vars": {"guests": 2, "dishes": 3, "steps": 1, "i": 1}}, {"line": 3, "note": "2 <= 2 is true. Go in.", "vars": {"guests": 2, "dishes": 3, "steps": 1, "i": 2}}, {"line": 4, "note": "Greet guest 2.", "vars": {"guests": 2, "dishes": 3, "steps": 2, "i": 2}}, {"line": 3, "note": "3 <= 2 is false. The first loop is finished for good. The program never comes back to it.", "vars": {"guests": 2, "dishes": 3, "steps": 2, "i": 3}}, {"line": 6, "note": "1 <= 3 is true. Go in.", "vars": {"guests": 2, "dishes": 3, "steps": 2, "j": 1}}, {"line": 7, "note": "Serve dish 1. The counter simply goes on.", "vars": {"guests": 2, "dishes": 3, "steps": 3, "j": 1}}, {"line": 6, "note": "2 <= 3 is true. Go in.", "vars": {"guests": 2, "dishes": 3, "steps": 3, "j": 2}}, {"line": 7, "note": "Serve dish 2. The counter simply goes on.", "vars": {"guests": 2, "dishes": 3, "steps": 4, "j": 2}}, {"line": 6, "note": "3 <= 3 is true. Go in.", "vars": {"guests": 2, "dishes": 3, "steps": 4, "j": 3}}, {"line": 7, "note": "Serve dish 3. The counter simply goes on.", "vars": {"guests": 2, "dishes": 3, "steps": 5, "j": 3}}, {"line": 6, "note": "4 <= 3 is false.", "vars": {"guests": 2, "dishes": 3, "steps": 5, "j": 4}}, {"line": 9, "note": "Give back 5, which is 2 + 3.", "vars": {"guests": 2, "dishes": 3, "steps": 5}}]}</script></div>
+<h3>4. One inside the other, with the same 2 and 3</h3>
+<div class="trace"><script type="application/json">{"code": ["static long tasteAll(int guests, int dishes) {", "    long steps = 0;", "    for (int i = 1; i <= guests; i++) {", "        for (int j = 1; j <= dishes; j++) {", "            steps++;", "        }", "    }", "    return steps;", "}"], "frames": [{"line": 1, "note": "The same two numbers, but now one loop is inside the other: tasteAll(2, 3).", "vars": {"guests": 2, "dishes": 3}}, {"line": 2, "note": "The counter begins at 0.", "vars": {"guests": 2, "dishes": 3, "steps": 0}}, {"line": 3, "note": "1 <= 2 is true. It is the turn of guest 1.", "vars": {"guests": 2, "dishes": 3, "steps": 0, "i": 1}}, {"line": 4, "note": "j starts again at 1. 1 <= 3 is true.", "vars": {"guests": 2, "dishes": 3, "steps": 0, "i": 1, "j": 1}}, {"line": 5, "note": "Guest 1 tastes dish 1.", "vars": {"guests": 2, "dishes": 3, "steps": 1, "i": 1, "j": 1}}, {"line": 4, "note": "2 <= 3 is true.", "vars": {"guests": 2, "dishes": 3, "steps": 1, "i": 1, "j": 2}}, {"line": 5, "note": "Guest 1 tastes dish 2.", "vars": {"guests": 2, "dishes": 3, "steps": 2, "i": 1, "j": 2}}, {"line": 4, "note": "3 <= 3 is true.", "vars": {"guests": 2, "dishes": 3, "steps": 2, "i": 1, "j": 3}}, {"line": 5, "note": "Guest 1 tastes dish 3.", "vars": {"guests": 2, "dishes": 3, "steps": 3, "i": 1, "j": 3}}, {"line": 4, "note": "4 <= 3 is false. Guest 1 is done, after 3 dishes. Back up to line 3.", "vars": {"guests": 2, "dishes": 3, "steps": 3, "i": 1, "j": 4}}, {"line": 3, "note": "2 <= 2 is true. It is the turn of guest 2.", "vars": {"guests": 2, "dishes": 3, "steps": 3, "i": 2}}, {"line": 4, "note": "j starts again at 1. 1 <= 3 is true.", "vars": {"guests": 2, "dishes": 3, "steps": 3, "i": 2, "j": 1}}, {"line": 5, "note": "Guest 2 tastes dish 1.", "vars": {"guests": 2, "dishes": 3, "steps": 4, "i": 2, "j": 1}}, {"line": 4, "note": "2 <= 3 is true.", "vars": {"guests": 2, "dishes": 3, "steps": 4, "i": 2, "j": 2}}, {"line": 5, "note": "Guest 2 tastes dish 2.", "vars": {"guests": 2, "dishes": 3, "steps": 5, "i": 2, "j": 2}}, {"line": 4, "note": "3 <= 3 is true.", "vars": {"guests": 2, "dishes": 3, "steps": 5, "i": 2, "j": 3}}, {"line": 5, "note": "Guest 2 tastes dish 3.", "vars": {"guests": 2, "dishes": 3, "steps": 6, "i": 2, "j": 3}}, {"line": 4, "note": "4 <= 3 is false. Guest 2 is done, after 3 dishes. Back up to line 3.", "vars": {"guests": 2, "dishes": 3, "steps": 6, "i": 2, "j": 4}}, {"line": 3, "note": "3 <= 2 is false.", "vars": {"guests": 2, "dishes": 3, "steps": 6, "i": 3}}, {"line": 8, "note": "Give back 6, which is 2 x 3. With the loops one after another it was 5.", "vars": {"guests": 2, "dishes": 3, "steps": 6}}]}</script></div>
+<h3>5. Handshakes</h3>
+<div class="trace"><script type="application/json">{"code": ["static long handshakes(int guests) {", "    long steps = 0;", "    for (int guest = 1; guest <= guests; guest++) {", "        for (int other = 1; other < guest; other++) {", "            steps++;", "        }", "    }", "    return steps;", "}"], "frames": [{"line": 1, "note": "handshakes(4).", "vars": {"guests": 4}}, {"line": 2, "note": "The counter begins at 0.", "vars": {"guests": 4, "steps": 0}}, {"line": 3, "note": "1 <= 4 is true. Guest 1, Asha, comes in.", "vars": {"guests": 4, "steps": 0, "guest": 1}}, {"line": 4, "note": "other starts at 1, and 1 < 1 is false at once. The body does not run at all.", "vars": {"guests": 4, "steps": 0, "guest": 1, "other": 1}}, {"line": 3, "note": "2 <= 4 is true. Guest 2, Ravi, comes in.", "vars": {"guests": 4, "steps": 0, "guest": 2}}, {"line": 4, "note": "1 < 2 is true. Guest 1 is already there.", "vars": {"guests": 4, "steps": 0, "guest": 2, "other": 1}}, {"line": 5, "note": "Ravi and Asha shake hands.", "vars": {"guests": 4, "steps": 1, "guest": 2, "other": 1}}, {"line": 4, "note": "2 < 2 is false. Nobody shakes hands with himself or herself. That made 1 for Ravi.", "vars": {"guests": 4, "steps": 1, "guest": 2, "other": 2}}, {"line": 3, "note": "3 <= 4 is true. Guest 3, Meena, comes in.", "vars": {"guests": 4, "steps": 1, "guest": 3}}, {"line": 4, "note": "1 < 3 is true. Guest 1 is already there.", "vars": {"guests": 4, "steps": 1, "guest": 3, "other": 1}}, {"line": 5, "note": "Meena and Asha shake hands.", "vars": {"guests": 4, "steps": 2, "guest": 3, "other": 1}}, {"line": 4, "note": "2 < 3 is true. Guest 2 is already there.", "vars": {"guests": 4, "steps": 2, "guest": 3, "other": 2}}, {"line": 5, "note": "Meena and Ravi shake hands.", "vars": {"guests": 4, "steps": 3, "guest": 3, "other": 2}}, {"line": 4, "note": "3 < 3 is false. Nobody shakes hands with himself or herself. That made 2 for Meena.", "vars": {"guests": 4, "steps": 3, "guest": 3, "other": 3}}, {"line": 3, "note": "4 <= 4 is true. Guest 4, John, comes in.", "vars": {"guests": 4, "steps": 3, "guest": 4}}, {"line": 4, "note": "1 < 4 is true. Guest 1 is already there.", "vars": {"guests": 4, "steps": 3, "guest": 4, "other": 1}}, {"line": 5, "note": "John and Asha shake hands.", "vars": {"guests": 4, "steps": 4, "guest": 4, "other": 1}}, {"line": 4, "note": "2 < 4 is true. Guest 2 is already there.", "vars": {"guests": 4, "steps": 4, "guest": 4, "other": 2}}, {"line": 5, "note": "John and Ravi shake hands.", "vars": {"guests": 4, "steps": 5, "guest": 4, "other": 2}}, {"line": 4, "note": "3 < 4 is true. Guest 3 is already there.", "vars": {"guests": 4, "steps": 5, "guest": 4, "other": 3}}, {"line": 5, "note": "John and Meena shake hands.", "vars": {"guests": 4, "steps": 6, "guest": 4, "other": 3}}, {"line": 4, "note": "4 < 4 is false. Nobody shakes hands with himself or herself. That made 3 for John.", "vars": {"guests": 4, "steps": 6, "guest": 4, "other": 4}}, {"line": 3, "note": "5 <= 4 is false. Everybody is here.", "vars": {"guests": 4, "steps": 6, "guest": 5}}, {"line": 8, "note": "Give back 6: 0 + 1 + 2 + 3.", "vars": {"guests": 4, "steps": 6}}]}</script></div>
+<p>In line 2 of <code>handshakesShort</code>, for the same 4 guests: 4 × (4 − 1) / 2 = 4 × 3 / 2 = 12 / 2 = <b>6</b>. One line instead of all these turns.</p>
+<h3>6. Halving, with an even number, an odd number and one card</h3>
+<div class="trace"><script type="application/json">{"code": ["static long halve(int cards) {", "    long steps = 0;", "    while (cards > 1) {", "        cards = cards / 2;", "        steps++;", "    }", "    return steps;", "}"], "frames": [{"line": 1, "note": "halve(8). cards is a copy, as you know from lesson 007, so we may change it without harm to the caller.", "vars": {"cards": 8}}, {"line": 2, "note": "The counter begins at 0.", "vars": {"cards": 8, "steps": 0}}, {"line": 3, "note": "8 > 1 is true. There is still something to halve.", "vars": {"cards": 8, "steps": 0}}, {"line": 4, "note": "8 / 2 = 4. The pile now has 4.", "vars": {"cards": 4, "steps": 0}}, {"line": 5, "note": "That was step 1.", "vars": {"cards": 4, "steps": 1}}, {"line": 3, "note": "4 > 1 is true. There is still something to halve.", "vars": {"cards": 4, "steps": 1}}, {"line": 4, "note": "4 / 2 = 2. The pile now has 2.", "vars": {"cards": 2, "steps": 1}}, {"line": 5, "note": "That was step 2.", "vars": {"cards": 2, "steps": 2}}, {"line": 3, "note": "2 > 1 is true. There is still something to halve.", "vars": {"cards": 2, "steps": 2}}, {"line": 4, "note": "2 / 2 = 1. The pile now has 1.", "vars": {"cards": 1, "steps": 2}}, {"line": 5, "note": "That was step 3.", "vars": {"cards": 1, "steps": 3}}, {"line": 3, "note": "1 > 1 is false. Stop.", "vars": {"cards": 1, "steps": 3}}, {"line": 7, "note": "Give back 3.", "vars": {"cards": 1, "steps": 3}}, {"line": 1, "note": "AGAIN, with an odd number: halve(5).", "vars": {"cards": 5}}, {"line": 2, "note": "The counter begins at 0.", "vars": {"cards": 5, "steps": 0}}, {"line": 3, "note": "5 > 1 is true. There is still something to halve.", "vars": {"cards": 5, "steps": 0}}, {"line": 4, "note": "5 / 2 = 2.5, and an int keeps only 2. The pile now has 2.", "vars": {"cards": 2, "steps": 0}}, {"line": 5, "note": "That was step 1.", "vars": {"cards": 2, "steps": 1}}, {"line": 3, "note": "2 > 1 is true. There is still something to halve.", "vars": {"cards": 2, "steps": 1}}, {"line": 4, "note": "2 / 2 = 1. The pile now has 1.", "vars": {"cards": 1, "steps": 1}}, {"line": 5, "note": "That was step 2.", "vars": {"cards": 1, "steps": 2}}, {"line": 3, "note": "1 > 1 is false. Stop.", "vars": {"cards": 1, "steps": 2}}, {"line": 7, "note": "Give back 2.", "vars": {"cards": 1, "steps": 2}}, {"line": 1, "note": "THE EDGE CASE: halve(1).", "vars": {"cards": 1}}, {"line": 2, "note": "The counter begins at 0.", "vars": {"cards": 1, "steps": 0}}, {"line": 3, "note": "1 > 1 is false. The body never runs.", "vars": {"cards": 1, "steps": 0}}, {"line": 7, "note": "Give back 0.", "vars": {"cards": 1, "steps": 0}}]}</script></div>
+<h3>7. One row of the table</h3>
+<div class="trace"><script type="application/json">{"code": ["static void showRow(int n) {", "    System.out.println(n + \" guests\");", "    System.out.println(\"  greet:      \" + greetAll(n));", "    System.out.println(\"  taste:      \" + tasteAll(n, n));", "    System.out.println(\"  handshakes: \" + handshakes(n));", "    System.out.println(\"  halve:      \" + halve(n));", "}"], "frames": [{"line": 1, "note": "showRow(8). Each line below calls one of our machines, waits for its answer, and shows it.", "vars": {"n": 8}}, {"line": 2, "note": "n is a number and the rest is text, so + joins them.", "vars": {"n": 8}, "screen": ["8 guests"]}, {"line": 3, "note": "greetAll(8) gives 8.", "vars": {"n": 8}, "screen": ["8 guests", "  greet:      8"]}, {"line": 4, "note": "tasteAll(8, 8) gives 8 x 8 = 64. We use the same number for guests and dishes here, so that the rows are easy to compare.", "vars": {"n": 8}, "screen": ["8 guests", "  greet:      8", "  taste:      64"]}, {"line": 5, "note": "handshakes(8) gives 0 + 1 + 2 + 3 + 4 + 5 + 6 + 7 = 28.", "vars": {"n": 8}, "screen": ["8 guests", "  greet:      8", "  taste:      64", "  handshakes: 28"]}, {"line": 6, "note": "halve(8) gives 3: 8, 4, 2, 1.", "vars": {"n": 8}, "screen": ["8 guests", "  greet:      8", "  taste:      64", "  handshakes: 28", "  halve:      3"]}]}</script></div>
+<h3>8. The pile that shrinks</h3>
+<div class="trace"><script type="application/json">{"code": ["static long countPile(int cards) {", "    long steps = 0;", "    while (cards > 0) {", "        for (int i = 1; i <= cards; i++) {", "            steps++;", "        }", "        cards = cards / 2;", "    }", "    return steps;", "}"], "frames": [{"line": 1, "note": "countPile(4).", "vars": {"cards": 4}}, {"line": 2, "note": "The counter begins at 0.", "vars": {"cards": 4, "steps": 0}}, {"line": 3, "note": "4 > 0 is true.", "vars": {"cards": 4, "steps": 0}}, {"line": 4, "note": "1 <= 4 is true.", "vars": {"cards": 4, "steps": 0, "i": 1}}, {"line": 5, "note": "Card 1 is counted.", "vars": {"cards": 4, "steps": 1, "i": 1}}, {"line": 4, "note": "2 <= 4 is true.", "vars": {"cards": 4, "steps": 1, "i": 2}}, {"line": 5, "note": "Card 2 is counted.", "vars": {"cards": 4, "steps": 2, "i": 2}}, {"line": 4, "note": "3 <= 4 is true.", "vars": {"cards": 4, "steps": 2, "i": 3}}, {"line": 5, "note": "Card 3 is counted.", "vars": {"cards": 4, "steps": 3, "i": 3}}, {"line": 4, "note": "4 <= 4 is true.", "vars": {"cards": 4, "steps": 3, "i": 4}}, {"line": 5, "note": "Card 4 is counted.", "vars": {"cards": 4, "steps": 4, "i": 4}}, {"line": 4, "note": "5 <= 4 is false. This time 4 cards were counted.", "vars": {"cards": 4, "steps": 4, "i": 5}}, {"line": 7, "note": "4 / 2 = 2. The pile now has 2.", "vars": {"cards": 2, "steps": 4}}, {"line": 3, "note": "2 > 0 is true.", "vars": {"cards": 2, "steps": 4}}, {"line": 4, "note": "1 <= 2 is true.", "vars": {"cards": 2, "steps": 4, "i": 1}}, {"line": 5, "note": "Card 1 is counted.", "vars": {"cards": 2, "steps": 5, "i": 1}}, {"line": 4, "note": "2 <= 2 is true.", "vars": {"cards": 2, "steps": 5, "i": 2}}, {"line": 5, "note": "Card 2 is counted.", "vars": {"cards": 2, "steps": 6, "i": 2}}, {"line": 4, "note": "3 <= 2 is false. This time 2 cards were counted.", "vars": {"cards": 2, "steps": 6, "i": 3}}, {"line": 7, "note": "2 / 2 = 1. The pile now has 1.", "vars": {"cards": 1, "steps": 6}}, {"line": 3, "note": "1 > 0 is true.", "vars": {"cards": 1, "steps": 6}}, {"line": 4, "note": "1 <= 1 is true.", "vars": {"cards": 1, "steps": 6, "i": 1}}, {"line": 5, "note": "Card 1 is counted.", "vars": {"cards": 1, "steps": 7, "i": 1}}, {"line": 4, "note": "2 <= 1 is false. This time 1 card was counted.", "vars": {"cards": 1, "steps": 7, "i": 2}}, {"line": 7, "note": "1 / 2 = 0.5, and an int keeps only 0. The pile now has 0.", "vars": {"cards": 0, "steps": 7}}, {"line": 3, "note": "0 > 0 is false. No pile is left.", "vars": {"cards": 0, "steps": 7}}, {"line": 9, "note": "Give back 7, which is 4 + 2 + 1. It is less than 4 x 2 = 8.", "vars": {"cards": 0, "steps": 7}}]}</script></div>
+<h3>9. A full pile for everyone</h3>
+<div class="trace"><script type="application/json">{"code": ["static long everyoneHalves(int guests) {", "    long steps = 0;", "    for (int i = 1; i <= guests; i++) {", "        int cards = guests;", "        while (cards > 1) {", "            cards = cards / 2;", "            steps++;", "        }", "    }", "    return steps;", "}"], "frames": [{"line": 1, "note": "everyoneHalves(4).", "vars": {"guests": 4}}, {"line": 2, "note": "The counter begins at 0.", "vars": {"guests": 4, "steps": 0}}, {"line": 3, "note": "1 <= 4 is true.", "vars": {"guests": 4, "steps": 0, "i": 1}}, {"line": 4, "note": "Guest 1 gets a NEW, full pile. This is the difference to countPile, where the pile never grew back.", "vars": {"guests": 4, "steps": 0, "i": 1, "cards": 4}}, {"line": 5, "note": "4 > 1 is true.", "vars": {"guests": 4, "steps": 0, "i": 1, "cards": 4}}, {"line": 6, "note": "Halve it: 2.", "vars": {"guests": 4, "steps": 0, "i": 1, "cards": 2}}, {"line": 7, "note": "Count the step.", "vars": {"guests": 4, "steps": 1, "i": 1, "cards": 2}}, {"line": 5, "note": "2 > 1 is true.", "vars": {"guests": 4, "steps": 1, "i": 1, "cards": 2}}, {"line": 6, "note": "Halve it: 1.", "vars": {"guests": 4, "steps": 1, "i": 1, "cards": 1}}, {"line": 7, "note": "Count the step.", "vars": {"guests": 4, "steps": 2, "i": 1, "cards": 1}}, {"line": 5, "note": "1 > 1 is false. This guest is done after 2 steps.", "vars": {"guests": 4, "steps": 2, "i": 1, "cards": 1}}, {"line": 3, "note": "2 <= 4 is true.", "vars": {"guests": 4, "steps": 2, "i": 2}}, {"line": 4, "note": "Guest 2 gets a NEW, full pile. This is the difference to countPile, where the pile never grew back.", "vars": {"guests": 4, "steps": 2, "i": 2, "cards": 4}}, {"line": 5, "note": "4 > 1 is true.", "vars": {"guests": 4, "steps": 2, "i": 2, "cards": 4}}, {"line": 6, "note": "Halve it: 2.", "vars": {"guests": 4, "steps": 2, "i": 2, "cards": 2}}, {"line": 7, "note": "Count the step.", "vars": {"guests": 4, "steps": 3, "i": 2, "cards": 2}}, {"line": 5, "note": "2 > 1 is true.", "vars": {"guests": 4, "steps": 3, "i": 2, "cards": 2}}, {"line": 6, "note": "Halve it: 1.", "vars": {"guests": 4, "steps": 3, "i": 2, "cards": 1}}, {"line": 7, "note": "Count the step.", "vars": {"guests": 4, "steps": 4, "i": 2, "cards": 1}}, {"line": 5, "note": "1 > 1 is false. This guest is done after 2 steps.", "vars": {"guests": 4, "steps": 4, "i": 2, "cards": 1}}, {"line": 3, "note": "Guest 3 does exactly the same: a full pile, 2 steps. We skip the details of this turn. steps is now 6.", "vars": {"guests": 4, "steps": 6, "i": 3}}, {"line": 3, "note": "4 <= 4 is true.", "vars": {"guests": 4, "steps": 6, "i": 4}}, {"line": 4, "note": "Guest 4 gets a NEW, full pile. This is the difference to countPile, where the pile never grew back.", "vars": {"guests": 4, "steps": 6, "i": 4, "cards": 4}}, {"line": 5, "note": "4 > 1 is true.", "vars": {"guests": 4, "steps": 6, "i": 4, "cards": 4}}, {"line": 6, "note": "Halve it: 2.", "vars": {"guests": 4, "steps": 6, "i": 4, "cards": 2}}, {"line": 7, "note": "Count the step.", "vars": {"guests": 4, "steps": 7, "i": 4, "cards": 2}}, {"line": 5, "note": "2 > 1 is true.", "vars": {"guests": 4, "steps": 7, "i": 4, "cards": 2}}, {"line": 6, "note": "Halve it: 1.", "vars": {"guests": 4, "steps": 7, "i": 4, "cards": 1}}, {"line": 7, "note": "Count the step.", "vars": {"guests": 4, "steps": 8, "i": 4, "cards": 1}}, {"line": 5, "note": "1 > 1 is false. This guest is done after 2 steps.", "vars": {"guests": 4, "steps": 8, "i": 4, "cards": 1}}, {"line": 3, "note": "5 <= 4 is false.", "vars": {"guests": 4, "steps": 8, "i": 5}}, {"line": 10, "note": "Give back 8, which is 4 guests x 2 steps.", "vars": {"guests": 4, "steps": 8}}]}</script></div>
+<p><b>Do one on paper.</b> Take <code>handshakes(5)</code>. Make a small table with three columns: guest, "other goes over", and turns. You should get 0, 1, 2, 3 and 4 turns, together <b>10</b>. Check it with the short way: 5 × 4 / 2 = 10. Then do <code>halve(20)</code>: 20, 10, 5, 2, 1, which is <b>4</b> steps.</p>
+</section>
+<section id="breaks"><h2>What goes wrong, and why</h2>
+<h3>Counting the jumps and not the houses</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int first = 3;</span><span class="ln"><i>2</i>int last = 10;</span></pre><p>From house 3 to house 10.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(&quot;By subtracting: &quot; + (last - first));</span></pre><p>This is the number of jumps from house to house.</p></div><div class="row"><pre><span class="ln"><i>4</i>int counted = 0;</span></pre><p>A counter to compare with.</p></div><div class="row"><pre><span class="ln"><i>5</i>for (int number = first; number &lt;= last; number++) {</span><span class="ln"><i>6</i>    counted++;</span></pre><p>Really go to each house.</p></div><div class="row"><pre><span class="ln"><i>7</i>}</span><span class="ln"><i>8</i>System.out.println(&quot;By counting: &quot; + counted);</span></pre><p>One more than the subtraction said.</p></div></div>
+<div class="out"><span>What you will see</span><pre>By subtracting: 7
+By counting: 8</pre></div>
+<p>If both ends belong to the range, add 1.</p>
+<h3>The count does not fit into the box</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int guests = 1000000;</span></pre><p>A stadium.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(guests * (guests - 1) / 2);</span></pre><p>Both numbers are <code>int</code>, so Java multiplies in an <code>int</code> box. The product is far above 2.1 billion and does not fit.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println((long) guests * (guests - 1) / 2);</span></pre><p>The first number is made a <code>long</code>, so Java works in the large box.</p></div></div>
+<div class="out"><span>What you will see</span><pre>-364189984
+499999500000</pre></div>
+<p>A number of handshakes below zero! There is no error message. Lesson 014 shows exactly how this happens. Until then remember: when you multiply large counts, turn the first one into a <code>long</code>.</p>
+<h3>A loop that hides in a function</h3>
+<p>This function has one loop:</p>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>static long ring(int bells) {</span></pre><p>Rings a bell so many times.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long steps = 0;</span></pre><p>Counts.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int i = 1; i &lt;= bells; i++) {</span><span class="ln"><i>4</i>        steps++;</span></pre><p>One step for each ring.</p></div><div class="row"><pre><span class="ln"><i>5</i>    }</span><span class="ln"><i>6</i>    return steps;</span><span class="ln"><i>7</i>}</span></pre><p>Give back the count.</p></div></div>
+<p>And here it is used:</p>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int guests = 1000;</span></pre><p>1,000 guests.</p></div><div class="row"><pre><span class="ln"><i>2</i>long steps = 0;</span></pre><p>The sum of all steps.</p></div><div class="row"><pre><span class="ln"><i>3</i>for (int i = 1; i &lt;= guests; i++) {</span></pre><p>Looks like a single loop, so 1,000 steps?</p></div><div class="row"><pre><span class="ln"><i>4</i>    steps = steps + ring(guests);</span></pre><p>But each turn calls a function that has a loop of its own.</p></div><div class="row"><pre><span class="ln"><i>5</i>}</span><span class="ln"><i>6</i>System.out.println(steps);</span></pre><p>Show the real number.</p></div></div>
+<div class="out"><span>What you will see</span><pre>1000000</pre></div>
+<p>A million. You see only one <code>for</code> here, but there are two, one inside the other. When you count, always look <b>inside</b> the functions that are called.</p>
+<h3>Halving that never ends</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int cards = 8;</span><span class="ln"><i>2</i>int steps = 0;</span></pre><p>The pile and the counter.</p></div><div class="row"><pre><span class="ln"><i>3</i>while (cards &gt;= 0) {</span></pre><p><code>&gt;= 0</code> instead of <code>&gt; 1</code>. Half of 0 is 0 again, and 0 is still not below 0.</p></div><div class="row"><pre><span class="ln"><i>4</i>    cards = cards / 2;</span><span class="ln"><i>5</i>    steps++;</span></pre><p>Halve and count.</p></div><div class="row"><pre><span class="ln"><i>6</i>    if (steps == 50) {</span><span class="ln"><i>7</i>        System.out.println(&quot;Still going. cards = &quot; + cards);</span><span class="ln"><i>8</i>        break;</span><span class="ln"><i>9</i>    }</span><span class="ln"><i>10</i>}</span></pre><p>A safety stop for this page. Without it the program would run forever.</p></div></div>
+<div class="out"><span>What you will see</span><pre>Still going. cards = 0</pre></div>
+<p>With halving, always ask: where does it stop moving? For whole numbers it stays at 0 forever. So the loop must end at 1, or at 0 at the latest.</p>
+<h3>The edges</h3>
+<ul><li><b>No guests at all.</b> Every loop here is skipped and the answer is 0. That is right. The short way gives 0 × (−1) / 2 = 0, which is right too.</li>
+<li><b>One guest.</b> 1 greeting, 0 handshakes, 0 halvings.</li>
+<li><b>An early <code>break</code>.</b> If a loop may stop early, you cannot give one single number. Then we say how many turns it takes <b>at most</b>. Lesson 013 comes back to that.</li></ul>
+</section>
+<section id="cost"><h2>How much work is it?</h2>
+<p>This whole lesson was about work, so here is everything in one table:</p>
+<table><tr><th>Loops</th><th>Steps for n</th><th class="n">n = 4</th><th class="n">n = 1,000</th><th class="n">n = 1,000,000</th></tr>
+<tr><td>halving</td><td>how often n can be halved</td><td class="n">2</td><td class="n">9</td><td class="n">19</td></tr>
+<tr><td>single</td><td>n</td><td class="n">4</td><td class="n">1,000</td><td class="n">1,000,000</td></tr>
+<tr><td>two one after another, n each</td><td>n + n</td><td class="n">8</td><td class="n">2,000</td><td class="n">2,000,000</td></tr>
+<tr><td>dependent, a staircase</td><td>n × (n − 1) / 2</td><td class="n">6</td><td class="n">499,500</td><td class="n">499,999,500,000</td></tr>
+<tr><td>nested</td><td>n × n</td><td class="n">16</td><td class="n">1,000,000</td><td class="n">1,000,000,000,000</td></tr>
+<tr><td>no loop, only a calculation</td><td>always the same few</td><td class="n">3</td><td class="n">3</td><td class="n">3</td></tr></table>
+<p>The last row is <code>handshakesShort</code>: one subtraction, one multiplication, one division. For a million guests, half a trillion steps became three. That is why it is worth thinking before building.</p>
+<p>Memory: all of these need only a few boxes, whatever n is. Counting boxes comes in lesson 013.</p>
+</section>
+<section id="again"><h2>Now build it on your own</h2>
+<p>Empty <code>StepCounter.java</code> and build it again from the plans, or from this list:</p>
+<ol><li>A machine that greets everyone and counts the steps.</li><li>A machine for the houses from a first to a last number, both included.</li><li>A machine with two loops one after the other and one counter.</li><li>A machine with one loop inside the other.</li><li>A machine for handshakes, where each guest meets only those who came before.</li><li>The same answer without a loop. Think of the rectangle and the two staircases.</li><li>A machine that halves until one card is left.</li><li>A machine that shows all of them for one size. Try it with 4, 8 and 1000.</li></ol>
+<p>And this is how you count steps in any program that you see:</p>
+<ol><li>Find the innermost body.</li><li>For a single loop, ask for the first and the last value.</li><li>Loops beside each other: add.</li><li>A loop inside a loop, always equally long: multiply.</li><li>If the inside depends on the outside: write down the turns for each round, and add them.</li><li>If the number is halved or doubled each time: only a few steps.</li><li>Look into every function that is called.</li></ol>
+<details><summary>The whole program, to compare after you finish yours</summary><pre class="full">public class StepCounter {
+    static long greetAll(int guests) {
+        long steps = 0;
+        for (int i = 1; i &lt;= guests; i++) {
+            steps++;
+        }
+        return steps;
+    }
+
+    static long houses(int first, int last) {
+        long steps = 0;
+        for (int number = first; number &lt;= last; number++) {
+            steps++;
+        }
+        return steps;
+    }
+
+    static long greetThenServe(int guests, int dishes) {
+        long steps = 0;
+        for (int i = 1; i &lt;= guests; i++) {
+            steps++;
+        }
+        for (int j = 1; j &lt;= dishes; j++) {
+            steps++;
+        }
+        return steps;
+    }
+
+    static long tasteAll(int guests, int dishes) {
+        long steps = 0;
+        for (int i = 1; i &lt;= guests; i++) {
+            for (int j = 1; j &lt;= dishes; j++) {
+                steps++;
+            }
+        }
+        return steps;
+    }
+
+    static long handshakes(int guests) {
+        long steps = 0;
+        for (int guest = 1; guest &lt;= guests; guest++) {
+            for (int other = 1; other &lt; guest; other++) {
+                steps++;
+            }
+        }
+        return steps;
+    }
+
+    static long handshakesShort(int guests) {
+        return (long) guests * (guests - 1) / 2;
+    }
+
+    static long halve(int cards) {
+        long steps = 0;
+        while (cards &gt; 1) {
+            cards = cards / 2;
+            steps++;
+        }
+        return steps;
+    }
+
+    static void showRow(int n) {
+        System.out.println(n + &quot; guests&quot;);
+        System.out.println(&quot;  greet:      &quot; + greetAll(n));
+        System.out.println(&quot;  taste:      &quot; + tasteAll(n, n));
+        System.out.println(&quot;  handshakes: &quot; + handshakes(n));
+        System.out.println(&quot;  halve:      &quot; + halve(n));
+    }
+
+    public static void main(String[] args) {
+        showRow(4);
+        showRow(8);
+        showRow(1000);
+        System.out.println(&quot;Handshakes of 1000000: &quot; + handshakesShort(1000000));
+    }
+}
+</pre></details>
+<details><summary>The extra build, TwoPiles.java</summary><pre class="full">public class TwoPiles {
+    static long countPile(int cards) {
+        long steps = 0;
+        while (cards &gt; 0) {
+            for (int i = 1; i &lt;= cards; i++) {
+                steps++;
+            }
+            cards = cards / 2;
+        }
+        return steps;
+    }
+
+    static long everyoneHalves(int guests) {
+        long steps = 0;
+        for (int i = 1; i &lt;= guests; i++) {
+            int cards = guests;
+            while (cards &gt; 1) {
+                cards = cards / 2;
+                steps++;
+            }
+        }
+        return steps;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(&quot;Count the pile, 4 cards: &quot; + countPile(4));
+        System.out.println(&quot;Count the pile, 1000 cards: &quot; + countPile(1000));
+        System.out.println(&quot;Everyone halves, 4 guests: &quot; + everyoneHalves(4));
+        System.out.println(&quot;Everyone halves, 1000 guests: &quot; + everyoneHalves(1000));
+    }
+}
+</pre></details>
+</section>
+<section id="change"><h2>Change it yourself</h2>
+<p><b>Change 1.</b> At another party, everyone also writes their own name in a guest book when they come in. So guest 1 has 1 step, guest 2 has 2 steps, and so on. Change the handshake loop, and find the short way.</p>
+<details><summary>How to think about it</summary><p>The new guest now also has a turn with himself or herself, so the end is included: <code>other &lt;= guest</code>. For 4 guests: 1 + 2 + 3 + 4 = 10. The staircase has one step more. Two of them make a rectangle with 4 rows and 5 columns, so the short way is n × (n + 1) / 2, in Java <code>(long) guests * (guests + 1) / 2</code>. You will meet this sum, 1 + 2 + … + n, very often.</p></details>
+<p><b>Change 2.</b> Write <code>doubleUp(int n)</code>: start with 1, double it until it is at least n, and count the steps. Compare it with <code>halve(n)</code> for 8 and for 1000.</p>
+<details><summary>How to think about it</summary><p>The box starts at 1 and is multiplied in each turn: <code>for (long size = 1; size &lt; n; size = size * 2) { steps++; }</code>. For 8 both give 3. For 1000 doubling gives 10 and halving gives 9: 512 is not enough yet, so one more doubling is needed to get to 1024, while halving puts the odd cards away and is done a little earlier. They never differ by more than 1. <code>size</code> is a <code>long</code>, so that doubling cannot run past the end of the box.</p></details>
+<p><b>Change 3.</b> Three loops: every guest tastes every dish with every sauce. Write it with n for all three, and say how many steps it takes for n = 10 before you run it.</p>
+<details><summary>How to think about it</summary><p>Do not think of three loops at once. The two inner loops are "taste everything", and that is n × n steps. The outside loop does this n times. So it is n × n × n, and for 10 that is 1,000. For n = 1,000 it would already be 1,000,000,000. The third loop goes inside the second one: <code>for (int k = 1; k &lt;= n; k++) { steps++; }</code>. If you have the choice, avoid the third loop.</p></details>
+</section>
+<section id="words"><h2>Words to keep</h2>
+<dl><dt>Step</dt><dd>One turn of the innermost body. It is our measure for work.</dd><dt>n</dt><dd>How many things there are. A short name for a number we do not know yet.</dd><dt>Nested loop</dt><dd>A loop inside a loop. If it is always equally long, multiply.</dd><dt>Dependent loop</dt><dd>The inside loop goes only as far as the outside loop tells it. Add up the rounds.</dd><dt>Halving loop</dt><dd>Each turn takes away half of what is left, so there are very few turns.</dd><dt>n squared, n²</dt><dd>n × n.</dd></dl>
+<p><b>Next:</b> "n × (n − 1) / 2" is exact, but it is long to say. Lesson 012 shows the short names that people give to these kinds of growth, and what may be left out.</p>
+</section>
+<p class="key"><a href="practice.html">Practice what you learned: 1 problem</a></p><label class="got"><input type="checkbox" id="got"> I understand this and built it myself</label></main>
+<footer><a href="../010/lesson.html">← 010</a><a href="../012/lesson.html">012 →</a></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

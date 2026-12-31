@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>029 Contribution technique</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body data-lesson="029"><header><a href="../../index.html">All lessons</a><p>Part 3: Arrays</p>
+<h1><small>029</small> Contribution technique</h1></header>
+<main><section id="problem"><h2>The everyday problem</h2>
+<p>Your expense app can show the spending of any range of days: Monday to Wednesday, Tuesday alone, the whole week. A friend who builds the app with you wants to test it. "Let us add up the answers of <b>all</b> possible ranges. If your program and mine get the same number, both are probably right."</p>
+<p>That is a good idea, but how many ranges are there? With 4 days there are 10. With 1,000 days there are 500,500. With 1,000,000 days there are about 500 thousand million. Even if each range took only one tiny step, that would be far too many.</p>
+<p>The windows from lessons 027 and 028 do not help here. They skip the ranges that cannot be the best. But now every range counts. We need another idea.</p>
+</section>
+<section id="picture"><h2>Picture it</h2>
+<p>Four friends stand in a row. A photographer takes a photo of every group of neighbours: each one alone, each pair, each three, and all four. Afterwards everybody gets a print of each photo that they are in. How many prints are needed?</p>
+<p>You could go through all the photos and count the heads. But you could also go to each friend and ask: "In how many photos are you?" Then you add up four numbers. The result must be the same, because each head in each photo belongs to exactly one friend. You only count in a different order.</p>
+<table><tr><th>In the picture</th><th>Its name</th></tr>
+<tr><td>a friend in the row</td><td>one day, box <code>i</code></td></tr>
+<tr><td>a photo of neighbours</td><td>one range of days (a subarray, lesson 022)</td></tr>
+<tr><td>in how many photos are you?</td><td>the number of ranges that contain box <code>i</code></td></tr>
+<tr><td>what one friend adds to the result</td><td>the <b>contribution</b> of this box</td></tr></table>
+<p>"To contribute" means to add your part to something. The method is called the <b>contribution technique</b>.</p>
+</section>
+<section id="byhand"><h2>Follow it by hand</h2>
+<h3>1. The slow way: visit every range</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "Four days, in hundreds of rupees. We want the sum of EVERY range, and all these sums together.", "vars": {"total": 0, "ranges": 0}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "index": ["day 1", "day 2", "day 3", "day 4"]}]}, {"note": "Day 1 alone: 3. The total goes from 0 to 3.", "vars": {"total": 3, "ranges": 1}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [0], "index": ["day 1", "day 2", "day 3", "day 4"]}]}, {"note": "Days 1 to 2: 3 + 1 = 4. The total goes from 3 to 7.", "vars": {"total": 7, "ranges": 2}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [0, 1], "index": ["day 1", "day 2", "day 3", "day 4"]}]}, {"note": "Days 1 to 3: 3 + 1 + 4 = 8. The total goes from 7 to 15.", "vars": {"total": 15, "ranges": 3}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [0, 1, 2], "index": ["day 1", "day 2", "day 3", "day 4"]}]}, {"note": "Days 1 to 4: 3 + 1 + 4 + 5 = 13. The total goes from 15 to 28.", "vars": {"total": 28, "ranges": 4}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [0, 1, 2, 3], "index": ["day 1", "day 2", "day 3", "day 4"]}]}, {"note": "Day 2 alone: 1. The total goes from 28 to 29.", "vars": {"total": 29, "ranges": 5}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [1], "index": ["day 1", "day 2", "day 3", "day 4"]}]}, {"note": "Days 2 to 3: 1 + 4 = 5. The total goes from 29 to 34.", "vars": {"total": 34, "ranges": 6}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [1, 2], "index": ["day 1", "day 2", "day 3", "day 4"]}]}, {"note": "Days 2 to 4: 1 + 4 + 5 = 10. The total goes from 34 to 44.", "vars": {"total": 44, "ranges": 7}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [1, 2, 3], "index": ["day 1", "day 2", "day 3", "day 4"]}]}, {"note": "Day 3 alone: 4. The total goes from 44 to 48.", "vars": {"total": 48, "ranges": 8}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [2], "index": ["day 1", "day 2", "day 3", "day 4"]}]}, {"note": "Days 3 to 4: 4 + 5 = 9. The total goes from 48 to 57.", "vars": {"total": 57, "ranges": 9}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [2, 3], "index": ["day 1", "day 2", "day 3", "day 4"]}]}, {"note": "Day 4 alone: 5. The total goes from 57 to 62.", "vars": {"total": 62, "ranges": 10}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [3], "index": ["day 1", "day 2", "day 3", "day 4"]}]}, {"note": "There are 10 ranges, and together they make 62. Think of the 4 on day 3. We added it again and again, in every range that contains day 3.", "vars": {"total": 62, "ranges": 10}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [2], "index": ["day 1", "day 2", "day 3", "day 4"]}]}]}</script></div>
+<h3>2. In how many ranges is one day?</h3>
+<p>Take day 3. A range that contains day 3 must begin on day 3 or before it. So there are three beginnings: day 1, 2 or 3. It must end on day 3 or after it. So there are two ends: day 3 or 4.</p>
+<p>Every beginning goes together with every end. Write them down as a table, and you see why we have to <b>multiply</b>: three rows with two places each make 3 × 2 = 6.</p>
+<figure><svg viewBox="0 0 330 190" width="330" role="img" aria-label="A table with three rows, begins on day 1, 2 or 3, and two columns, ends on day 3 or 4. Each of the six places is one range."><g text-anchor="middle" font-size="15"><text x="165" y="18" class="s-soft" font-size="13">ends on</text><text x="165" y="40">day 3</text><text x="265" y="40">day 4</text><text x="58" y="76">day 1</text><rect x="115" y="50" width="100" height="44" class="s-ok"/><text x="165" y="77">1 to 3</text><rect x="215" y="50" width="100" height="44" class="s-box"/><text x="265" y="77">1 to 4</text><text x="58" y="120">day 2</text><rect x="115" y="94" width="100" height="44" class="s-box"/><text x="165" y="121">2 to 3</text><rect x="215" y="94" width="100" height="44" class="s-ok"/><text x="265" y="121">2 to 4</text><text x="58" y="164">day 3</text><rect x="115" y="138" width="100" height="44" class="s-ok"/><text x="165" y="165">3 to 3</text><rect x="215" y="138" width="100" height="44" class="s-box"/><text x="265" y="165">3 to 4</text></g></svg>
+<figcaption>The six ranges that contain day 3. On the left is the day on which they begin, and above is the day on which they end. The green ones have an odd number of days. We need that later.</figcaption></figure>
+<h3>3. Ask each day</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "Now we ask each day: in how many ranges are you?", "vars": {"total": 0}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "index": ["day 1", "day 2", "day 3", "day 4"]}, {"label": "Is in", "cells": ["-", "-", "-", "-"], "index": ["ranges", "ranges", "ranges", "ranges"]}]}, {"note": "Day 1: a range with this day can begin on 1 day (day 1) and end on 4 days (day 1 to 4). 1 x 4 = 4 ranges. The day brings 3 each time: 3 x 4 = 12. The total goes from 0 to 12.", "vars": {"total": 12}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [0], "ok": [], "index": ["day 1", "day 2", "day 3", "day 4"]}, {"label": "Is in", "cells": [4, "-", "-", "-"], "hot": [0], "index": ["ranges", "ranges", "ranges", "ranges"]}]}, {"note": "Day 2: a range with this day can begin on 2 days (day 1 to 2) and end on 3 days (day 2 to 4). 2 x 3 = 6 ranges. The day brings 1 each time: 1 x 6 = 6. The total goes from 12 to 18.", "vars": {"total": 18}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [1], "ok": [0], "index": ["day 1", "day 2", "day 3", "day 4"]}, {"label": "Is in", "cells": [4, 6, "-", "-"], "hot": [1], "index": ["ranges", "ranges", "ranges", "ranges"]}]}, {"note": "Day 3: a range with this day can begin on 3 days (day 1 to 3) and end on 2 days (day 3 to 4). 3 x 2 = 6 ranges. The day brings 4 each time: 4 x 6 = 24. The total goes from 18 to 42.", "vars": {"total": 42}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [2], "ok": [0, 1], "index": ["day 1", "day 2", "day 3", "day 4"]}, {"label": "Is in", "cells": [4, 6, 6, "-"], "hot": [2], "index": ["ranges", "ranges", "ranges", "ranges"]}]}, {"note": "Day 4: a range with this day can begin on 4 days (day 1 to 4) and end on 1 day (day 4). 4 x 1 = 4 ranges. The day brings 5 each time: 5 x 4 = 20. The total goes from 42 to 62.", "vars": {"total": 62}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "hot": [3], "ok": [0, 1, 2], "index": ["day 1", "day 2", "day 3", "day 4"]}, {"label": "Is in", "cells": [4, 6, 6, 4], "hot": [3], "index": ["ranges", "ranges", "ranges", "ranges"]}]}, {"note": "The same 62, with one short calculation for each day. We did not visit a single range.", "vars": {"total": 62}, "rows": [{"label": "Spent", "cells": [3, 1, 4, 5], "ok": [0, 1, 2, 3], "index": ["day 1", "day 2", "day 3", "day 4"]}, {"label": "Is in", "cells": [4, 6, 6, 4], "ok": [0, 1, 2, 3], "index": ["ranges", "ranges", "ranges", "ranges"]}]}]}</script></div>
+<p><b>Why is this never wrong?</b> Write the slow way down as one very long sum: 3, then 3 + 1, then 3 + 1 + 4, and so on. In this long sum, each day appears once for each range it is in. You may add numbers in any order. So put all the threes together, all the ones together, all the fours, and all the fives. That is exactly what we did. Nothing is missing, and nothing is there twice.</p>
+</section>
+<section id="plan"><h2>The plan in pseudocode, before any Java</h2>
+<p>The slow plan first:</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE slowTotal(spent)</span></pre><p>The sums of all ranges, added together.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET total TO 0</span></pre><p>Nothing yet.</p></div><div class="row"><pre><span class="ln"><i>3</i>  FOR EACH start</span></pre><p>All ranges that begin here.</p></div><div class="row"><pre><span class="ln"><i>4</i>    SET sum TO 0</span></pre><p>A new beginning. The old sum has nothing to do with it.</p></div><div class="row"><pre><span class="ln"><i>5</i>    REPEAT for end from start to the last box</span><span class="ln"><i>6</i>      SET sum TO sum + box end</span></pre><p>The range from <code>start</code> to <code>end</code> is the one before plus one box. So we do not have to add it up from the beginning.</p></div><div class="row"><pre><span class="ln"><i>7</i>      SET total TO total + sum</span></pre><p>Each time <code>end</code> moves, there is a new range, and its sum counts.</p></div><div class="row"><pre><span class="ln"><i>8</i>  GIVE BACK total</span></pre><p>Everything together.</p></div></div>
+<h3>Plan A: ask each day</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE rangesWith(i, n)</span></pre><p>In how many ranges is box i, if there are n boxes?</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET beginnings TO i + 1</span></pre><p>The boxes 0 to i. Because we count from 0, these are i + 1 boxes. Box 2 can have 3 beginnings.</p></div><div class="row"><pre><span class="ln"><i>3</i>  SET ends TO n - i</span></pre><p>The boxes i to n − 1. Box 2 of 4 can have the ends 2 and 3, and 4 − 2 = 2.</p></div><div class="row"><pre><span class="ln"><i>4</i>  GIVE BACK beginnings x ends</span></pre><p>Each beginning goes together with each end.</p></div><div class="row"><pre><span class="ln"><i>5</i> </span><span class="ln"><i>6</i>DEFINE fastTotal(spent)</span></pre><p>The same question as in the slow plan.</p></div><div class="row"><pre><span class="ln"><i>7</i>  SET total TO 0</span></pre><p>Nothing yet.</p></div><div class="row"><pre><span class="ln"><i>8</i>  FOR EACH box i</span></pre><p>Each day is asked once.</p></div><div class="row"><pre><span class="ln"><i>9</i>    SET total TO total + box i x rangesWith(i, number of boxes)</span></pre><p>What this day brings to the result: its amount, once for each range it is in.</p></div><div class="row"><pre><span class="ln"><i>10</i>  GIVE BACK total</span></pre><p>Everything together.</p></div></div>
+<h3>Plan B: only ranges with an odd number of days</h3>
+<p>Now your friend wants a second test number: only the ranges with 1, 3, 5 … days. These are called <b>odd</b> numbers. The others, 2, 4, 6 …, are called <b>even</b>.</p>
+<p>Look at the table for day 3 once more. The green places are the odd ones. They lie like the squares of a chess board. That is no accident: one step to the right makes the range one day longer, and one step down makes it one day shorter. So with each step, odd becomes even and even becomes odd.</p>
+<p>On a chess board half of the squares are green. If the number of squares is odd, there is one square more of one colour. Which colour gets it? The colour of the corners. The corner at the bottom left is always "begins on this day and ends on this day". That is one single day, and 1 is odd. So <b>green</b> gets the extra one, and we round <b>up</b>.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE oddTotal(spent)</span></pre><p>As before, but only for ranges with an odd length.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET total TO 0</span></pre><p>Nothing yet.</p></div><div class="row"><pre><span class="ln"><i>3</i>  FOR EACH box i</span></pre><p>Each day once.</p></div><div class="row"><pre><span class="ln"><i>4</i>    SET times TO rangesWith(i, number of boxes)</span></pre><p>All ranges with this day.</p></div><div class="row"><pre><span class="ln"><i>5</i>    SET oddTimes TO half of times, rounded up</span></pre><p>The green places of the table.</p></div><div class="row"><pre><span class="ln"><i>6</i>    SET total TO total + box i x oddTimes</span></pre><p>Only these count now.</p></div><div class="row"><pre><span class="ln"><i>7</i>  GIVE BACK total</span></pre><p>Everything together.</p></div></div>
+<table><tr><th>In the plan</th><th>In Java</th></tr>
+<tr><td>the beginnings and the ends</td><td><code>i + 1</code> and <code>n - i</code></td></tr>
+<tr><td>half of times, rounded up</td><td><code>(times + 1) / 2</code></td></tr></table>
+<p>The last line needs a word. Java's division drops the rest, so it rounds down. If we add 1 before, 3 becomes 4 and gives 2, and 4 becomes 5 and also gives 2. That is what we want.</p>
+</section>
+<section id="build"><h2>Build it, one piece at a time</h2>
+<pre class="cmd">mkdir -p ~/Study/DSA/Build_From_Scratch/my-code/029
+cd ~/Study/DSA/Build_From_Scratch/my-code/029
+touch Ranges.java
+open -a "Visual Studio Code" Ranges.java</pre>
+<p>Write the class <code>Ranges</code> with an empty <code>main</code>. Each piece adds a function above <code>main</code>, and you replace the test lines inside it.</p>
+<h3>Piece 1: visit every range, to compare</h3>
+<div class="code"><div class="fn">Type this into Ranges.java</div><div class="row"><pre><span class="ln"><i>1</i>static long slowTotal(int[] spent) {</span></pre><p>A <code>long</code>, because so many sums together become very large.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long total = 0;</span></pre><p>Nothing yet.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int start = 0; start &lt; spent.length; start++) {</span></pre><p>Every beginning.</p></div><div class="row"><pre><span class="ln"><i>4</i>        long sum = 0;</span></pre><p>Must stand <b>inside</b> the outer loop, so that each beginning starts at 0.</p></div><div class="row"><pre><span class="ln"><i>5</i>        for (int end = start; end &lt; spent.length; end++) {</span></pre><p>Every end for this beginning.</p></div><div class="row"><pre><span class="ln"><i>6</i>            sum = sum + spent[end];</span></pre><p>The range has grown by one box.</p></div><div class="row"><pre><span class="ln"><i>7</i>            total = total + sum;</span><span class="ln"><i>8</i>        }</span><span class="ln"><i>9</i>    }</span></pre><p>The sum of this range goes to the total.</p></div><div class="row"><pre><span class="ln"><i>10</i>    return total;</span><span class="ln"><i>11</i>}</span></pre><p>Everything.</p></div></div>
+<p class="say">Begin on each day once. Let the range grow day by day, and add its sum to the total each time.</p>
+<div class="code"><div class="fn">Type this into Ranges.java</div><div class="row"><pre><span class="ln"><i>1</i>int[] spent = {3, 1, 4, 5};</span></pre><p>Four days, in hundreds of rupees.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;All ranges together: &quot; + slowTotal(spent));</span></pre><p>All ten ranges.</p></div></div>
+<p class="say">What do all ranges make together?</p>
+<pre class="cmd">javac Ranges.java
+java Ranges</pre>
+<div class="out"><span>What you will see</span><pre>All ranges together: 62</pre></div>
+<h3>Piece 2: in how many ranges is a day?</h3>
+<div class="code"><div class="fn">Type this into Ranges.java</div><div class="row"><pre><span class="ln"><i>1</i>static long rangesWith(int i, int n) {</span></pre><p>It does not need the amounts at all. Only the place of the box and the number of boxes matter.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long beginnings = i + 1;</span></pre><p>The boxes 0 to i. It is stored as a <code>long</code>, and the reason comes in line 4.</p></div><div class="row"><pre><span class="ln"><i>3</i>    long ends = n - i;</span></pre><p>The boxes i to n − 1.</p></div><div class="row"><pre><span class="ln"><i>4</i>    return beginnings * ends;</span><span class="ln"><i>5</i>}</span></pre><p>Both numbers are <code>long</code>, so the result is a <code>long</code>, too. With 100,000 days it can be about 2.5 thousand million, and that is too large for an <code>int</code>.</p></div></div>
+<p class="say">Count the days on which the range may begin, and the days on which it may end. Multiply them.</p>
+<div class="code"><div class="fn">Type this into Ranges.java</div><div class="row"><pre><span class="ln"><i>1</i>for (int i = 0; i &lt; 4; i++) {</span></pre><p>Four boxes.</p></div><div class="row"><pre><span class="ln"><i>2</i>    System.out.println(&quot;Day &quot; + (i + 1) + &quot; is in &quot; + rangesWith(i, 4) + &quot; ranges&quot;);</span><span class="ln"><i>3</i>}</span></pre><p><code>i + 1</code> turns the box number into a day.</p></div></div>
+<p class="say">Ask each of the four days in how many ranges it is.</p>
+<div class="out"><span>What you will see</span><pre>Day 1 is in 4 ranges
+Day 2 is in 6 ranges
+Day 3 is in 6 ranges
+Day 4 is in 4 ranges</pre></div>
+<p>The days in the middle are in more ranges than the days at the edges. That makes sense: from the middle there is room on both sides.</p>
+<h3>Piece 3: ask each day</h3>
+<div class="code"><div class="fn">Type this into Ranges.java</div><div class="row"><pre><span class="ln"><i>1</i>static long fastTotal(int[] spent) {</span></pre><p>The same question as <code>slowTotal</code>.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long total = 0;</span></pre><p>Nothing yet.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int i = 0; i &lt; spent.length; i++) {</span></pre><p>One loop, and no other loop inside.</p></div><div class="row"><pre><span class="ln"><i>4</i>        total = total + spent[i] * rangesWith(i, spent.length);</span><span class="ln"><i>5</i>    }</span></pre><p>The contribution of this day: its amount times the number of ranges it is in. The multiplication comes before the addition, as in school.</p></div><div class="row"><pre><span class="ln"><i>6</i>    return total;</span><span class="ln"><i>7</i>}</span></pre><p>Everything.</p></div></div>
+<p class="say">For each day, multiply what you spent by the number of ranges it is in. Add these numbers up.</p>
+<div class="code"><div class="fn">Type this into Ranges.java</div><div class="row"><pre><span class="ln"><i>1</i>int[] spent = {3, 1, 4, 5};</span></pre><p>The same four days.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;All ranges together: &quot; + fastTotal(spent));</span></pre><p>The quick way.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(&quot;The slow way says:   &quot; + slowTotal(spent));</span></pre><p>The slow way, to compare.</p></div></div>
+<p class="say">Do both ways give the same number?</p>
+<div class="out"><span>What you will see</span><pre>All ranges together: 62
+The slow way says:   62</pre></div>
+<h3>Piece 4: only odd lengths</h3>
+<div class="code"><div class="fn">Type this into Ranges.java</div><div class="row"><pre><span class="ln"><i>1</i>static long oddTotal(int[] spent) {</span></pre><p>Only ranges with 1, 3, 5 … days.</p></div><div class="row"><pre><span class="ln"><i>2</i>    long total = 0;</span></pre><p>Nothing yet.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int i = 0; i &lt; spent.length; i++) {</span></pre><p>Each day.</p></div><div class="row"><pre><span class="ln"><i>4</i>        long times = rangesWith(i, spent.length);</span></pre><p>All ranges with this day.</p></div><div class="row"><pre><span class="ln"><i>5</i>        long oddTimes = (times + 1) / 2;</span></pre><p>Half of them, rounded up.</p></div><div class="row"><pre><span class="ln"><i>6</i>        total = total + spent[i] * oddTimes;</span><span class="ln"><i>7</i>    }</span></pre><p>The contribution is smaller now, the idea is the same.</p></div><div class="row"><pre><span class="ln"><i>8</i>    return total;</span><span class="ln"><i>9</i>}</span></pre><p>Everything.</p></div></div>
+<p class="say">As before, but count only half of the ranges for each day. If it is not a whole number, take one more.</p>
+<div class="code"><div class="fn">Type this into Ranges.java</div><div class="row"><pre><span class="ln"><i>1</i>int[] spent = {3, 1, 4};</span></pre><p>Only three days this time, so that you can check it in your head.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;Only odd lengths: &quot; + oddTotal(spent));</span></pre><p>Four ranges count: the three single days, and all three days together.</p></div></div>
+<p class="say">Add up the ranges with one day and with three days.</p>
+<div class="out"><span>What you will see</span><pre>Only odd lengths: 16</pre></div>
+<p>The single days make 3 + 1 + 4 = 8. All three together make 8 again. 8 + 8 = 16.</p>
+</section>
+<section id="dryrun"><h2>Dry run: walk through the finished code</h2>
+<h3>1. Every range, with three days</h3>
+<div class="trace"><script type="application/json">{"code": ["static long slowTotal(int[] spent) {", "    long total = 0;", "    for (int start = 0; start < spent.length; start++) {", "        long sum = 0;", "        for (int end = start; end < spent.length; end++) {", "            sum = sum + spent[end];", "            total = total + sum;", "        }", "    }", "    return total;", "}"], "frames": [{"note": "slowTotal with three days: 3, 1 and 4.", "vars": {}, "line": 1, "rows": [{"label": "spent", "cells": [3, 1, 4]}]}, {"note": "Nothing yet.", "vars": {"total": 0}, "line": 2, "rows": [{"label": "spent", "cells": [3, 1, 4]}]}, {"note": "0 < 3 is true. All ranges that begin at box 0.", "vars": {"total": 0, "start": 0}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0]}]}, {"note": "A new beginning, a new sum.", "vars": {"total": 0, "start": 0, "sum": 0}, "line": 4, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0]}]}, {"note": "0 < 3 is true.", "vars": {"total": 0, "start": 0, "sum": 0, "end": 0}, "line": 5, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0]}]}, {"note": "Add 3. The range from box 0 to box 0 has the sum 3.", "vars": {"total": 0, "start": 0, "sum": 3, "end": 0}, "line": 6, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0]}]}, {"note": "0 + 3 = 3.", "vars": {"total": 3, "start": 0, "sum": 3, "end": 0}, "line": 7, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0]}]}, {"note": "1 < 3 is true.", "vars": {"total": 3, "start": 0, "sum": 3, "end": 1}, "line": 5, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0, 1]}]}, {"note": "Add 1. The range from box 0 to box 1 has the sum 4.", "vars": {"total": 3, "start": 0, "sum": 4, "end": 1}, "line": 6, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0, 1]}]}, {"note": "3 + 4 = 7.", "vars": {"total": 7, "start": 0, "sum": 4, "end": 1}, "line": 7, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0, 1]}]}, {"note": "2 < 3 is true.", "vars": {"total": 7, "start": 0, "sum": 4, "end": 2}, "line": 5, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0, 1, 2]}]}, {"note": "Add 4. The range from box 0 to box 2 has the sum 8.", "vars": {"total": 7, "start": 0, "sum": 8, "end": 2}, "line": 6, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0, 1, 2]}]}, {"note": "7 + 8 = 15.", "vars": {"total": 15, "start": 0, "sum": 8, "end": 2}, "line": 7, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0, 1, 2]}]}, {"note": "3 < 3 is false.", "vars": {"total": 15, "start": 0, "sum": 8, "end": 3}, "line": 5, "rows": [{"label": "spent", "cells": [3, 1, 4]}]}, {"note": "1 < 3 is true. All ranges that begin at box 1.", "vars": {"total": 15, "start": 1}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [1]}]}, {"note": "A new beginning, a new sum.", "vars": {"total": 15, "start": 1, "sum": 0}, "line": 4, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [1]}]}, {"note": "1 < 3 is true.", "vars": {"total": 15, "start": 1, "sum": 0, "end": 1}, "line": 5, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [1]}]}, {"note": "Add 1. The range from box 1 to box 1 has the sum 1.", "vars": {"total": 15, "start": 1, "sum": 1, "end": 1}, "line": 6, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [1]}]}, {"note": "15 + 1 = 16.", "vars": {"total": 16, "start": 1, "sum": 1, "end": 1}, "line": 7, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [1]}]}, {"note": "2 < 3 is true.", "vars": {"total": 16, "start": 1, "sum": 1, "end": 2}, "line": 5, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [1, 2]}]}, {"note": "Add 4. The range from box 1 to box 2 has the sum 5.", "vars": {"total": 16, "start": 1, "sum": 5, "end": 2}, "line": 6, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [1, 2]}]}, {"note": "16 + 5 = 21.", "vars": {"total": 21, "start": 1, "sum": 5, "end": 2}, "line": 7, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [1, 2]}]}, {"note": "3 < 3 is false.", "vars": {"total": 21, "start": 1, "sum": 5, "end": 3}, "line": 5, "rows": [{"label": "spent", "cells": [3, 1, 4]}]}, {"note": "2 < 3 is true. All ranges that begin at box 2.", "vars": {"total": 21, "start": 2}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [2]}]}, {"note": "A new beginning, a new sum.", "vars": {"total": 21, "start": 2, "sum": 0}, "line": 4, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [2]}]}, {"note": "2 < 3 is true.", "vars": {"total": 21, "start": 2, "sum": 0, "end": 2}, "line": 5, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [2]}]}, {"note": "Add 4. The range from box 2 to box 2 has the sum 4.", "vars": {"total": 21, "start": 2, "sum": 4, "end": 2}, "line": 6, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [2]}]}, {"note": "21 + 4 = 25.", "vars": {"total": 25, "start": 2, "sum": 4, "end": 2}, "line": 7, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [2]}]}, {"note": "3 < 3 is false.", "vars": {"total": 25, "start": 2, "sum": 4, "end": 3}, "line": 5, "rows": [{"label": "spent", "cells": [3, 1, 4]}]}, {"note": "3 < 3 is false.", "vars": {"total": 25, "start": 3}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4]}]}, {"note": "Give back 25.", "vars": {"total": 25, "start": 3}, "line": 10, "rows": [{"label": "spent", "cells": [3, 1, 4]}]}]}</script></div>
+<h3>2. In how many ranges?</h3>
+<div class="trace"><script type="application/json">{"code": ["static long rangesWith(int i, int n) {", "    long beginnings = i + 1;", "    long ends = n - i;", "    return beginnings * ends;", "}"], "frames": [{"note": "rangesWith(2, 4): box 2 of 4, which is day 3.", "vars": {"i": 2, "n": 4}, "line": 1, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "hot": [2]}]}, {"note": "2 + 1 = 3. The range can begin at the boxes 0, 1 and 2.", "vars": {"i": 2, "n": 4, "beginnings": 3}, "line": 2, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "ok": [0, 1, 2]}]}, {"note": "4 - 2 = 2. It can end at box 2 or box 3.", "vars": {"i": 2, "n": 4, "beginnings": 3, "ends": 2}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "ok": [2, 3]}]}, {"note": "3 x 2 = 6.", "vars": {"i": 2, "n": 4, "beginnings": 3, "ends": 2}, "line": 4, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "hot": [2]}]}, {"note": "rangesWith(0, 4): the first box.", "vars": {"i": 0, "n": 4}, "line": 1, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "hot": [0]}]}, {"note": "0 + 1 = 1. The range can begin at box 0 only.", "vars": {"i": 0, "n": 4, "beginnings": 1}, "line": 2, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "ok": [0]}]}, {"note": "4 - 0 = 4. It can end at each of the four boxes.", "vars": {"i": 0, "n": 4, "beginnings": 1, "ends": 4}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "ok": [0, 1, 2, 3]}]}, {"note": "1 x 4 = 4.", "vars": {"i": 0, "n": 4, "beginnings": 1, "ends": 4}, "line": 4, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "hot": [0]}]}]}</script></div>
+<h3>3. Ask each day</h3>
+<div class="trace"><script type="application/json">{"code": ["static long fastTotal(int[] spent) {", "    long total = 0;", "    for (int i = 0; i < spent.length; i++) {", "        total = total + spent[i] * rangesWith(i, spent.length);", "    }", "    return total;", "}"], "frames": [{"note": "fastTotal(spent).", "vars": {}, "line": 1, "rows": [{"label": "spent", "cells": [3, 1, 4, 5]}]}, {"note": "Nothing yet.", "vars": {"total": 0}, "line": 2, "rows": [{"label": "spent", "cells": [3, 1, 4, 5]}]}, {"note": "0 < 4 is true.", "vars": {"total": 0, "i": 0}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "hot": [0], "ok": []}]}, {"note": "rangesWith(0, 4) gives 1 x 4 = 4. 3 x 4 = 12, and 0 + 12 = 12.", "vars": {"total": 12, "i": 0}, "line": 4, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "hot": [0], "ok": []}]}, {"note": "1 < 4 is true.", "vars": {"total": 12, "i": 1}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "hot": [1], "ok": [0]}]}, {"note": "rangesWith(1, 4) gives 2 x 3 = 6. 1 x 6 = 6, and 12 + 6 = 18.", "vars": {"total": 18, "i": 1}, "line": 4, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "hot": [1], "ok": [0]}]}, {"note": "2 < 4 is true.", "vars": {"total": 18, "i": 2}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "hot": [2], "ok": [0, 1]}]}, {"note": "rangesWith(2, 4) gives 3 x 2 = 6. 4 x 6 = 24, and 18 + 24 = 42.", "vars": {"total": 42, "i": 2}, "line": 4, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "hot": [2], "ok": [0, 1]}]}, {"note": "3 < 4 is true.", "vars": {"total": 42, "i": 3}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "hot": [3], "ok": [0, 1, 2]}]}, {"note": "rangesWith(3, 4) gives 4 x 1 = 4. 5 x 4 = 20, and 42 + 20 = 62.", "vars": {"total": 62, "i": 3}, "line": 4, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "hot": [3], "ok": [0, 1, 2]}]}, {"note": "4 < 4 is false.", "vars": {"total": 62, "i": 4}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4, 5]}]}, {"note": "Give back 62.", "vars": {"total": 62, "i": 4}, "line": 6, "rows": [{"label": "spent", "cells": [3, 1, 4, 5], "ok": [0, 1, 2, 3]}]}, {"note": "The edge case: no day at all.", "vars": {}, "line": 1, "rows": [{"label": "spent", "cells": []}]}, {"note": "Nothing yet.", "vars": {"total": 0}, "line": 2, "rows": [{"label": "spent", "cells": []}]}, {"note": "0 < 0 is false at once.", "vars": {"total": 0, "i": 0}, "line": 3, "rows": [{"label": "spent", "cells": []}]}, {"note": "Give back 0. No day, no range, no money.", "vars": {"total": 0, "i": 0}, "line": 6, "rows": [{"label": "spent", "cells": []}]}]}</script></div>
+<h3>4. Only odd lengths, with three days</h3>
+<div class="trace"><script type="application/json">{"code": ["static long oddTotal(int[] spent) {", "    long total = 0;", "    for (int i = 0; i < spent.length; i++) {", "        long times = rangesWith(i, spent.length);", "        long oddTimes = (times + 1) / 2;", "        total = total + spent[i] * oddTimes;", "    }", "    return total;", "}"], "frames": [{"note": "oddTotal with three days: 3, 1 and 4.", "vars": {}, "line": 1, "rows": [{"label": "spent", "cells": [3, 1, 4]}]}, {"note": "Nothing yet.", "vars": {"total": 0}, "line": 2, "rows": [{"label": "spent", "cells": [3, 1, 4]}]}, {"note": "0 < 3 is true.", "vars": {"total": 0, "i": 0}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0], "ok": []}]}, {"note": "1 x 3 = 3 ranges contain box 0.", "vars": {"total": 0, "i": 0, "times": 3}, "line": 4, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0]}]}, {"note": "(3 + 1) / 2 = 4 / 2 = 2. Rounded up, because the extra one is odd.", "vars": {"total": 0, "i": 0, "times": 3, "oddTimes": 2}, "line": 5, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0]}]}, {"note": "3 x 2 = 6, and 0 + 6 = 6.", "vars": {"total": 6, "i": 0, "times": 3, "oddTimes": 2}, "line": 6, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [0]}]}, {"note": "1 < 3 is true.", "vars": {"total": 6, "i": 1}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [1], "ok": [0]}]}, {"note": "2 x 2 = 4 ranges contain box 1.", "vars": {"total": 6, "i": 1, "times": 4}, "line": 4, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [1]}]}, {"note": "(4 + 1) / 2 = 5 / 2 = 2. The .5 is dropped.", "vars": {"total": 6, "i": 1, "times": 4, "oddTimes": 2}, "line": 5, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [1]}]}, {"note": "1 x 2 = 2, and 6 + 2 = 8.", "vars": {"total": 8, "i": 1, "times": 4, "oddTimes": 2}, "line": 6, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [1]}]}, {"note": "2 < 3 is true.", "vars": {"total": 8, "i": 2}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [2], "ok": [0, 1]}]}, {"note": "3 x 1 = 3 ranges contain box 2.", "vars": {"total": 8, "i": 2, "times": 3}, "line": 4, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [2]}]}, {"note": "(3 + 1) / 2 = 4 / 2 = 2. Rounded up, because the extra one is odd.", "vars": {"total": 8, "i": 2, "times": 3, "oddTimes": 2}, "line": 5, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [2]}]}, {"note": "4 x 2 = 8, and 8 + 8 = 16.", "vars": {"total": 16, "i": 2, "times": 3, "oddTimes": 2}, "line": 6, "rows": [{"label": "spent", "cells": [3, 1, 4], "hot": [2]}]}, {"note": "3 < 3 is false.", "vars": {"total": 16, "i": 3}, "line": 3, "rows": [{"label": "spent", "cells": [3, 1, 4]}]}, {"note": "Give back 16. Check it: 3, 1 and 4 alone are 8, and all three together are 8.", "vars": {"total": 16, "i": 3}, "line": 8, "rows": [{"label": "spent", "cells": [3, 1, 4], "ok": [0, 1, 2]}]}]}</script></div>
+<p><b>Do one on paper.</b> Five days: 2, 0, 1, 3 and 1. Write down for each day: beginnings, ends, ranges, contribution. The ranges are 5, 8, 9, 8 and 5. The contributions are 10, 0, 9, 24 and 5. Together that makes <b>48</b>.</p>
+</section>
+<section id="breaks"><h2>What goes wrong, and why</h2>
+<h3>The day forgot itself</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int[] spent = {3, 1, 4, 5};</span></pre><p>Our four days.</p></div><div class="row"><pre><span class="ln"><i>2</i>int n = spent.length;</span><span class="ln"><i>3</i>long total = 0;</span></pre><p>Nothing yet.</p></div><div class="row"><pre><span class="ln"><i>4</i>for (int i = 0; i &lt; n; i++) {</span></pre><p>Each day.</p></div><div class="row"><pre><span class="ln"><i>5</i>    total = total + spent[i] * i * (n - i);</span><span class="ln"><i>6</i>}</span></pre><p>Here somebody thought: "Before box i there are i boxes."</p></div><div class="row"><pre><span class="ln"><i>7</i>System.out.println(&quot;All ranges together: &quot; + total);</span></pre><p>Show it.</p></div></div>
+<div class="out"><span>What you will see</span><pre>All ranges together: 34</pre></div>
+<p>62 would be right. Before box <code>i</code> there are <code>i</code> boxes, that is true. But a range may also begin at box <code>i</code> <b>itself</b>. Here the first day counts 0 times, although it is in 4 ranges. A quick test finds this: with a single day the answer must be the amount of that day.</p>
+<h3>Added instead of multiplied</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int[] spent = {3, 1, 4, 5};</span></pre><p>Our four days.</p></div><div class="row"><pre><span class="ln"><i>2</i>int n = spent.length;</span><span class="ln"><i>3</i>long total = 0;</span></pre><p>Nothing yet.</p></div><div class="row"><pre><span class="ln"><i>4</i>for (int i = 0; i &lt; n; i++) {</span></pre><p>Each day.</p></div><div class="row"><pre><span class="ln"><i>5</i>    total = total + spent[i] * ((i + 1) + (n - i));</span><span class="ln"><i>6</i>}</span></pre><p>Beginnings <b>plus</b> ends.</p></div><div class="row"><pre><span class="ln"><i>7</i>System.out.println(&quot;All ranges together: &quot; + total);</span></pre><p>Show it.</p></div></div>
+<div class="out"><span>What you will see</span><pre>All ranges together: 65</pre></div>
+<p>It is close to 62, and that makes it dangerous. Think of the table again: three rows with two places each have 6 places, not 5. If you choose one thing <b>and</b> another thing, and every choice goes with every other one, you multiply.</p>
+<h3>The number becomes too large</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int n = 100_000;</span></pre><p>A hundred thousand days.</p></div><div class="row"><pre><span class="ln"><i>2</i>int i = 50_000;</span></pre><p>The box in the middle.</p></div><div class="row"><pre><span class="ln"><i>3</i>long wrong = (i + 1) * (n - i);</span></pre><p>Both sides are <code>int</code>. So Java multiplies in an <code>int</code>, and the result does not fit. Only after that is it put into a <code>long</code>.</p></div><div class="row"><pre><span class="ln"><i>4</i>long alsoWrong = (long) ((i + 1) * (n - i));</span></pre><p>Here the brackets are in the wrong place. The multiplication comes first, and it has already gone wrong.</p></div><div class="row"><pre><span class="ln"><i>5</i>long right = (long) (i + 1) * (n - i);</span></pre><p><code>(long)</code> stands directly in front of the first number. Now it is multiplied as a <code>long</code>.</p></div><div class="row"><pre><span class="ln"><i>6</i>System.out.println(wrong + &quot; &quot; + alsoWrong + &quot; &quot; + right);</span></pre><p>Show all three.</p></div></div>
+<div class="out"><span>What you will see</span><pre>-1794917296 -1794917296 2500050000</pre></div>
+<p>A number of ranges cannot be below 0. You know this overflow from lesson 014. It is the same trap as in lesson 003 with the division: what counts are the types on the right side, at the moment of the calculation. In our <code>rangesWith</code> both boxes are <code>long</code> from the beginning, so nothing can go wrong there.</p>
+<h3>The edges</h3>
+<ul><li><b>No day.</b> The loop does not run. The answer is 0.</li>
+<li><b>One day.</b> 1 beginning, 1 end, 1 range. The answer is the amount.</li>
+<li><b>All equal.</b> Nothing special. The days in the middle still count more often.</li>
+<li><b>Values below 0.</b> Refunds are no problem here. We only changed the order of adding, and that is allowed for all numbers.</li>
+<li><b>Very large.</b> Even a <code>long</code> has an end, at about 9.2 million million million. With 100,000 days of up to 50,000 each, the total still fits. With 1,000,000 days of 100 each it no longer does. Then you would need a type for even larger numbers.</li></ul>
+</section>
+<section id="cost"><h2>How much work is it?</h2>
+<p>There are n × (n + 1) / 2 ranges: one for each beginning and each end behind it. The slow way visits all of them. Any way that looks at each range, however clever, needs at least so many steps. That is why we had to stop looking at ranges.</p>
+<table><tr><th>What</th><th class="n">4 days</th><th class="n">1,000</th><th class="n">1,000,000</th><th>Big-O</th></tr>
+<tr><td>every range: additions to the total</td><td class="n">10</td><td class="n">500,500</td><td class="n">500,000,500,000</td><td>O(n²)</td></tr>
+<tr><td>ask each day: additions to the total</td><td class="n">4</td><td class="n">1,000</td><td class="n">1,000,000</td><td><b>O(n)</b></td></tr></table>
+<p>If you do not even keep the running sum, but add up each range again from its beginning, you need three loops. That is O(n³), and it is much slower still.</p>
+<p>This program has 100,000 days:</p>
+<div class="out"><span>What you will see</span><pre>Same answer: true, 83466546974677762
+Every range:       1351 ms
+Ask each day once: 1 ms</pre></div>
+<p>Your times will be different. 0 ms means less than a thousandth of a second.</p>
+<p><b>Memory.</b> A few single numbers in all functions: <b>O(1)</b>.</p>
+</section>
+<section id="again"><h2>Now build it on your own</h2>
+<p>Empty your file and build it again from the plans, or from this list:</p>
+<ol><li>Slow: from each beginning, let the range grow, and add each sum to the total.</li><li>In how many ranges is box i? (i + 1) beginnings times (n − i) ends.</li><li>Fast: for each box, its value times this number. Add it all up.</li><li>Only odd lengths: take half of this number, rounded up.</li></ol>
+<details><summary>The whole program, to compare after you finish yours</summary><pre class="full">public class Ranges {
+    static long slowTotal(int[] spent) {
+        long total = 0;
+        for (int start = 0; start &lt; spent.length; start++) {
+            long sum = 0;
+            for (int end = start; end &lt; spent.length; end++) {
+                sum = sum + spent[end];
+                total = total + sum;
+            }
+        }
+        return total;
+    }
+
+    static long rangesWith(int i, int n) {
+        long beginnings = i + 1;
+        long ends = n - i;
+        return beginnings * ends;
+    }
+
+    static long fastTotal(int[] spent) {
+        long total = 0;
+        for (int i = 0; i &lt; spent.length; i++) {
+            total = total + spent[i] * rangesWith(i, spent.length);
+        }
+        return total;
+    }
+
+    static long oddTotal(int[] spent) {
+        long total = 0;
+        for (int i = 0; i &lt; spent.length; i++) {
+            long times = rangesWith(i, spent.length);
+            long oddTimes = (times + 1) / 2;
+            total = total + spent[i] * oddTimes;
+        }
+        return total;
+    }
+
+    public static void main(String[] args) {
+        int[] spent = {3, 1, 4};
+        System.out.println(&quot;Only odd lengths: &quot; + oddTotal(spent));
+    }
+}
+</pre></details>
+</section>
+<section id="change"><h2>Change it yourself</h2>
+<p><b>Change 1.</b> Which day brings the most to the total? Show the day and its contribution.</p>
+<details><summary>How to think about it</summary><p>It is a search for a maximum, as in lesson 016. Only you do not compare the amounts, but the contributions: <code>long part = spent[i] * rangesWith(i, spent.length);</code>. For 3, 1, 4 and 5 the contributions are 12, 6, 24 and 20. So it is day <b>3</b> with 24, although more was spent on day 4. Day 3 is in more ranges.</p></details>
+<p><b>Change 2.</b> Only the ranges with an <b>even</b> number of days.</p>
+<details><summary>How to think about it</summary><p>Every range is either odd or even. So the even ones are what is left: <code>times - oddTimes</code>. You can also use what you already have: <code>fastTotal(spent) - oddTotal(spent)</code>. For the three days 3, 1 and 4 that is 25 − 16 = <b>9</b>. Check it: 3 + 1 = 4 and 1 + 4 = 5.</p></details>
+<p><b>Change 3.</b> In a range of days, a "change" is a place where two neighbouring days have different amounts. How many changes do all ranges have together?</p>
+<details><summary>How to think about it</summary><p>Do not look at the ranges. Ask each <b>pair of neighbours</b>: in how many ranges are both of you? The pair is box <code>i - 1</code> and box <code>i</code>. The range must begin at box <code>i - 1</code> or before: that is <code>i</code> beginnings. It must end at box <code>i</code> or after: that is <code>n - i</code> ends. So the key line, for i from 1 on, is <code>if (spent[i] != spent[i - 1]) changes = changes + (long) i * (n - i);</code>. For 3, 1, 4 and 5 all neighbours are different: 1 × 3 + 2 × 2 + 3 × 1 = <b>10</b>. The thing you ask does not have to be a single box. It only has to be something that you can count on its own.</p></details>
+</section>
+<section id="words"><h2>Words to keep</h2>
+<dl><dt>Contribution</dt><dd>What one single thing adds to the whole result.</dd><dt>Contribution technique</dt><dd>Do not go through all the groups. Ask each thing in how many groups it is, and add that up.</dd><dt>Odd, even</dt><dd>Odd are 1, 3, 5 …. Even are 0, 2, 4, 6 …, which can be split into two equal halves.</dd></dl>
+<p><b>Next:</b> until now our boxes were always in one row. In lesson 030 we put many rows below each other and get a grid, like the seats in a cinema.</p>
+</section>
+<p class="key"><a href="practice.html">Practice what you learned: 1 problem</a></p><label class="got"><input type="checkbox" id="got"> I understand this and built it myself</label></main>
+<footer><a href="../028/lesson.html">← 028</a><a href="../030/lesson.html">030 →</a></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

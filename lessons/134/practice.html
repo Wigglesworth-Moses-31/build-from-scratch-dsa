@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>134 practice</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body><header><a href="../../index.html">All lessons</a> · <a href="lesson.html">Back to lesson 134</a>
+<h1><small>134</small> Practice: Bit tools</h1></header><main><p>Read each question and try it on an empty file first. Take as long as you like. Being stuck for a while is part of learning, not a sign that something is wrong. Open the solution when you have a plan of your own, or when you want help making one.</p>
+<p>Each question comes twice. First as a small story, and then as an <b>exact statement</b> in a box: what goes in, what must come out, and the <b>constraints</b>. These are promises about the input: how small and how large it can be. The sign &le; means "is at most", so 1 &le; n &le; 20 says that n is at least 1 and at most 20. The samples are for trying out your program.</p>
+<p>Two small tools from the lesson, each with a story of its own. Draw the lamps on paper each time, one column for each place. Then you see what happens, and need not learn it by heart.</p>
+<ol><li><a href="#P560">Unset the ith bit</a></li><li><a href="#P561">Count set bits with n and n-1</a></li></ol><section class="prob" id="P560"><h2>Unset the ith bit</h2><p class="from">P560</p><div class="ask">
+<p>A theatre has a row of lights over its stage. The control desk remembers in a <b>single number</b> which of them are on. The light on the far right is number 0 and counts 1, the next is number 1 and counts 2, then come 4, 8, 16, 32 and so on. The desk shows 45. So 32 + 8 + 4 + 1 is on, and these are the lights 5, 3, 2 and 0. Now <b>light 3 should be off</b>, whether it was on or not. All the others must stay as they are. <b>Which number does the desk show then?</b></p>
+<p>It shows <b>37</b>, because 32 + 4 + 1 are left. If light 4 should be off, the desk still shows 45. That light was not on in the first place.</p>
+<div class="spec">
+<p><b>Function:</b> <code>static int off(int lights, int i)</code></p>
+<p><b>Input:</b> the number of the desk, and the number of the light that should be off.</p>
+<p><b>Output:</b> the new number of the desk. Light <code>i</code> is off in it, and all the others are as before.</p>
+<p><b>Constraints:</b></p><ul><li>0 &le; lights &le; 2,147,483,647</li><li>0 &le; i &le; 30</li></ul>
+<table><tr><th>Sample input</th><th>Sample output</th><th>Why</th></tr><tr><td><code>lights = 45, i = 3</code></td><td><code>37</code></td><td>45 without the 8 is 37.</td></tr><tr><td><code>lights = 45, i = 4</code></td><td><code>45</code></td><td>Light 4 is off already, so nothing changes.</td></tr><tr><td><code>lights = 8, i = 3</code></td><td><code>0</code></td><td>Only this light was on. Now all are dark.</td></tr></table>
+</div></div>
+<details><summary>Show me how to think about it, then the solution</summary>
+<h3>The thinking</h3>
+<p><b>A quick idea:</b> light 3 counts 8, so take away 8: 45 − 8 = 37. That is right. But for light 4 it would be 45 − 16 = 29, and that is wrong. 29 is 16 + 8 + 4 + 1: light 5 has gone off, and light 4 has come <b>on</b>. Subtracting is right only if the light was on.</p>
+<p><b>The simple way:</b> take the number apart by halving, as in lesson 014, write all the lights into a row, change one, and add everything up again. That is right, but it takes many steps for one light.</p>
+<p><b>A better way:</b> we want to treat all the lights at once. At the place of light 3, a <b>0 should come out in any case</b>. At all the other places, <b>what is there should stay</b>. Which calculation does that?</p>
+<ul><li>x AND 0 is always 0. That is what we need at place 3.</li><li>x AND 1 is always x. That is what we need everywhere else.</li></ul>
+<p>So we need a row of lamps with ones everywhere, and a single 0 at place 3. How do we get it? It is easy to make the <b>opposite</b>: a single 1 at place 3. That is a 1 moved 3 places to the left. Then turn all the lamps around.</p>
+<p><b>Why is it never wrong?</b> AND treats each place on its own. Nothing is borrowed from a neighbour, as it is with subtracting. So the other lights cannot notice anything.</p>
+<h3>The plan</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE off(lights, i)</span></pre><p>What does the desk show when light i is off?</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET only TO 1, moved i places to the left</span></pre><p>Only light i is on in this number. It is our finger that points to the right place.</p></div><div class="row"><pre><span class="ln"><i>3</i>  SET others TO only, with every lamp turned around</span></pre><p>Now all are on, only light i is off.</p></div><div class="row"><pre><span class="ln"><i>4</i>  GIVE BACK lights AND others</span></pre><p>At place i it becomes 0. Everywhere else, the light stays as it is.</p></div></div>
+<h3>The Java</h3>
+<div class="code"><div class="fn">Type this into Stage.java</div><div class="row"><pre><span class="ln"><i>1</i>static int off(int lights, int i) {</span></pre><p>The function from the statement.</p></div><div class="row"><pre><span class="ln"><i>2</i>    int only = 1 &lt;&lt; i;</span></pre><p><code>&lt;&lt;</code> moves the 1 to the left. For <code>i = 3</code> that is 8.</p></div><div class="row"><pre><span class="ln"><i>3</i>    int others = ~only;</span></pre><p><code>~</code> turns all 32 lamps around, also those far to the left that we never see.</p></div><div class="row"><pre><span class="ln"><i>4</i>    return lights &amp; others;</span><span class="ln"><i>5</i>}</span></pre><p>A single <code>&amp;</code> works lamp by lamp. The result is a new number, and <code>lights</code> itself is not changed.</p></div></div>
+<p class="say">Make a mask that lets through everything but one light, and hold it in front of the lights.</p>
+<div class="code"><div class="fn">Type this into Stage.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;light 3 off: &quot; + off(45, 3));</span></pre><p>This light is on.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;light 4 off: &quot; + off(45, 4));</span></pre><p>And this one is off already.</p></div></div>
+<p class="say">Switch off two different lights, each time beginning with 45.</p>
+<div class="out"><span>What you will see</span><pre>light 3 off: 37
+light 4 off: 45</pre></div>
+<h3>Dry run</h3>
+<p>45 and light 3:</p>
+<div class="trace"><script type="application/json">{"code": ["static int off(int lights, int i) {", "    int only = 1 << i;", "    int others = ~only;", "    return lights & others;", "}"], "frames": [{"note": "45 is 32 + 8 + 4 + 1. We show only the six lamps on the right. All the others are off.", "line": 1, "vars": {"lights": 45, "i": 3}, "rows": [{"label": "lights", "cells": ["1", "0", "1", "1", "0", "1"], "hot": [2], "ok": [], "index": [5, 4, 3, 2, 1, 0]}]}, {"note": "Begin with 1, a single lamp at place 0, and move it 3 places to the left. That is 8.", "line": 2, "vars": {"lights": 45, "i": 3, "only": 8}, "rows": [{"label": "lights", "cells": ["1", "0", "1", "1", "0", "1"], "hot": [2], "ok": [], "index": [5, 4, 3, 2, 1, 0]}, {"label": "only", "cells": ["0", "0", "1", "0", "0", "0"], "hot": [2], "ok": [], "index": [5, 4, 3, 2, 1, 0]}]}, {"note": "Turn every lamp around. Now all are on, except number 3. As a number that is -9, but we look only at the lamps.", "line": 3, "vars": {"lights": 45, "i": 3, "only": 8, "others": -9}, "rows": [{"label": "lights", "cells": ["1", "0", "1", "1", "0", "1"], "hot": [2], "ok": [], "index": [5, 4, 3, 2, 1, 0]}, {"label": "only", "cells": ["0", "0", "1", "0", "0", "0"], "hot": [2], "ok": [], "index": [5, 4, 3, 2, 1, 0]}, {"label": "others", "cells": ["1", "1", "0", "1", "1", "1"], "hot": [2], "ok": [], "index": [5, 4, 3, 2, 1, 0]}]}, {"note": "In each column: 1 only if there is a 1 in lights AND in others. Number 3 goes off, and the rest stays: 32 + 4 + 1 = 37.", "line": 4, "vars": {"lights": 45, "i": 3, "only": 8, "others": -9}, "rows": [{"label": "lights", "cells": ["1", "0", "1", "1", "0", "1"], "hot": [2], "ok": [], "index": [5, 4, 3, 2, 1, 0]}, {"label": "only", "cells": ["0", "0", "1", "0", "0", "0"], "hot": [2], "ok": [], "index": [5, 4, 3, 2, 1, 0]}, {"label": "others", "cells": ["1", "1", "0", "1", "1", "1"], "hot": [2], "ok": [], "index": [5, 4, 3, 2, 1, 0]}, {"label": "result", "cells": ["1", "0", "0", "1", "0", "1"], "hot": [2], "ok": [], "index": [5, 4, 3, 2, 1, 0]}]}]}</script></div>
+<p>Try it on paper with 27 and light 1. 27 is 11011, the mask ends with …11101, and 11001 comes out. That is <b>25</b>.</p>
+<p class="limits">The largest place is 30. An <code>int</code> has one more, place 31, but it stands for "below zero". With <code>lights</code> at least 0 it is always off, so nobody has to switch it off. For more than 31 lights you would take a <code>long</code>, and then write <code>1L &lt;&lt; i</code>.</p>
+<p class="cost">Three small steps, no matter how large the number is. So O(1) time and O(1) memory.</p>
+<h3>Watch out for</h3>
+<ul><li>XOR with <code>only</code> does not do the same. It turns the light around. So a light that was off would go on.</li></ul>
+</details></section>
+<section class="prob" id="P561"><h2>Count set bits with n and n-1</h2><p class="from">P561</p><div class="ask">
+<p>A swimming pool keeps one number for each member and month. Each day has its own lamp in it: day 2 counts 4, day 4 counts 16, day 10 counts 1,024, and so on. Day d is lamp d. If the member came on that day, the lamp is on. For Nila, the number at the end of the month is <b>1044</b>. <b>On how many days did she come?</b></p>
+<p>On <b>3</b> days: 1044 = 1,024 + 16 + 4. These are the days 10, 4 and 2.</p>
+<div class="spec">
+<p><b>Function:</b> <code>static int count(int days)</code></p>
+<p><b>Input:</b> the number for the month. Lamp 0 is not used by the pool. If it is on, it counts like any other.</p>
+<p><b>Output:</b> how many lamps are on in this number.</p>
+<p><b>Constraints:</b></p><ul><li>0 &le; days &le; 2,147,483,647</li></ul>
+<table><tr><th>Sample input</th><th>Sample output</th><th>Why</th></tr><tr><td><code>days = 1044</code></td><td><code>3</code></td><td>The days 10, 4 and 2.</td></tr><tr><td><code>days = 0</code></td><td><code>0</code></td><td>She did not come at all.</td></tr><tr><td><code>days = 2147483647</code></td><td><code>31</code></td><td>This is the largest int. All 31 lamps from 0 to 30 are on.</td></tr></table>
+<p><b>On LeetCode:</b> Number of 1 Bits. It is the same question.</p>
+</div></div>
+<details><summary>Show me how to think about it, then the solution</summary>
+<h3>The thinking</h3>
+<p><b>The simple way:</b> look at each lamp, from 0 to 31, and count those that are on. That is right. But for Nila we look 32 times, to find three lamps.</p>
+<p><b>Can we jump from one lit lamp to the next?</b> Look at what happens when we subtract 1. Take 10100, that is 20. One less is 10011, that is 19. The <b>lowest lamp that is on</b> goes off, and all the lamps to its right come on. Everything to its left stays as it was.</p>
+<p>Now lay both rows above each other and keep only what is on in <b>both</b>:</p>
+<ul><li>On the left of that lamp, both rows are the same. So everything stays.</li><li>The lamp itself is off in the second row. So it goes off.</li><li>On its right, all were off in the first row. So they stay off.</li></ul>
+<p>All in all, <b>exactly one lamp has gone off</b>: the lowest one that was on. So we do that again and again, and count how often, until everything is dark.</p>
+<p><b>Why is it never wrong?</b> Each round switches off exactly one lamp and switches none on. So there are as many rounds as there were lamps at the beginning.</p>
+<h3>The plan</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE count(days)</span></pre><p>How many lamps are on?</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET count TO 0</span></pre><p>None counted yet.</p></div><div class="row"><pre><span class="ln"><i>3</i>  REPEAT WHILE days is not 0</span></pre><p>0 means that all the lamps are off. As long as it is not 0, there is at least one.</p></div><div class="row"><pre><span class="ln"><i>4</i>    SET days TO days AND (days − 1)</span></pre><p>The lowest lamp that is on goes off. All the others stay.</p></div><div class="row"><pre><span class="ln"><i>5</i>    SET count TO count + 1</span></pre><p>That was one day.</p></div><div class="row"><pre><span class="ln"><i>6</i>  GIVE BACK count</span></pre><p>As many rounds as lamps.</p></div></div>
+<h3>The Java</h3>
+<div class="code"><div class="fn">Type this into Register.java</div><div class="row"><pre><span class="ln"><i>1</i>static int count(int days) {</span></pre><p>The function from the statement. <code>days</code> is a copy, so we may destroy it.</p></div><div class="row"><pre><span class="ln"><i>2</i>    int count = 0;</span></pre><p>For counting.</p></div><div class="row"><pre><span class="ln"><i>3</i>    while (days != 0) {</span></pre><p>If <code>days</code> is 0 from the beginning, the loop never runs, and 0 is right.</p></div><div class="row"><pre><span class="ln"><i>4</i>        days = days &amp; (days - 1);</span></pre><p>The brackets show what comes first. Java would subtract first even without them, but so nobody has to think about it.</p></div><div class="row"><pre><span class="ln"><i>5</i>        count++;</span></pre><p>One lamp has gone off.</p></div><div class="row"><pre><span class="ln"><i>6</i>    }</span><span class="ln"><i>7</i>    return count;</span><span class="ln"><i>8</i>}</span></pre><p>The number of rounds.</p></div></div>
+<p class="say">Switch off one lamp after the other, and count how often you can do it.</p>
+<div class="code"><div class="fn">Type this into Register.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;days in the pool: &quot; + count(1044));</span></pre><p>Nila's month.</p></div></div>
+<p class="say">How often was Nila at the pool?</p>
+<div class="out"><span>What you will see</span><pre>days in the pool: 3</pre></div>
+<h3>Dry run</h3>
+<p>The marked lamps are the ones that change when we subtract 1:</p>
+<div class="trace"><script type="application/json">{"code": ["static int count(int days) {", "    int count = 0;", "    while (days != 0) {", "        days = days & (days - 1);", "        count++;", "    }", "    return count;", "}"], "frames": [{"note": "1044 is 1024 + 16 + 4: the days 10, 4 and 2.", "line": 1, "vars": {"days": 1044}, "rows": [{"label": "days", "cells": ["1", "0", "0", "0", "0", "0", "1", "0", "1", "0", "0"], "hot": [], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}]}, {"note": "No day counted yet.", "line": 2, "vars": {"days": 1044, "count": 0}, "rows": [{"label": "days", "cells": ["1", "0", "0", "0", "0", "0", "1", "0", "1", "0", "0"], "hot": [], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}]}, {"note": "1044 != 0 is true. At least one lamp is on.", "line": 3, "vars": {"days": 1044, "count": 0}, "rows": [{"label": "days", "cells": ["1", "0", "0", "0", "0", "0", "1", "0", "1", "0", "0"], "hot": [], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}]}, {"note": "1044 - 1 = 1043. Lamp 2 goes off, and the 2 lamps to its right come on. AND keeps only what is on in both. 1040 is left.", "line": 4, "vars": {"days": 1040, "count": 0}, "rows": [{"label": "before", "cells": ["1", "0", "0", "0", "0", "0", "1", "0", "1", "0", "0"], "hot": [8], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}, {"label": "minus 1", "cells": ["1", "0", "0", "0", "0", "0", "1", "0", "0", "1", "1"], "hot": [8, 9, 10], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}, {"label": "days", "cells": ["1", "0", "0", "0", "0", "0", "1", "0", "0", "0", "0"], "hot": [], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}]}, {"note": "That was one day. Now 1.", "line": 5, "vars": {"days": 1040, "count": 1}, "rows": [{"label": "days", "cells": ["1", "0", "0", "0", "0", "0", "1", "0", "0", "0", "0"], "hot": [], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}]}, {"note": "1040 != 0 is true. At least one lamp is on.", "line": 3, "vars": {"days": 1040, "count": 1}, "rows": [{"label": "days", "cells": ["1", "0", "0", "0", "0", "0", "1", "0", "0", "0", "0"], "hot": [], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}]}, {"note": "1040 - 1 = 1039. Lamp 4 goes off, and the 4 lamps to its right come on. AND keeps only what is on in both. 1024 is left.", "line": 4, "vars": {"days": 1024, "count": 1}, "rows": [{"label": "before", "cells": ["1", "0", "0", "0", "0", "0", "1", "0", "0", "0", "0"], "hot": [6], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}, {"label": "minus 1", "cells": ["1", "0", "0", "0", "0", "0", "0", "1", "1", "1", "1"], "hot": [6, 7, 8, 9, 10], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}, {"label": "days", "cells": ["1", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"], "hot": [], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}]}, {"note": "That was one day. Now 2.", "line": 5, "vars": {"days": 1024, "count": 2}, "rows": [{"label": "days", "cells": ["1", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"], "hot": [], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}]}, {"note": "1024 != 0 is true. At least one lamp is on.", "line": 3, "vars": {"days": 1024, "count": 2}, "rows": [{"label": "days", "cells": ["1", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"], "hot": [], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}]}, {"note": "1024 - 1 = 1023. Lamp 10 goes off, and the 10 lamps to its right come on. AND keeps only what is on in both. 0 is left.", "line": 4, "vars": {"days": 0, "count": 2}, "rows": [{"label": "before", "cells": ["1", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"], "hot": [0], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}, {"label": "minus 1", "cells": ["0", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1"], "hot": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}, {"label": "days", "cells": ["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"], "hot": [], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}]}, {"note": "That was one day. Now 3.", "line": 5, "vars": {"days": 0, "count": 3}, "rows": [{"label": "days", "cells": ["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"], "hot": [], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}]}, {"note": "0 != 0 is false. All the lamps are off.", "line": 3, "vars": {"days": 0, "count": 3}, "rows": [{"label": "days", "cells": ["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"], "hot": [], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}]}, {"note": "Three lamps were on, and it took three rounds.", "line": 7, "vars": {"days": 0, "count": 3}, "rows": [{"label": "days", "cells": ["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"], "hot": [], "ok": [], "index": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]}]}]}</script></div>
+<p>Try it on paper with 52, that is 110100. 52 &amp; 51 = 48, then 48 &amp; 47 = 32, then 32 &amp; 31 = 0. So <b>3</b> lamps were on.</p>
+<p class="limits">The number may be as large as an <code>int</code> can be, but it has at most 31 lamps on. So there are never more than 31 rounds, and time is no question here. Numbers below 0 are not promised. This way would work for them too, because the loop asks for <code>!= 0</code>, and each round still switches one lamp off.</p>
+<p class="cost">One round for each lamp that is on, so at most 32. That is O(1) time, and O(1) memory.</p>
+</details></section>
+</main>
+<footer><a href="lesson.html">← Lesson 134</a><span></span></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

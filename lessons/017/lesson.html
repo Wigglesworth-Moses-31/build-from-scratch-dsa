@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>017 Insert, delete and shift</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body data-lesson="017"><header><a href="../../index.html">All lessons</a><p>Part 3: Arrays</p>
+<h1><small>017</small> Insert, delete and shift</h1></header>
+<main><section id="problem"><h2>The everyday problem</h2>
+<p>Your shopping list says: milk, bread, eggs, rice. Then you remember the tea. In this shop the tea stands right behind the milk, so you want it there on the list and not at the end. Later the milk is in your basket, and it should disappear from the list.</p>
+<p>On paper you squeeze "tea" between two lines, or you cross something out. An array cannot do that. From lesson 015 we know two things about it: its boxes stand directly beside each other, and there are always exactly as many as in the beginning. There is no room between box 0 and box 1. And a box cannot be cut out of the row.</p>
+<p>So how can one put something in between, or take something out? The boxes must stay. What we can move is <b>what is in them</b>.</p>
+</section>
+<section id="picture"><h2>Picture it</h2>
+<p>Think of a bench in the cinema with six seats. Four friends sit on it, side by side from the left. Two seats at the right end are free.</p>
+<figure><svg viewBox="0 0 620 120" width="620" role="img" aria-label="Six seats. Milk, bread, eggs and rice sit on the first four, two are free."><g text-anchor="middle" font-size="16"><rect x="10" y="30" width="95" height="50" class="s-hot"/><text x="57" y="61" class="s-onhot">milk</text><rect x="105" y="30" width="95" height="50" class="s-hot"/><text x="152" y="61" class="s-onhot">bread</text><rect x="200" y="30" width="95" height="50" class="s-hot"/><text x="247" y="61" class="s-onhot">eggs</text><rect x="295" y="30" width="95" height="50" class="s-hot"/><text x="342" y="61" class="s-onhot">rice</text><rect x="390" y="30" width="95" height="50" class="s-box"/><rect x="485" y="30" width="95" height="50" class="s-box"/><g font-size="13"><text x="57" y="100" class="s-soft">0</text><text x="152" y="100" class="s-soft">1</text><text x="247" y="100" class="s-soft">2</text><text x="342" y="100" class="s-soft">3</text><text x="437" y="100" class="s-soft">4</text><text x="532" y="100" class="s-soft">5</text></g><text x="200" y="20" font-size="14">count = 4</text><text x="485" y="20" font-size="14">free</text></g></svg>
+<figcaption>Capacity 6: that many boxes there are. Count 4: that many are in use. The first free box has the number 4, the same as the count.</figcaption></figure>
+<ul><li><b>Somebody comes and wants the second seat.</b> Then everybody from the second seat on moves one seat to the right. The person at the <b>right end</b> must move first, because only there is a free seat.</li>
+<li><b>Somebody in the front leaves.</b> Then everybody behind moves one seat to the left. Now the one directly beside the gap moves first.</li>
+<li><b>Somebody comes and takes the end.</b> Then nobody has to move.</li></ul>
+<table><tr><th>In the cinema</th><th>Its name</th></tr>
+<tr><td>how many seats the bench has</td><td><b>capacity</b>, the length of the array. It never changes.</td></tr>
+<tr><td>how many people sit on it</td><td><b>count</b>. It changes all the time.</td></tr>
+<tr><td>everybody moves one seat</td><td>to <b>shift</b></td></tr>
+<tr><td>sit down in between</td><td>to <b>insert</b></td></tr>
+<tr><td>leave</td><td>to <b>delete</b> or remove</td></tr></table>
+<p>All people sit <b>without gaps from the left</b>. This is our rule, and every action must keep it. Because of this rule one number, the count, is enough to know which seats are taken.</p>
+</section>
+<section id="byhand"><h2>Follow it by hand</h2>
+<h3>1. Insert, the slow way: a new row</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "The slow way. We want tea at place 1. We take a completely new row with one box more, and fill it from left to right.", "vars": {"writes": 0}, "rows": [{"label": "Old", "cells": ["milk", "bread", "eggs", "rice"]}, {"label": "New", "cells": [null, null, null, null, null]}]}, {"note": "milk stands before place 1. Copy it to the same place. It stays where it was, and still we had to touch it.", "vars": {"writes": 1}, "rows": [{"label": "Old", "cells": ["milk", "bread", "eggs", "rice"], "hot": [0]}, {"label": "New", "cells": ["milk", null, null, null, null], "hot": [0]}]}, {"note": "Now comes tea.", "vars": {"writes": 2}, "rows": [{"label": "Old", "cells": ["milk", "bread", "eggs", "rice"]}, {"label": "New", "cells": ["milk", "tea", null, null, null], "hot": [1]}]}, {"note": "bread goes one box further right than before.", "vars": {"writes": 3}, "rows": [{"label": "Old", "cells": ["milk", "bread", "eggs", "rice"], "hot": [1]}, {"label": "New", "cells": ["milk", "tea", "bread", null, null], "hot": [2]}]}, {"note": "eggs goes one box further right than before.", "vars": {"writes": 4}, "rows": [{"label": "Old", "cells": ["milk", "bread", "eggs", "rice"], "hot": [2]}, {"label": "New", "cells": ["milk", "tea", "bread", "eggs", null], "hot": [3]}]}, {"note": "rice goes one box further right than before.", "vars": {"writes": 5}, "rows": [{"label": "Old", "cells": ["milk", "bread", "eggs", "rice"], "hot": [3]}, {"label": "New", "cells": ["milk", "tea", "bread", "eggs", "rice"], "hot": [4]}]}, {"note": "The result is right, but every single thing was written again, also those in front that never needed to move. And we needed a second row.", "vars": {"writes": 5}, "rows": [{"label": "Old", "cells": ["milk", "bread", "eggs", "rice"]}, {"label": "New", "cells": ["milk", "tea", "bread", "eggs", "rice"]}]}]}</script></div>
+<h3>2. Shift, but from the wrong side</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "The better way uses the same row. There are free boxes at the end. bread, eggs and rice must each move one box to the right, so that place 1 becomes free. With whom do we begin? Let us try it with bread.", "vars": {}, "rows": [{"label": "Items", "cells": ["milk", "bread", "eggs", "rice", null, null], "hot": [1]}]}, {"note": "bread is copied to place 2. But eggs was there! It is overwritten, and nobody else has it. It is lost.", "vars": {}, "rows": [{"label": "Items", "cells": ["milk", "bread", "bread", "rice", null, null], "hot": [2]}]}, {"note": "And it goes on: what we now move from place 2 to place 3 is bread again.", "vars": {}, "rows": [{"label": "Items", "cells": ["milk", "bread", "bread", "bread", null, null], "hot": [3]}]}, {"note": "So we must not begin at the front. Whoever moves needs a FREE box to move into. At the beginning only the box behind the last thing is free.", "vars": {}, "rows": [{"label": "Items", "cells": ["milk", "bread", "bread", "bread", null, null]}]}]}</script></div>
+<h3>3. Shift from the right side</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "Begin at the END. Behind rice there is a free box.", "vars": {"moves": 0}, "rows": [{"label": "Items", "cells": ["milk", "bread", "eggs", "rice", null, null], "hot": [4]}]}, {"note": "rice moves from place 3 to place 4. Nothing is lost, because place 4 was free from the start. Now place 3 may be overwritten.", "vars": {"moves": 1}, "rows": [{"label": "Items", "cells": ["milk", "bread", "eggs", "rice", "rice", null], "hot": [4]}]}, {"note": "eggs moves from place 2 to place 3. Nothing is lost, because place 3 was free: the thing that stood there has already moved. Now place 2 may be overwritten.", "vars": {"moves": 2}, "rows": [{"label": "Items", "cells": ["milk", "bread", "eggs", "eggs", "rice", null], "hot": [3]}]}, {"note": "bread moves from place 1 to place 2. Nothing is lost, because place 2 was free: the thing that stood there has already moved. Now place 1 may be overwritten.", "vars": {"moves": 3}, "rows": [{"label": "Items", "cells": ["milk", "bread", "bread", "eggs", "rice", null], "hot": [2]}]}, {"note": "Place 1 is free for tea. bread is still written there, but its copy is safe at place 2.", "vars": {"moves": 3}, "rows": [{"label": "Items", "cells": ["milk", "tea", "bread", "eggs", "rice", null], "hot": [1]}]}, {"note": "Three moves. milk was not touched, because it stands in front of the gap.", "vars": {"moves": 3}, "rows": [{"label": "Items", "cells": ["milk", "tea", "bread", "eggs", "rice", null], "dim": [0]}]}]}</script></div>
+<p><b>Why is nothing ever lost?</b> At every move, something goes into a box that is free, or whose content already has a copy one box further right. That is true for the first move, because the box behind the last thing is free. And each move prepares the box for the next one.</p>
+<h3>4. Take something out</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "milk is bought and should go. If we only empty its box, there is a hole in the row. All others must close up to the left.", "vars": {"moves": 0}, "rows": [{"label": "Items", "cells": ["milk", "tea", "bread", "eggs", "rice", null], "hot": [0]}]}, {"note": "tea moves from place 1 to place 0. This time we begin at the FRONT, because the free box is at the front.", "vars": {"moves": 1}, "rows": [{"label": "Items", "cells": ["tea", "tea", "bread", "eggs", "rice", null], "hot": [0]}]}, {"note": "bread moves from place 2 to place 1. Place 1 has just been left.", "vars": {"moves": 2}, "rows": [{"label": "Items", "cells": ["tea", "bread", "bread", "eggs", "rice", null], "hot": [1]}]}, {"note": "eggs moves from place 3 to place 2. Place 2 has just been left.", "vars": {"moves": 3}, "rows": [{"label": "Items", "cells": ["tea", "bread", "eggs", "eggs", "rice", null], "hot": [2]}]}, {"note": "rice moves from place 4 to place 3. Place 3 has just been left.", "vars": {"moves": 4}, "rows": [{"label": "Items", "cells": ["tea", "bread", "eggs", "rice", "rice", null], "hot": [3]}]}, {"note": "rice now stands there twice. The last box is cleared. The row has one thing less.", "vars": {"moves": 4}, "rows": [{"label": "Items", "cells": ["tea", "bread", "eggs", "rice", null, null], "hot": [4]}]}]}</script></div>
+<p>The rule for both directions: <b>the one that stands beside the free box moves first.</b> When we insert, the free box is at the end. When we delete, it is where something was taken out.</p>
+</section>
+<section id="plan"><h2>The plan in pseudocode, before any Java</h2>
+<p>First the slow plan for inserting, to compare:</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE slowInsert(old, place, item)</span></pre><p>The old row, the place, and the new thing.</p></div><div class="row"><pre><span class="ln"><i>2</i>  MAKE a new row with one box more</span></pre><p>A second row, although we may have free boxes in the first.</p></div><div class="row"><pre><span class="ln"><i>3</i>  COPY everything before place to the same box</span></pre><p>These did not have to move at all, but the new row needs them too.</p></div><div class="row"><pre><span class="ln"><i>4</i>  PUT item INTO box place</span></pre><p>The new thing.</p></div><div class="row"><pre><span class="ln"><i>5</i>  COPY everything from place on, one box further right</span></pre><p>The others.</p></div><div class="row"><pre><span class="ln"><i>6</i>  GIVE BACK the new row</span></pre><p>With n things that is always n + 1 writes, no matter where the new thing goes.</p></div></div>
+<h3>Plan A: the list, and adding at the end</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>MAKE a list (capacity)</span><span class="ln"><i>2</i>  MAKE a row called items with that many boxes</span></pre><p>More boxes than we need right now, so that there is room to grow.</p></div><div class="row"><pre><span class="ln"><i>3</i>  SET count TO 0</span></pre><p>Many boxes, but nothing on the list yet. These are two different numbers.</p></div><div class="row"><pre><span class="ln"><i>4</i> </span><span class="ln"><i>5</i>DEFINE add(item)</span></pre><p>Put something at the end.</p></div><div class="row"><pre><span class="ln"><i>6</i>  IF count equals the capacity, GIVE BACK false</span></pre><p>No free box. We must ask this first, or line 7 would write outside the row.</p></div><div class="row"><pre><span class="ln"><i>7</i>  PUT item INTO box count</span></pre><p>The boxes 0 to count − 1 are taken. So <code>count</code> is the number of the first free one.</p></div><div class="row"><pre><span class="ln"><i>8</i>  SET count TO count + 1</span></pre><p>Only after writing. Before it, we would leave a hole.</p></div><div class="row"><pre><span class="ln"><i>9</i>  GIVE BACK true</span></pre><p>It worked.</p></div><div class="row"><pre><span class="ln"><i>10</i> </span><span class="ln"><i>11</i>DEFINE show()</span></pre><p>Look at the list.</p></div><div class="row"><pre><span class="ln"><i>12</i>  REPEAT for i from 0 while i is less than count</span></pre><p>Up to the count and <b>not</b> up to the capacity. Behind the count there is nothing of ours.</p></div><div class="row"><pre><span class="ln"><i>13</i>    SHOW i + 1 and box i</span></pre><p>Box 0 is line 1 for a person.</p></div></div>
+<h3>Plan B: insert</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE insertAt(place, item)</span></pre><p>Places are counted from 0, like boxes.</p></div><div class="row"><pre><span class="ln"><i>2</i>  IF the row is full, OR place is below 0, OR place is more than count</span><span class="ln"><i>3</i>    GIVE BACK false</span></pre><p>Full, or a place that makes no sense. Place = count is allowed: it is directly behind the last thing. One more would leave a hole.</p></div><div class="row"><pre><span class="ln"><i>4</i>  REPEAT for i from count down, while i is more than place</span></pre><p>Begin at the free box behind the last thing, and go to the <b>left</b>. Stop when the box we want is free.</p></div><div class="row"><pre><span class="ln"><i>5</i>    SET box i TO box (i - 1)</span></pre><p>Take over what stands on the left. This moves one thing one box to the right.</p></div><div class="row"><pre><span class="ln"><i>6</i>  PUT item INTO box place</span></pre><p>Now nothing that we still need is in there.</p></div><div class="row"><pre><span class="ln"><i>7</i>  SET count TO count + 1</span><span class="ln"><i>8</i>  GIVE BACK true</span></pre><p>One thing more, and it worked.</p></div></div>
+<h3>Plan C: remove</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE removeAt(place)</span></pre><p>Which thing should go?</p></div><div class="row"><pre><span class="ln"><i>2</i>  IF there is nothing at this place, GIVE BACK nothing</span></pre><p>The place must be between 0 and count − 1.</p></div><div class="row"><pre><span class="ln"><i>3</i>  SET gone TO box place</span></pre><p>Keep it, because its box is overwritten in a moment, and the caller may want to know what it was.</p></div><div class="row"><pre><span class="ln"><i>4</i>  REPEAT for i from place while i is less than count - 1</span></pre><p>Begin at the gap and go to the <b>right</b>. The last turn must have a right neighbour, so we stop one earlier than usual.</p></div><div class="row"><pre><span class="ln"><i>5</i>    SET box i TO box (i + 1)</span></pre><p>Take over what stands on the right.</p></div><div class="row"><pre><span class="ln"><i>6</i>  SET count TO count - 1</span></pre><p>One thing less.</p></div><div class="row"><pre><span class="ln"><i>7</i>  CLEAR box count</span></pre><p>The last thing now stands there twice. <code>count</code> is already smaller, so it is the number of exactly this box.</p></div><div class="row"><pre><span class="ln"><i>8</i>  GIVE BACK gone</span></pre><p>What was taken out.</p></div></div>
+<h3>Plan D: remove quickly, if the order does not matter</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE removeQuick(place)</span><span class="ln"><i>2</i>  IF there is nothing at this place, GIVE BACK nothing</span><span class="ln"><i>3</i>  SET gone TO box place</span></pre><p>As before.</p></div><div class="row"><pre><span class="ln"><i>4</i>  SET count TO count - 1</span></pre><p>Now <code>count</code> is the number of the last box in use.</p></div><div class="row"><pre><span class="ln"><i>5</i>  SET box place TO box count</span></pre><p>The last thing jumps into the gap. Nobody else moves. But the order is a different one now.</p></div><div class="row"><pre><span class="ln"><i>6</i>  CLEAR box count</span><span class="ln"><i>7</i>  GIVE BACK gone</span></pre><p>Clear the old place, and say what was taken out.</p></div></div>
+<h3>Plan E: shift a full row in a circle</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE shiftRight(names)</span></pre><p>The duty list of a shared flat. Every day, the one at the end comes to the front.</p></div><div class="row"><pre><span class="ln"><i>2</i>  IF there are fewer than 2 names, leave</span></pre><p>With one name or none there is nothing to do. Line 3 also needs at least one box.</p></div><div class="row"><pre><span class="ln"><i>3</i>  SET last TO the last box</span></pre><p>Here every box is taken. There is no free one to begin with. So we make one: keep the last name in a box of its own.</p></div><div class="row"><pre><span class="ln"><i>4</i>  REPEAT for i from the last box down, while i is more than 0</span><span class="ln"><i>5</i>    SET box i TO box (i - 1)</span></pre><p>The same shift as in insertAt, for the whole row.</p></div><div class="row"><pre><span class="ln"><i>6</i>  SET box 0 TO last</span></pre><p>The gap is now at the front, and the kept name goes in.</p></div></div>
+<table><tr><th>In the plan</th><th>In Java</th></tr>
+<tr><td>a row for texts</td><td><code>String[] items = new String[capacity];</code></td></tr>
+<tr><td>the capacity</td><td><code>items.length</code></td></tr>
+<tr><td>from count down, while more than place</td><td><code>for (int i = count; i &gt; place; i--)</code></td></tr>
+<tr><td>clear box count</td><td><code>items[count] = null;</code></td></tr>
+<tr><td>give back nothing</td><td><code>return null;</code></td></tr></table>
+</section>
+<section id="build"><h2>Build it, one piece at a time</h2>
+<pre class="cmd">mkdir -p ~/Study/DSA/Build_From_Scratch/my-code/017
+cd ~/Study/DSA/Build_From_Scratch/my-code/017
+touch ShoppingList.java ListApp.java Duty.java Ready.java
+open -a "Visual Studio Code" .</pre>
+<h3>Piece 1: a list that can grow at the end</h3>
+<p>Write the class <code>ShoppingList</code>. Inside it:</p>
+<div class="code"><div class="fn">Type this into ShoppingList.java</div><div class="row"><pre><span class="ln"><i>1</i>private String[] items;</span></pre><p>The row of texts. It is private, so that nobody from outside can make a hole in it.</p></div><div class="row"><pre><span class="ln"><i>2</i>private int count = 0;</span></pre><p>How many boxes are in use. The array itself does not know this. It only knows its length.</p></div><div class="row"><pre><span class="ln"><i>3</i> </span><span class="ln"><i>4</i>public ShoppingList(int capacity) {</span></pre><p>Whoever makes a list says how many boxes it should have at most.</p></div><div class="row"><pre><span class="ln"><i>5</i>    items = new String[capacity];</span><span class="ln"><i>6</i>}</span></pre><p>All boxes are <code>null</code> at the beginning, as you saw in lesson 015.</p></div></div>
+<p class="say">Take a row of empty boxes, and remember that none of them is in use yet.</p>
+<div class="code"><div class="fn">Type this into ShoppingList.java</div><div class="row"><pre><span class="ln"><i>1</i>public boolean add(String item) {</span></pre><p>Gives back whether there was room.</p></div><div class="row"><pre><span class="ln"><i>2</i>    if (count == items.length) {</span></pre><p>As many in use as there are? Then it is full.</p></div><div class="row"><pre><span class="ln"><i>3</i>        return false;</span><span class="ln"><i>4</i>    }</span></pre><p>Nothing has been changed.</p></div><div class="row"><pre><span class="ln"><i>5</i>    items[count] = item;</span></pre><p><code>count</code> is the number of the first free box. No loop is needed to find it.</p></div><div class="row"><pre><span class="ln"><i>6</i>    count++;</span></pre><p>One more is in use.</p></div><div class="row"><pre><span class="ln"><i>7</i>    return true;</span><span class="ln"><i>8</i>}</span></pre><p>It worked.</p></div></div>
+<p class="say">If there is room, put the thing into the first free box and count it.</p>
+<div class="code"><div class="fn">Type this into ShoppingList.java</div><div class="row"><pre><span class="ln"><i>1</i>public void show() {</span></pre><p>It only shows things.</p></div><div class="row"><pre><span class="ln"><i>2</i>    for (int i = 0; i &lt; count; i++) {</span></pre><p><code>i &lt; count</code>, not <code>i &lt; items.length</code>. The free boxes are not part of the list.</p></div><div class="row"><pre><span class="ln"><i>3</i>        System.out.println((i + 1) + &quot;. &quot; + items[i]);</span><span class="ln"><i>4</i>    }</span><span class="ln"><i>5</i>}</span></pre><p>From the box number to a number for people.</p></div></div>
+<p class="say">Show everything that is on the list, with numbers from 1.</p>
+<p>In <code>ListApp.java</code>, the class <code>ListApp</code> with a <code>main</code>:</p>
+<div class="code"><div class="fn">Type this into ListApp.java</div><div class="row"><pre><span class="ln"><i>1</i>ShoppingList list = new ShoppingList(6);</span></pre><p>Room for six things.</p></div><div class="row"><pre><span class="ln"><i>2</i>list.add(&quot;milk&quot;);</span><span class="ln"><i>3</i>list.add(&quot;bread&quot;);</span><span class="ln"><i>4</i>list.add(&quot;eggs&quot;);</span><span class="ln"><i>5</i>list.add(&quot;rice&quot;);</span></pre><p>Four things, one behind the other.</p></div><div class="row"><pre><span class="ln"><i>6</i>list.show();</span></pre><p>Look at it.</p></div></div>
+<p class="say">Write four things on a list with room for six, and show it.</p>
+<pre class="cmd">javac ShoppingList.java ListApp.java
+java ListApp</pre>
+<div class="out"><span>What you will see</span><pre>1. milk
+2. bread
+3. eggs
+4. rice</pre></div>
+<h3>Piece 2: how many, and what is where</h3>
+<div class="code"><div class="fn">Type this into ShoppingList.java</div><div class="row"><pre><span class="ln"><i>1</i>public int size() {</span></pre><p>How many things are on the list?</p></div><div class="row"><pre><span class="ln"><i>2</i>    return count;</span><span class="ln"><i>3</i>}</span></pre><p>The count, not the length of the array. The user does not care how many boxes we have in reserve.</p></div><div class="row"><pre><span class="ln"><i>4</i> </span></pre><p>An empty line for the eyes.</p></div><div class="row"><pre><span class="ln"><i>5</i>public String get(int place) {</span></pre><p>What stands at this place?</p></div><div class="row"><pre><span class="ln"><i>6</i>    if (place &lt; 0 || place &gt;= count) {</span></pre><p><code>&gt;= count</code>, although box <code>count</code> may exist. But it is free, and there is nothing of ours in it.</p></div><div class="row"><pre><span class="ln"><i>7</i>        return null;</span><span class="ln"><i>8</i>    }</span></pre><p><code>null</code> as a sign for "nothing there".</p></div><div class="row"><pre><span class="ln"><i>9</i>    return items[place];</span><span class="ln"><i>10</i>}</span></pre><p>One step.</p></div></div>
+<p class="say">Tell how many things there are. And if somebody asks for a place, look whether something is there.</p>
+<p>The four things stay in <code>main</code>. New are the last three lines:</p>
+<div class="code"><div class="fn">Type this into ListApp.java</div><div class="row"><pre><span class="ln"><i>1</i>ShoppingList list = new ShoppingList(6);</span></pre><p>Six boxes.</p></div><div class="row"><pre><span class="ln"><i>2</i>list.add(&quot;milk&quot;);</span><span class="ln"><i>3</i>list.add(&quot;bread&quot;);</span><span class="ln"><i>4</i>list.add(&quot;eggs&quot;);</span><span class="ln"><i>5</i>list.add(&quot;rice&quot;);</span></pre><p>Four things.</p></div><div class="row"><pre><span class="ln"><i>6</i>System.out.println(&quot;Things: &quot; + list.size());</span></pre><p>How many?</p></div><div class="row"><pre><span class="ln"><i>7</i>System.out.println(&quot;Place 2: &quot; + list.get(2));</span></pre><p>A place in the middle.</p></div><div class="row"><pre><span class="ln"><i>8</i>System.out.println(&quot;Place 5: &quot; + list.get(5));</span></pre><p>A box that exists, but is free.</p></div></div>
+<p class="say">Ask how many things there are, and look at two places.</p>
+<div class="out"><span>What you will see</span><pre>Things: 4
+Place 2: eggs
+Place 5: null</pre></div>
+<h3>Piece 3: insert</h3>
+<div class="code"><div class="fn">Type this into ShoppingList.java</div><div class="row"><pre><span class="ln"><i>1</i>public boolean insertAt(int place, String item) {</span></pre><p>Where, and what. Places count from 0.</p></div><div class="row"><pre><span class="ln"><i>2</i>    if (count == items.length || place &lt; 0 || place &gt; count) {</span></pre><p>Three reasons to refuse. <code>place &gt; count</code> and not <code>&gt;=</code>, because the place directly behind the last thing is allowed.</p></div><div class="row"><pre><span class="ln"><i>3</i>        return false;</span><span class="ln"><i>4</i>    }</span></pre><p>Refused before anything was moved. A half-done shift would be worse than none.</p></div><div class="row"><pre><span class="ln"><i>5</i>    for (int i = count; i &gt; place; i--) {</span></pre><p><code>i</code> is always the box that is being filled. It begins with the free one, <code>count</code>, and goes down with <code>i--</code>. When <code>i</code> has reached <code>place</code>, that box is free, and we stop.</p></div><div class="row"><pre><span class="ln"><i>6</i>        items[i] = items[i - 1];</span><span class="ln"><i>7</i>    }</span></pre><p>Take over what stands one box to the left.</p></div><div class="row"><pre><span class="ln"><i>8</i>    items[place] = item;</span></pre><p>The gap is filled.</p></div><div class="row"><pre><span class="ln"><i>9</i>    count++;</span></pre><p>One more.</p></div><div class="row"><pre><span class="ln"><i>10</i>    return true;</span><span class="ln"><i>11</i>}</span></pre><p>It worked.</p></div></div>
+<p class="say">If there is room and the place makes sense, move everybody from the end up to this place one box to the right. Then put the new thing in.</p>
+<div class="code"><div class="fn">Type this into ListApp.java</div><div class="row"><pre><span class="ln"><i>1</i>ShoppingList list = new ShoppingList(6);</span><span class="ln"><i>2</i>list.add(&quot;milk&quot;);</span><span class="ln"><i>3</i>list.add(&quot;bread&quot;);</span><span class="ln"><i>4</i>list.add(&quot;eggs&quot;);</span></pre><p>As before.</p></div><div class="row"><pre><span class="ln"><i>5</i>list.add(&quot;rice&quot;);</span></pre><p>Four things.</p></div><div class="row"><pre><span class="ln"><i>6</i>list.insertAt(1, &quot;tea&quot;);</span></pre><p>Behind the milk, which stands at place 0.</p></div><div class="row"><pre><span class="ln"><i>7</i>list.show();</span></pre><p>Milk, tea, bread, eggs, rice.</p></div><div class="row"><pre><span class="ln"><i>8</i>System.out.println(&quot;Place 9: &quot; + list.insertAt(9, &quot;soap&quot;));</span></pre><p>Place 9 would leave a hole.</p></div></div>
+<p class="say">Squeeze in the tea behind the milk. Then try a place that does not make sense.</p>
+<div class="out"><span>What you will see</span><pre>1. milk
+2. tea
+3. bread
+4. eggs
+5. rice
+Place 9: false</pre></div>
+<h3>Piece 4: remove</h3>
+<div class="code"><div class="fn">Type this into ShoppingList.java</div><div class="row"><pre><span class="ln"><i>1</i>public String removeAt(int place) {</span></pre><p>Gives back the thing that was removed.</p></div><div class="row"><pre><span class="ln"><i>2</i>    if (place &lt; 0 || place &gt;= count) {</span><span class="ln"><i>3</i>        return null;</span><span class="ln"><i>4</i>    }</span></pre><p>Nothing at this place. The same check as in <code>get</code>. An empty list is covered too: then count is 0, and every place is refused.</p></div><div class="row"><pre><span class="ln"><i>5</i>    String gone = items[place];</span></pre><p>Keep it before it is overwritten.</p></div><div class="row"><pre><span class="ln"><i>6</i>    for (int i = place; i &lt; count - 1; i++) {</span></pre><p>From the gap to the right. The last <code>i</code> is <code>count - 2</code>, and it takes from box <code>count - 1</code>, which is the last one in use.</p></div><div class="row"><pre><span class="ln"><i>7</i>        items[i] = items[i + 1];</span><span class="ln"><i>8</i>    }</span></pre><p>Take over what stands one box to the right.</p></div><div class="row"><pre><span class="ln"><i>9</i>    count--;</span></pre><p>One less.</p></div><div class="row"><pre><span class="ln"><i>10</i>    items[count] = null;</span></pre><p>The last thing has moved, but its old box still leads to it. We cut that off. Nobody would see it, because <code>show</code> stops at the count. But as long as a box leads to an object, the garbage collection from lesson 007 cannot take it away.</p></div><div class="row"><pre><span class="ln"><i>11</i>    return gone;</span><span class="ln"><i>12</i>}</span></pre><p>The caller gets the thing.</p></div></div>
+<p class="say">Keep the thing that goes. Everybody behind it moves one box to the left. Clear the last box, and hand over the thing.</p>
+<div class="code"><div class="fn">Type this into ListApp.java</div><div class="row"><pre><span class="ln"><i>1</i>ShoppingList list = new ShoppingList(6);</span><span class="ln"><i>2</i>list.add(&quot;milk&quot;);</span><span class="ln"><i>3</i>list.add(&quot;bread&quot;);</span><span class="ln"><i>4</i>list.add(&quot;eggs&quot;);</span></pre><p>As before.</p></div><div class="row"><pre><span class="ln"><i>5</i>list.add(&quot;rice&quot;);</span></pre><p>Four things.</p></div><div class="row"><pre><span class="ln"><i>6</i>list.insertAt(1, &quot;tea&quot;);</span></pre><p>Tea at place 1.</p></div><div class="row"><pre><span class="ln"><i>7</i>System.out.println(&quot;Bought: &quot; + list.removeAt(0));</span></pre><p>Take out the milk, and show what came back.</p></div><div class="row"><pre><span class="ln"><i>8</i>list.show();</span></pre><p>Four things are left, at the places 0 to 3.</p></div><div class="row"><pre><span class="ln"><i>9</i>System.out.println(&quot;Place 4: &quot; + list.removeAt(4));</span></pre><p>There is nothing at place 4 any more.</p></div></div>
+<p class="say">Take the milk off the list. Then try a place where there is nothing.</p>
+<div class="out"><span>What you will see</span><pre>Bought: milk
+1. tea
+2. bread
+3. eggs
+4. rice
+Place 4: null</pre></div>
+<h3>Piece 5: remove quickly</h3>
+<div class="code"><div class="fn">Type this into ShoppingList.java</div><div class="row"><pre><span class="ln"><i>1</i>public String removeQuick(int place) {</span></pre><p>The same task, but the order may change.</p></div><div class="row"><pre><span class="ln"><i>2</i>    if (place &lt; 0 || place &gt;= count) {</span><span class="ln"><i>3</i>        return null;</span><span class="ln"><i>4</i>    }</span></pre><p>Nothing at this place.</p></div><div class="row"><pre><span class="ln"><i>5</i>    String gone = items[place];</span></pre><p>Keep the thing.</p></div><div class="row"><pre><span class="ln"><i>6</i>    count--;</span></pre><p>Count down first. After that <code>count</code> is the number of the last box in use.</p></div><div class="row"><pre><span class="ln"><i>7</i>    items[place] = items[count];</span></pre><p>The last thing goes into the gap. If the removed thing <b>was</b> the last one, it is copied onto itself, and that does no harm.</p></div><div class="row"><pre><span class="ln"><i>8</i>    items[count] = null;</span></pre><p>Clear the old place.</p></div><div class="row"><pre><span class="ln"><i>9</i>    return gone;</span><span class="ln"><i>10</i>}</span></pre><p>Hand it over.</p></div></div>
+<p class="say">Take the thing out and fill the gap with the very last thing on the list.</p>
+<div class="code"><div class="fn">Type this into ListApp.java</div><div class="row"><pre><span class="ln"><i>1</i>ShoppingList list = new ShoppingList(6);</span><span class="ln"><i>2</i>list.add(&quot;milk&quot;);</span><span class="ln"><i>3</i>list.add(&quot;bread&quot;);</span><span class="ln"><i>4</i>list.add(&quot;eggs&quot;);</span></pre><p>As before.</p></div><div class="row"><pre><span class="ln"><i>5</i>list.add(&quot;rice&quot;);</span></pre><p>Four things.</p></div><div class="row"><pre><span class="ln"><i>6</i>list.insertAt(1, &quot;tea&quot;);</span><span class="ln"><i>7</i>list.removeAt(0);</span></pre><p>Tea in, milk out. The list is now tea, bread, eggs, rice.</p></div><div class="row"><pre><span class="ln"><i>8</i>System.out.println(&quot;Bought: &quot; + list.removeQuick(0));</span></pre><p>Take out the first one, quickly.</p></div><div class="row"><pre><span class="ln"><i>9</i>list.show();</span></pre><p>See what happened to the order.</p></div></div>
+<p class="say">Take the first thing out in the quick way and look at the new order.</p>
+<div class="out"><span>What you will see</span><pre>Bought: tea
+1. rice
+2. bread
+3. eggs</pre></div>
+<p>rice was last and is first now. For a shopping list that you walk through in order, this is bad. For a bag of things without any order it is perfect.</p>
+<h3>Piece 6: an extra build, the duty list in a circle</h3>
+<p>Four people share a flat. Whoever is at the top does the dishes today. Each day all names move down one place, and the last one comes to the top. This is a row without free boxes. In <code>Duty.java</code>, inside the class <code>Duty</code>:</p>
+<div class="code"><div class="fn">Type this into Duty.java</div><div class="row"><pre><span class="ln"><i>1</i>static void shiftRight(String[] names) {</span></pre><p>It gives nothing back. It changes the row of the caller, because both references lead to the same row (lesson 015).</p></div><div class="row"><pre><span class="ln"><i>2</i>    if (names.length &lt; 2) {</span><span class="ln"><i>3</i>        return;</span><span class="ln"><i>4</i>    }</span></pre><p>Nothing to do for one name or none.</p></div><div class="row"><pre><span class="ln"><i>5</i>    String last = names[names.length - 1];</span></pre><p>Keep the last name. Now its box may be overwritten. This gives us the free box that we need for a start.</p></div><div class="row"><pre><span class="ln"><i>6</i>    for (int i = names.length - 1; i &gt; 0; i--) {</span></pre><p>From the last box down to box 1. Box 0 has no left neighbour, so it must not take part.</p></div><div class="row"><pre><span class="ln"><i>7</i>        names[i] = names[i - 1];</span><span class="ln"><i>8</i>    }</span></pre><p>Take over the name on the left.</p></div><div class="row"><pre><span class="ln"><i>9</i>    names[0] = last;</span><span class="ln"><i>10</i>}</span></pre><p>The kept name goes to the front.</p></div></div>
+<p class="say">Keep the last name in your hand. Everybody else moves down one place. Then write the kept name at the top.</p>
+<div class="code"><div class="fn">Type this into Duty.java</div><div class="row"><pre><span class="ln"><i>1</i>String[] names = {&quot;Asha&quot;, &quot;Ravi&quot;, &quot;Meena&quot;, &quot;Kabir&quot;};</span></pre><p>Four names, a full row.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;Today: &quot; + names[0]);</span></pre><p>Today.</p></div><div class="row"><pre><span class="ln"><i>3</i>shiftRight(names);</span></pre><p>One day passes.</p></div><div class="row"><pre><span class="ln"><i>4</i>for (String name : names) {</span><span class="ln"><i>5</i>    System.out.println(name);</span><span class="ln"><i>6</i>}</span></pre><p>Show all of them, with the short loop from lesson 016.</p></div></div>
+<p class="say">Show who has duty today, let one day pass, and show the new list.</p>
+<pre class="cmd">javac Duty.java
+java Duty</pre>
+<div class="out"><span>What you will see</span><pre>Today: Asha
+Kabir
+Asha
+Ravi
+Meena</pre></div>
+<h3>What Java has ready</h3>
+<p>Shifting is needed so often that Java has a machine for it: <code>System.arraycopy</code>. It has five inputs: from which row, from which box, into which row, to which box, and how many. Try it in <code>Ready.java</code>:</p>
+<div class="code"><div class="fn">Type this into Ready.java</div><div class="row"><pre><span class="ln"><i>1</i>String[] items = {&quot;milk&quot;, &quot;bread&quot;, &quot;eggs&quot;, &quot;rice&quot;, null, null};</span></pre><p>Four things and two free boxes.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.arraycopy(items, 1, items, 2, 3);</span></pre><p>From items, box 1 on, into items, box 2 on, three things. The machine takes care of the right direction by itself, even if both places overlap.</p></div><div class="row"><pre><span class="ln"><i>3</i>items[1] = &quot;tea&quot;;</span></pre><p>The gap is free.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(java.util.Arrays.toString(items));</span></pre><p>Show the row.</p></div></div>
+<p class="say">Move three things one box to the right in a single command. Then put the tea in.</p>
+<div class="out"><span>What you will see</span><pre>[milk, tea, bread, eggs, rice, null]</pre></div>
+<p>It is shorter, and it is quicker because it can move many boxes in one go. But it is <b>not free</b>: it still has to move every single one of them. The work still grows with the number of things behind the place.</p>
+</section>
+<section id="dryrun"><h2>Dry run: walk through the finished code</h2>
+<h3>1. A tiny list, until it is full</h3>
+<div class="trace"><script type="application/json">{"code": ["private String[] items;", "private int count = 0;", "", "public ShoppingList(int capacity) {", "    items = new String[capacity];", "}", "", "public boolean add(String item) {", "    if (count == items.length) {", "        return false;", "    }", "    items[count] = item;", "    count++;", "    return true;", "}"], "frames": [{"note": "new ShoppingList(2): a tiny list with two boxes, so that it is soon full. items leads nowhere yet.", "vars": {"items": "null"}, "line": 1}, {"note": "Nothing is on the list.", "vars": {"items": "null", "count": 0}, "line": 2}, {"note": "The constructor gets the capacity.", "vars": {"items": "null", "count": 0, "capacity": 2}, "line": 4}, {"note": "Two boxes, both empty.", "vars": {"items": "-> 2 boxes", "count": 0, "capacity": 2}, "line": 5, "rows": [{"label": "items", "cells": [null, null]}]}, {"note": "add(\"milk\").", "vars": {"items": "-> 2 boxes", "count": 0, "item": "milk"}, "line": 8, "rows": [{"label": "items", "cells": [null, null]}]}, {"note": "0 == 2 is false.", "vars": {"items": "-> 2 boxes", "count": 0, "item": "milk"}, "line": 9, "rows": [{"label": "items", "cells": [null, null]}]}, {"note": "count is 0. So 0 boxes are taken, and box 0 is the first free one.", "vars": {"items": "-> 2 boxes", "count": 0, "item": "milk"}, "line": 12, "rows": [{"label": "items", "cells": ["milk", null], "hot": [0]}]}, {"note": "One more thing.", "vars": {"items": "-> 2 boxes", "count": 1, "item": "milk"}, "line": 13, "rows": [{"label": "items", "cells": ["milk", null]}]}, {"note": "It worked.", "vars": {"items": "-> 2 boxes", "count": 1, "item": "milk", "gives back": "true"}, "line": 14, "rows": [{"label": "items", "cells": ["milk", null]}]}, {"note": "add(\"bread\").", "vars": {"items": "-> 2 boxes", "count": 1, "item": "bread"}, "line": 8, "rows": [{"label": "items", "cells": ["milk", null]}]}, {"note": "1 == 2 is false.", "vars": {"items": "-> 2 boxes", "count": 1, "item": "bread"}, "line": 9, "rows": [{"label": "items", "cells": ["milk", null]}]}, {"note": "count is 1. So 1 box is taken, and box 1 is the first free one.", "vars": {"items": "-> 2 boxes", "count": 1, "item": "bread"}, "line": 12, "rows": [{"label": "items", "cells": ["milk", "bread"], "hot": [1]}]}, {"note": "One more thing.", "vars": {"items": "-> 2 boxes", "count": 2, "item": "bread"}, "line": 13, "rows": [{"label": "items", "cells": ["milk", "bread"]}]}, {"note": "It worked.", "vars": {"items": "-> 2 boxes", "count": 2, "item": "bread", "gives back": "true"}, "line": 14, "rows": [{"label": "items", "cells": ["milk", "bread"]}]}, {"note": "add(\"eggs\").", "vars": {"items": "-> 2 boxes", "count": 2, "item": "eggs"}, "line": 8, "rows": [{"label": "items", "cells": ["milk", "bread"]}]}, {"note": "2 == 2 is true. No free box is left.", "vars": {"items": "-> 2 boxes", "count": 2, "item": "eggs"}, "line": 9, "rows": [{"label": "items", "cells": ["milk", "bread"]}]}, {"note": "Refuse. The list stays as it was.", "vars": {"items": "-> 2 boxes", "count": 2, "item": "eggs", "gives back": "false"}, "line": 10, "rows": [{"label": "items", "cells": ["milk", "bread"]}]}]}</script></div>
+<h3>2. Insert: in the middle, at a wrong place, and at the end</h3>
+<div class="trace"><script type="application/json">{"code": ["public boolean insertAt(int place, String item) {", "    if (count == items.length || place < 0 || place > count) {", "        return false;", "    }", "    for (int i = count; i > place; i--) {", "        items[i] = items[i - 1];", "    }", "    items[place] = item;", "    count++;", "    return true;", "}"], "frames": [{"note": "insertAt(1, \"tea\").", "vars": {"place": 1, "item": "tea", "count": 4}, "line": 1, "rows": [{"label": "items", "cells": ["milk", "bread", "eggs", "rice", null, null]}]}, {"note": "4 == 6 is false, there is room. 1 < 0 is false. 1 > 4 is false. The place is all right.", "vars": {"place": 1, "item": "tea", "count": 4}, "line": 2, "rows": [{"label": "items", "cells": ["milk", "bread", "eggs", "rice", null, null]}]}, {"note": "4 > 1 is true.", "vars": {"place": 1, "item": "tea", "count": 4, "i": 4}, "line": 5, "rows": [{"label": "items", "cells": ["milk", "bread", "eggs", "rice", null, null], "hot": [4], "at": {"i": 4}}]}, {"note": "Box 4 gets what is in box 3: rice.", "vars": {"place": 1, "item": "tea", "count": 4, "i": 4}, "line": 6, "rows": [{"label": "items", "cells": ["milk", "bread", "eggs", "rice", "rice", null], "hot": [4], "at": {"i": 4}}]}, {"note": "3 > 1 is true.", "vars": {"place": 1, "item": "tea", "count": 4, "i": 3}, "line": 5, "rows": [{"label": "items", "cells": ["milk", "bread", "eggs", "rice", "rice", null], "hot": [3], "at": {"i": 3}}]}, {"note": "Box 3 gets what is in box 2: eggs.", "vars": {"place": 1, "item": "tea", "count": 4, "i": 3}, "line": 6, "rows": [{"label": "items", "cells": ["milk", "bread", "eggs", "eggs", "rice", null], "hot": [3], "at": {"i": 3}}]}, {"note": "2 > 1 is true.", "vars": {"place": 1, "item": "tea", "count": 4, "i": 2}, "line": 5, "rows": [{"label": "items", "cells": ["milk", "bread", "eggs", "eggs", "rice", null], "hot": [2], "at": {"i": 2}}]}, {"note": "Box 2 gets what is in box 1: bread.", "vars": {"place": 1, "item": "tea", "count": 4, "i": 2}, "line": 6, "rows": [{"label": "items", "cells": ["milk", "bread", "bread", "eggs", "rice", null], "hot": [2], "at": {"i": 2}}]}, {"note": "1 > 1 is false. Box 1 is the one we wanted to make free.", "vars": {"place": 1, "item": "tea", "count": 4, "i": 1}, "line": 5, "rows": [{"label": "items", "cells": ["milk", "bread", "bread", "eggs", "rice", null], "at": {"i": 1}}]}, {"note": "tea goes in.", "vars": {"place": 1, "item": "tea", "count": 4}, "line": 8, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null], "hot": [1]}]}, {"note": "One more thing on the list.", "vars": {"place": 1, "item": "tea", "count": 5}, "line": 9, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null]}]}, {"note": "It worked.", "vars": {"place": 1, "item": "tea", "count": 5, "gives back": "true"}, "line": 10, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null]}]}, {"note": "Now insertAt(9, \"soap\").", "vars": {"place": 9, "item": "soap", "count": 5}, "line": 1, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null]}]}, {"note": "5 == 6 is false. 9 < 0 is false. 9 > 5 is true. There would be a hole between rice and soap.", "vars": {"place": 9, "item": "soap", "count": 5}, "line": 2, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null]}]}, {"note": "Refuse. Nothing has been moved.", "vars": {"place": 9, "item": "soap", "count": 5, "gives back": "false"}, "line": 3, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null]}]}, {"note": "And insertAt(5, \"soap\"), directly behind the last thing.", "vars": {"place": 5, "item": "soap", "count": 5}, "line": 1, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null]}]}, {"note": "5 > 5 is false. That place is allowed, because there is no hole.", "vars": {"place": 5, "item": "soap", "count": 5}, "line": 2, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null]}]}, {"note": "5 > 5 is false at once. Nobody needs to move.", "vars": {"place": 5, "item": "soap", "count": 5, "i": 5}, "line": 5, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null]}]}, {"note": "soap goes in at the end.", "vars": {"place": 5, "item": "soap", "count": 5}, "line": 8, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", "soap"], "hot": [5]}]}, {"note": "Now the list is full.", "vars": {"place": 5, "item": "soap", "count": 6}, "line": 9, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", "soap"]}]}, {"note": "It worked.", "vars": {"place": 5, "item": "soap", "count": 6, "gives back": "true"}, "line": 10, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", "soap"]}]}]}</script></div>
+<h3>3. Remove, and nothing to remove</h3>
+<div class="trace"><script type="application/json">{"code": ["public String removeAt(int place) {", "    if (place < 0 || place >= count) {", "        return null;", "    }", "    String gone = items[place];", "    for (int i = place; i < count - 1; i++) {", "        items[i] = items[i + 1];", "    }", "    count--;", "    items[count] = null;", "    return gone;", "}"], "frames": [{"note": "removeAt(0).", "vars": {"place": 0, "count": 5}, "line": 1, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null]}]}, {"note": "0 < 0 is false, and 0 >= 5 is false. There is something at this place.", "vars": {"place": 0, "count": 5}, "line": 2, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null]}]}, {"note": "Keep milk, because its box is about to be overwritten.", "vars": {"place": 0, "count": 5, "gone": "milk"}, "line": 5, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null], "hot": [0]}]}, {"note": "0 < 5 - 1 is true.", "vars": {"place": 0, "count": 5, "gone": "milk", "i": 0}, "line": 6, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null], "hot": [0], "at": {"i": 0}}]}, {"note": "Box 0 gets what is in box 1: tea.", "vars": {"place": 0, "count": 5, "gone": "milk", "i": 0}, "line": 7, "rows": [{"label": "items", "cells": ["tea", "tea", "bread", "eggs", "rice", null], "hot": [0], "at": {"i": 0}}]}, {"note": "1 < 5 - 1 is true.", "vars": {"place": 0, "count": 5, "gone": "milk", "i": 1}, "line": 6, "rows": [{"label": "items", "cells": ["tea", "tea", "bread", "eggs", "rice", null], "hot": [1], "at": {"i": 1}}]}, {"note": "Box 1 gets what is in box 2: bread.", "vars": {"place": 0, "count": 5, "gone": "milk", "i": 1}, "line": 7, "rows": [{"label": "items", "cells": ["tea", "bread", "bread", "eggs", "rice", null], "hot": [1], "at": {"i": 1}}]}, {"note": "2 < 5 - 1 is true.", "vars": {"place": 0, "count": 5, "gone": "milk", "i": 2}, "line": 6, "rows": [{"label": "items", "cells": ["tea", "bread", "bread", "eggs", "rice", null], "hot": [2], "at": {"i": 2}}]}, {"note": "Box 2 gets what is in box 3: eggs.", "vars": {"place": 0, "count": 5, "gone": "milk", "i": 2}, "line": 7, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "eggs", "rice", null], "hot": [2], "at": {"i": 2}}]}, {"note": "3 < 5 - 1 is true.", "vars": {"place": 0, "count": 5, "gone": "milk", "i": 3}, "line": 6, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "eggs", "rice", null], "hot": [3], "at": {"i": 3}}]}, {"note": "Box 3 gets what is in box 4: rice.", "vars": {"place": 0, "count": 5, "gone": "milk", "i": 3}, "line": 7, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "rice", "rice", null], "hot": [3], "at": {"i": 3}}]}, {"note": "4 < 4 is false. Box 4 has no neighbour on the right that belongs to the list.", "vars": {"place": 0, "count": 5, "gone": "milk", "i": 4}, "line": 6, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "rice", "rice", null], "at": {"i": 4}}]}, {"note": "One thing less.", "vars": {"place": 0, "count": 4, "gone": "milk"}, "line": 9, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "rice", "rice", null]}]}, {"note": "Box 4 still held a second rice. Clear it.", "vars": {"place": 0, "count": 4, "gone": "milk"}, "line": 10, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "rice", null, null], "hot": [4]}]}, {"note": "Tell the caller what was taken out.", "vars": {"place": 0, "count": 4, "gone": "milk", "gives back": "milk"}, "line": 11, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "rice", null, null]}]}, {"note": "removeAt(4).", "vars": {"place": 4, "count": 4}, "line": 1, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "rice", null, null]}]}, {"note": "4 < 0 is false, but 4 >= 4 is true. The four things are at the places 0 to 3.", "vars": {"place": 4, "count": 4}, "line": 2, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "rice", null, null]}]}, {"note": "null means: there was nothing.", "vars": {"place": 4, "count": 4, "gives back": "null"}, "line": 3, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "rice", null, null]}]}]}</script></div>
+<h3>4. Remove quickly</h3>
+<div class="trace"><script type="application/json">{"code": ["public String removeQuick(int place) {", "    if (place < 0 || place >= count) {", "        return null;", "    }", "    String gone = items[place];", "    count--;", "    items[place] = items[count];", "    items[count] = null;", "    return gone;", "}"], "frames": [{"note": "removeQuick(0).", "vars": {"place": 0, "count": 4}, "line": 1, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "rice", null, null]}]}, {"note": "0 < 0 is false, and 0 >= 4 is false.", "vars": {"place": 0, "count": 4}, "line": 2, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "rice", null, null]}]}, {"note": "Keep tea.", "vars": {"place": 0, "count": 4, "gone": "tea"}, "line": 5, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "rice", null, null], "hot": [0]}]}, {"note": "One thing less. Now count is also the number of the last box that was taken.", "vars": {"place": 0, "count": 3, "gone": "tea"}, "line": 6, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "rice", null, null], "hot": [3]}]}, {"note": "rice jumps from box 3 straight into the gap. Only one move.", "vars": {"place": 0, "count": 3, "gone": "tea"}, "line": 7, "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", "rice", null, null], "hot": [0]}]}, {"note": "Clear the old place.", "vars": {"place": 0, "count": 3, "gone": "tea"}, "line": 8, "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null], "hot": [3]}]}, {"note": "Give tea back.", "vars": {"place": 0, "count": 3, "gone": "tea", "gives back": "tea"}, "line": 9, "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null]}]}, {"note": "removeQuick(3).", "vars": {"place": 3, "count": 3}, "line": 1, "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null]}]}, {"note": "3 >= 3 is true. Only the places 0 to 2 are taken.", "vars": {"place": 3, "count": 3}, "line": 2, "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null]}]}, {"note": "Nothing there.", "vars": {"place": 3, "count": 3, "gives back": "null"}, "line": 3, "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null]}]}]}</script></div>
+<h3>5. Show</h3>
+<div class="trace"><script type="application/json">{"code": ["public void show() {", "    for (int i = 0; i < count; i++) {", "        System.out.println((i + 1) + \". \" + items[i]);", "    }", "}"], "frames": [{"note": "show().", "vars": {"count": 3}, "line": 1, "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null]}]}, {"note": "0 < 3 is true.", "vars": {"count": 3, "i": 0}, "line": 2, "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null], "hot": [0]}]}, {"note": "Box 0 is number 1 for a person.", "vars": {"count": 3, "i": 0}, "line": 3, "screen": ["1. rice"], "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null], "hot": [0]}]}, {"note": "1 < 3 is true.", "vars": {"count": 3, "i": 1}, "line": 2, "screen": ["1. rice"], "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null], "hot": [1]}]}, {"note": "Box 1 is number 2 for a person.", "vars": {"count": 3, "i": 1}, "line": 3, "screen": ["1. rice", "2. bread"], "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null], "hot": [1]}]}, {"note": "2 < 3 is true.", "vars": {"count": 3, "i": 2}, "line": 2, "screen": ["1. rice", "2. bread"], "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null], "hot": [2]}]}, {"note": "Box 2 is number 3 for a person.", "vars": {"count": 3, "i": 2}, "line": 3, "screen": ["1. rice", "2. bread", "3. eggs"], "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null], "hot": [2]}]}, {"note": "3 < 3 is false. Boxes 3, 4 and 5 exist, but nothing on them belongs to the list.", "vars": {"count": 3, "i": 3}, "line": 2, "screen": ["1. rice", "2. bread", "3. eggs"], "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null], "dim": [3, 4, 5]}]}]}</script></div>
+<h3>6. The app</h3>
+<div class="trace"><script type="application/json">{"code": ["ShoppingList list = new ShoppingList(6);", "list.add(\"milk\");", "list.add(\"bread\");", "list.add(\"eggs\");", "list.add(\"rice\");", "list.insertAt(1, \"tea\");", "list.removeAt(0);", "System.out.println(\"Bought: \" + list.removeQuick(0));", "list.show();"], "frames": [{"note": "A list with room for six things.", "vars": {"count": 0}, "line": 1, "rows": [{"label": "items", "cells": [null, null, null, null, null, null]}]}, {"note": "milk goes to the end.", "vars": {"count": 1}, "line": 2, "rows": [{"label": "items", "cells": ["milk", null, null, null, null, null], "hot": [0]}]}, {"note": "bread goes to the end.", "vars": {"count": 2}, "line": 3, "rows": [{"label": "items", "cells": ["milk", "bread", null, null, null, null], "hot": [1]}]}, {"note": "eggs goes to the end.", "vars": {"count": 3}, "line": 4, "rows": [{"label": "items", "cells": ["milk", "bread", "eggs", null, null, null], "hot": [2]}]}, {"note": "rice goes to the end.", "vars": {"count": 4}, "line": 5, "rows": [{"label": "items", "cells": ["milk", "bread", "eggs", "rice", null, null], "hot": [3]}]}, {"note": "Three things move to the right, then tea goes in.", "vars": {"count": 5}, "line": 6, "rows": [{"label": "items", "cells": ["milk", "tea", "bread", "eggs", "rice", null], "hot": [1]}]}, {"note": "milk goes, and four things move to the left. We do not use what comes back.", "vars": {"count": 4}, "line": 7, "rows": [{"label": "items", "cells": ["tea", "bread", "eggs", "rice", null, null]}]}, {"note": "tea goes, and rice jumps into the gap.", "vars": {"count": 3}, "line": 8, "screen": ["Bought: tea"], "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null], "hot": [0]}]}, {"note": "Show what is left. The order is a different one now.", "vars": {"count": 3}, "line": 9, "screen": ["Bought: tea", "1. rice", "2. bread", "3. eggs"], "rows": [{"label": "items", "cells": ["rice", "bread", "eggs", null, null, null]}]}]}</script></div>
+<h3>7. The duty list</h3>
+<div class="trace"><script type="application/json">{"code": ["static void shiftRight(String[] names) {", "    if (names.length < 2) {", "        return;", "    }", "    String last = names[names.length - 1];", "    for (int i = names.length - 1; i > 0; i--) {", "        names[i] = names[i - 1];", "    }", "    names[0] = last;", "}"], "frames": [{"note": "shiftRight(names).", "vars": {}, "line": 1, "rows": [{"label": "names", "cells": ["Asha", "Ravi", "Meena", "Kabir"]}]}, {"note": "4 < 2 is false. There is something to move.", "vars": {}, "line": 2, "rows": [{"label": "names", "cells": ["Asha", "Ravi", "Meena", "Kabir"]}]}, {"note": "Tits row is full. There is no free box at the end. So we make one: Kabir is kept in a box of its own.", "vars": {"last": "Kabir"}, "line": 5, "rows": [{"label": "names", "cells": ["Asha", "Ravi", "Meena", "Kabir"], "hot": [3]}]}, {"note": "3 > 0 is true.", "vars": {"last": "Kabir", "i": 3}, "line": 6, "rows": [{"label": "names", "cells": ["Asha", "Ravi", "Meena", "Kabir"], "hot": [3], "at": {"i": 3}}]}, {"note": "Box 3 gets what is in box 2: Meena.", "vars": {"last": "Kabir", "i": 3}, "line": 7, "rows": [{"label": "names", "cells": ["Asha", "Ravi", "Meena", "Meena"], "hot": [3], "at": {"i": 3}}]}, {"note": "2 > 0 is true.", "vars": {"last": "Kabir", "i": 2}, "line": 6, "rows": [{"label": "names", "cells": ["Asha", "Ravi", "Meena", "Meena"], "hot": [2], "at": {"i": 2}}]}, {"note": "Box 2 gets what is in box 1: Ravi.", "vars": {"last": "Kabir", "i": 2}, "line": 7, "rows": [{"label": "names", "cells": ["Asha", "Ravi", "Ravi", "Meena"], "hot": [2], "at": {"i": 2}}]}, {"note": "1 > 0 is true.", "vars": {"last": "Kabir", "i": 1}, "line": 6, "rows": [{"label": "names", "cells": ["Asha", "Ravi", "Ravi", "Meena"], "hot": [1], "at": {"i": 1}}]}, {"note": "Box 1 gets what is in box 0: Asha.", "vars": {"last": "Kabir", "i": 1}, "line": 7, "rows": [{"label": "names", "cells": ["Asha", "Asha", "Ravi", "Meena"], "hot": [1], "at": {"i": 1}}]}, {"note": "0 > 0 is false.", "vars": {"last": "Kabir", "i": 0}, "line": 6, "rows": [{"label": "names", "cells": ["Asha", "Asha", "Ravi", "Meena"], "at": {"i": 0}}]}, {"note": "The one who was last comes to the front.", "vars": {"last": "Kabir"}, "line": 9, "rows": [{"label": "names", "cells": ["Kabir", "Asha", "Ravi", "Meena"], "hot": [0]}]}, {"note": "A row with only one name. 1 < 2 is true.", "vars": {"length": 1}, "line": 2, "rows": [{"label": "names", "cells": ["Asha"]}]}, {"note": "With one name there is nothing to shift, so leave.", "vars": {"length": 1}, "line": 3, "rows": [{"label": "names", "cells": ["Asha"]}]}]}</script></div>
+<p><b>Do one on paper.</b> Draw six boxes with A, B, C, D and count 4. Do <code>insertAt(0, "X")</code>, then <code>removeAt(2)</code>, then <code>insertAt(4, "Y")</code>. After the first you have X A B C D, after 4 moves. After the second X A C D, after 2 moves, and B came back. In the end you have <b>X A C D Y</b>, without any move, and count is <b>5</b>.</p>
+</section>
+<section id="breaks"><h2>What goes wrong, and why</h2>
+<h3>Shifting from the wrong side</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>String[] items = {&quot;milk&quot;, &quot;bread&quot;, &quot;eggs&quot;, &quot;rice&quot;, null, null};</span></pre><p>Four things and two free boxes.</p></div><div class="row"><pre><span class="ln"><i>2</i>int count = 4;</span></pre><p>The count.</p></div><div class="row"><pre><span class="ln"><i>3</i>for (int i = 1; i &lt;= count; i++) {</span></pre><p>From left to right. This is what one writes without thinking.</p></div><div class="row"><pre><span class="ln"><i>4</i>    items[i] = items[i - 1];</span><span class="ln"><i>5</i>}</span></pre><p>Box 1 gets milk. Then box 2 gets what is in box 1, and that is milk already.</p></div><div class="row"><pre><span class="ln"><i>6</i>System.out.println(java.util.Arrays.toString(items));</span></pre><p>Show the row.</p></div></div>
+<div class="out"><span>What you will see</span><pre>[milk, milk, milk, milk, milk, null]</pre></div>
+<p>One single thing has been copied over everything. If you ever see a row full of the same value, look at the direction of the loop.</p>
+<h3>Mixing up length and count</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>String[] items = {&quot;milk&quot;, &quot;bread&quot;, &quot;eggs&quot;, &quot;rice&quot;, null, null};</span></pre><p>Four things, six boxes.</p></div><div class="row"><pre><span class="ln"><i>2</i>for (int i = 0; i &lt; items.length; i++) {</span></pre><p>Walks along the whole array, and not only along the part that is in use.</p></div><div class="row"><pre><span class="ln"><i>3</i>    System.out.println((i + 1) + &quot;. &quot; + items[i]);</span><span class="ln"><i>4</i>}</span></pre><p>Shows free boxes as well.</p></div></div>
+<div class="out"><span>What you will see</span><pre>1. milk
+2. bread
+3. eggs
+4. rice
+5. null
+6. null</pre></div>
+<p><code>length</code> says how many boxes there are. <code>count</code> says how many of them mean something. In lesson 015 the two were equal, so one number was enough.</p>
+<h3>A neighbour that does not exist</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>String[] items = {&quot;milk&quot;, &quot;bread&quot;, &quot;eggs&quot;};</span></pre><p>Three things in a full row.</p></div><div class="row"><pre><span class="ln"><i>2</i>int count = 3;</span></pre><p>The count.</p></div><div class="row"><pre><span class="ln"><i>3</i>for (int i = 0; i &lt; count; i++) {</span></pre><p>This should be <code>count - 1</code>.</p></div><div class="row"><pre><span class="ln"><i>4</i>    items[i] = items[i + 1];</span><span class="ln"><i>5</i>}</span></pre><p>In the last turn i is 2, and box 3 is asked for.</p></div></div>
+<div class="out bad"><span>It starts, then stops with</span><pre>Exception in thread &quot;main&quot; java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3
+	at Edge.main(Edge.java:7)</pre></div>
+<p>This mistake is nasty because it stays hidden as long as there are free boxes behind the last thing. Then box <code>i + 1</code> exists and simply holds <code>null</code>. Only when the list is full does the program stop. So always test the full list, too. The rule is: when you read box <code>i + 1</code>, the loop must end one earlier.</p>
+<h3>Removing while walking along</h3>
+<p>We want to take every tea off the list. It is there twice.</p>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>ShoppingList list = new ShoppingList(5);</span></pre><p>Our own list from above.</p></div><div class="row"><pre><span class="ln"><i>2</i>list.add(&quot;tea&quot;);</span><span class="ln"><i>3</i>list.add(&quot;tea&quot;);</span><span class="ln"><i>4</i>list.add(&quot;milk&quot;);</span></pre><p>tea, tea, milk.</p></div><div class="row"><pre><span class="ln"><i>5</i>for (int i = 0; i &lt; list.size(); i++) {</span></pre><p>Walk along the list.</p></div><div class="row"><pre><span class="ln"><i>6</i>    if (list.get(i).equals(&quot;tea&quot;)) {</span><span class="ln"><i>7</i>        list.removeAt(i);</span></pre><p>Is it tea? Then take it out. <code>equals</code> compares texts, as in lesson 008.</p></div><div class="row"><pre><span class="ln"><i>8</i>    }</span><span class="ln"><i>9</i>}</span></pre><p>And then the loop does <code>i++</code>.</p></div><div class="row"><pre><span class="ln"><i>10</i>list.show();</span></pre><p>Show what is left.</p></div></div>
+<div class="out"><span>What you will see</span><pre>1. tea
+2. milk</pre></div>
+<p>One tea is still there. When the tea at place 0 went, the second tea moved to place 0. But <code>i</code> went on to 1. So nobody ever looked at the second tea. Walk from the <b>end to the front</b>, and it works: <code>for (int i = list.size() - 1; i &gt;= 0; i--)</code>. Then only things that you have already looked at move.</p>
+<h3>The edges</h3>
+<ul><li><b>Empty list.</b> <code>insertAt(0, …)</code> is allowed, and the loop does not run. <code>removeAt(0)</code> gives back null.</li>
+<li><b>Full list.</b> <code>add</code> and <code>insertAt</code> give back false. How to go on after that is the subject of lesson 018.</li>
+<li><b>One thing.</b> When it is removed, the loop does not run. count becomes 0, and box 0 is cleared.</li></ul>
+</section>
+<section id="cost"><h2>How much work is it?</h2>
+<p>How many things move when we insert into a list of 1,000? This program counts the turns of the loop from <code>insertAt</code>:</p>
+<div class="out"><span>What you will see</span><pre>Insert at the front: 1000 moves
+Insert in the middle: 500 moves
+Insert at the end: 0 moves</pre></div>
+<p>So it depends on the <b>place</b>: count minus place. For removing it is count − 1 − place. If you use every place equally often, it is about half of the list on average.</p>
+<table><tr><th>What</th><th class="n">4 things</th><th class="n">1,000</th><th class="n">1,000,000</th><th>Big-O</th></tr>
+<tr><td>look at a place, change it</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td>O(1)</td></tr>
+<tr><td>add at the end, if there is room</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td>O(1)</td></tr>
+<tr><td>insert at the front: moves</td><td class="n">4</td><td class="n">1,000</td><td class="n">1,000,000</td><td>O(n)</td></tr>
+<tr><td>remove at the front: moves</td><td class="n">3</td><td class="n">999</td><td class="n">999,999</td><td>O(n)</td></tr>
+<tr><td>remove the last thing: moves</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td>O(1)</td></tr>
+<tr><td>remove quickly, anywhere: moves</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td>O(1)</td></tr>
+<tr><td>shift a full row in a circle: moves in the loop</td><td class="n">3</td><td class="n">999</td><td class="n">999,999</td><td>O(n)</td></tr></table>
+<p>This is the price of the array. All boxes beside each other: so every box is reached in one step. But for the same reason, nothing can be put in between without moving the others. If you always insert at the front of a list that gets longer and longer, the moves are 0 + 1 + 2 + 3 + …, the staircase from lesson 011, so O(n²) for all of them. Part 8 builds lists of another kind, where this is cheap and something else is expensive instead.</p>
+<p><b>Memory.</b> Shifting happens in the same row and needs one or two boxes more: O(1) extra space. The slow way with the new row needs O(n).</p>
+</section>
+<section id="again"><h2>Now build it on your own</h2>
+<p>Empty your files and build them again from the plans, or from this list:</p>
+<ol><li>A row of texts with a fixed capacity, and a count that begins at 0.</li><li>Add at the end: refuse if it is full. Otherwise write into the box with the number count, and count up.</li><li>Show only what is in use. Say how many there are. Look at one place, if something is there.</li><li>Insert: check for room and place. From the end down to the place, every box takes over its left neighbour. Put the new thing in and count up.</li><li>Remove: check the place. Keep the thing. From the gap on, every box takes over its right neighbour. Count down, clear the last box, and hand the thing over.</li><li>Remove quickly: the last thing jumps into the gap.</li><li>The circle: keep the last one, shift all others to the right, and put the kept one at the front.</li></ol>
+<details><summary>ShoppingList.java, to compare after you finish yours</summary><pre class="full">public class ShoppingList {
+    private String[] items;
+    private int count = 0;
+
+    public ShoppingList(int capacity) {
+        items = new String[capacity];
+    }
+
+    public boolean add(String item) {
+        if (count == items.length) {
+            return false;
+        }
+        items[count] = item;
+        count++;
+        return true;
+    }
+
+    public void show() {
+        for (int i = 0; i &lt; count; i++) {
+            System.out.println((i + 1) + &quot;. &quot; + items[i]);
+        }
+    }
+
+    public int size() {
+        return count;
+    }
+
+    public String get(int place) {
+        if (place &lt; 0 || place &gt;= count) {
+            return null;
+        }
+        return items[place];
+    }
+
+    public boolean insertAt(int place, String item) {
+        if (count == items.length || place &lt; 0 || place &gt; count) {
+            return false;
+        }
+        for (int i = count; i &gt; place; i--) {
+            items[i] = items[i - 1];
+        }
+        items[place] = item;
+        count++;
+        return true;
+    }
+
+    public String removeAt(int place) {
+        if (place &lt; 0 || place &gt;= count) {
+            return null;
+        }
+        String gone = items[place];
+        for (int i = place; i &lt; count - 1; i++) {
+            items[i] = items[i + 1];
+        }
+        count--;
+        items[count] = null;
+        return gone;
+    }
+
+    public String removeQuick(int place) {
+        if (place &lt; 0 || place &gt;= count) {
+            return null;
+        }
+        String gone = items[place];
+        count--;
+        items[place] = items[count];
+        items[count] = null;
+        return gone;
+    }
+}
+</pre></details>
+<details><summary>ListApp.java</summary><pre class="full">public class ListApp {
+    public static void main(String[] args) {
+        ShoppingList list = new ShoppingList(6);
+        list.add(&quot;milk&quot;);
+        list.add(&quot;bread&quot;);
+        list.add(&quot;eggs&quot;);
+        list.add(&quot;rice&quot;);
+        list.insertAt(1, &quot;tea&quot;);
+        list.removeAt(0);
+        System.out.println(&quot;Bought: &quot; + list.removeQuick(0));
+        list.show();
+    }
+}
+</pre></details>
+<details><summary>Duty.java</summary><pre class="full">public class Duty {
+    static void shiftRight(String[] names) {
+        if (names.length &lt; 2) {
+            return;
+        }
+        String last = names[names.length - 1];
+        for (int i = names.length - 1; i &gt; 0; i--) {
+            names[i] = names[i - 1];
+        }
+        names[0] = last;
+    }
+
+    public static void main(String[] args) {
+        String[] names = {&quot;Asha&quot;, &quot;Ravi&quot;, &quot;Meena&quot;, &quot;Kabir&quot;};
+        System.out.println(&quot;Today: &quot; + names[0]);
+        shiftRight(names);
+        for (String name : names) {
+            System.out.println(name);
+        }
+    }
+}
+</pre></details>
+</section>
+<section id="change"><h2>Change it yourself</h2>
+<p><b>Change 1.</b> Write <code>shiftLeft</code> for the duty list: the first one goes to the end, and all others move up.</p>
+<details><summary>How to think about it</summary><p>Ask where the free box should be. This time everybody moves to the left, so the gap must be at the front. So keep the <b>first</b> name: <code>String first = names[0];</code>. Then begin beside the gap and go to the right: <code>for (int i = 0; i &lt; names.length - 1; i++) { names[i] = names[i + 1]; }</code>. We read <code>i + 1</code>, so the loop ends one earlier. At the end the gap is at the back: <code>names[names.length - 1] = first;</code>. Asha, Ravi, Meena, Kabir becomes Ravi, Meena, Kabir, Asha.</p></details>
+<p><b>Change 2.</b> Write <code>remove(String item)</code> for the list. It should remove the first thing with this name and say whether it was there.</p>
+<details><summary>How to think about it</summary><p>That is two tasks you know: first find the place (lesson 016), then remove at that place. Walk along with <code>i &lt; count</code> and ask <code>if (items[i].equals(item))</code>. On a hit: <code>removeAt(i); return true;</code>. The <code>return</code> also saves you from the mistake above, because after removing we do not walk on. Below the loop comes <code>return false;</code>. The work: i looks to find it, and then count − 1 − i moves. Together that is always nearly the whole list, so O(n).</p></details>
+<p><b>Change 3.</b> Write <code>move(int from, int to)</code>: a thing should go to another place on the list, and the order of the others stays.</p>
+<details><summary>How to think about it</summary><p>Take it out and put it in again: <code>String item = removeAt(from); return insertAt(to, item);</code>. Two edge cases. If <code>from</code> does not exist, <code>item</code> is null, and null must not be inserted. If <code>to</code> does not exist, the thing would already be gone when <code>insertAt</code> refuses. So check both places before you change anything: <code>if (from &lt; 0 || from &gt;= count || to &lt; 0 || to &gt;= count) { return false; }</code>. After that neither of the two steps can fail. With milk, bread, eggs, <code>move(0, 2)</code> gives bread, eggs, milk.</p></details>
+</section>
+<section id="words"><h2>Words to keep</h2>
+<dl><dt>Capacity</dt><dd>How many boxes there are. For an array it is fixed.</dd><dt>Count, size</dt><dd>How many of them are in use right now.</dd><dt>Shift</dt><dd>Move many things by one box. The one beside the free box goes first.</dd><dt>Insert</dt><dd>Put something in between. Everything behind it moves right.</dd><dt>Delete, remove</dt><dd>Take something out. Everything behind it moves left.</dd><dt>In place</dt><dd>Work inside the same row, without a second one.</dd><dt>System.arraycopy</dt><dd>Java's ready-made machine for moving many boxes.</dd></dl>
+<p><b>Next:</b> our list says no when it is full. But a shopping list should never be full. In lesson 018 we build a list that gets itself a bigger row when it needs one.</p>
+</section>
+<!--practice-link--><label class="got"><input type="checkbox" id="got"> I understand this and built it myself</label></main>
+<footer><a href="../016/lesson.html">← 016</a><a href="../018/lesson.html">018 →</a></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

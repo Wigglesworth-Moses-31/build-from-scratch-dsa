@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>010 Finding your own mistakes</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+</style></head>
+<body data-lesson="010"><header><a href="../../index.html">All lessons</a><p>Part 1: How a computer runs your program</p>
+<h1><small>010</small> Finding your own mistakes</h1></header>
+<main><section id="problem"><h2>The everyday problem</h2>
+<p>A friend has written a small app. In the evening you type in what you spent that day, and it shows a report. The friend sends it to you and says: "It does not work. Can you have a look?"</p>
+<p>You did not write it, so you cannot simply remember where the mistake is. And after some months, your own code will feel just as strange to you.</p>
+<p>Every person who writes programs makes mistakes, every day. What helps is not to be clever, but to be <b>calm and go in order</b>. This lesson gives you that order. The app has five mistakes in it, and you will find all of them.</p>
+</section>
+<section id="picture"><h2>Picture it</h2>
+<p>Water runs from a tank on the roof, through a long pipe, to the tap in the kitchen. Today the water in the kitchen is brown. Where does the dirt get in?</p>
+<p>You could take the whole pipe apart. But there are small test taps along the way. Open them one after another. The first is clean. The second is clean. The third is brown. So the dirt gets in <b>between the second and the third</b>, and you need to look only at that short piece.</p>
+<figure><svg viewBox="0 0 760 130" width="760" role="img" aria-label="A pipe from the tank to the kitchen with three test taps. Taps 1 and 2 are clean, tap 3 and the kitchen are brown. The mistake lies between tap 2 and tap 3.">
+<g text-anchor="middle" font-size="15">
+<path class="s-line" d="M105 45H655"/>
+<rect class="s-box" x="5" y="20" width="100" height="50" rx="8"/><text x="55" y="51">tank</text>
+<rect class="s-ok" x="165" y="20" width="100" height="50" rx="8"/><text x="215" y="42">tap 1</text><text x="215" y="60" font-size="12">clean</text>
+<rect class="s-ok" x="310" y="20" width="100" height="50" rx="8"/><text x="360" y="42">tap 2</text><text x="360" y="60" font-size="12">clean</text>
+<rect class="s-hot" x="510" y="20" width="100" height="50" rx="8"/><text class="s-onhot" x="560" y="42">tap 3</text><text class="s-onhot" x="560" y="60" font-size="12">brown</text>
+<rect class="s-hot" x="655" y="20" width="100" height="50" rx="8"/><text class="s-onhot" x="705" y="51">kitchen</text>
+<path class="s-line" d="M460 95V55M454 63L460 54L466 63"/><text x="460" y="115">look here</text></g></svg>
+<figcaption>The dirt gets in after the last clean tap and before the first brown one.</figcaption></figure>
+<p>The parts of the picture and their real names:</p>
+<ul><li>The water is the <b>values</b> that move through your program.</li>
+<li>Opening a test tap means printing a value in the middle of the program. This is called <b>print tracing</b>.</li>
+<li>A mistake in a program is called a <b>bug</b>, and finding and removing it is called <b>debugging</b>.</li></ul>
+<p>In lesson 002 you met three kinds of mistake. In this picture they look like this:</p>
+<table><tr><th>In the picture</th><th>In a program</th><th>Who tells you</th></tr>
+<tr><td>Two pipes do not fit together, so no water can run at all</td><td>compile error</td><td>javac, with the line number</td></tr>
+<tr><td>The pipe bursts while the water is running</td><td>run-time error</td><td>Java, with the line number</td></tr>
+<tr><td>Water comes, but it is brown</td><td>logic mistake</td><td>nobody. You must know what clean water looks like</td></tr></table>
+</section>
+<section id="byhand"><h2>Follow it by hand</h2>
+<p>The third kind is the hardest, so we practise it first, without any code. On this day the friend bought five things. The app says that the total is 24 rupees. That cannot be right.</p>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "THE SLOW WAY. The app shows a total of 24 for these five expenses. We want to follow all of them by hand. 'Should be' is the total we work out ourselves. 'App has' is the total inside the app.", "vars": {"written": 0}, "rows": [{"label": "Amount", "cells": [50, 380, 56, 120, 24], "index": ["Coffee", "Taxi", "Milk", "Lunch", "Bus"], "hot": []}, {"label": "Should be", "cells": ["", "", "", "", ""], "index": false, "hot": []}, {"label": "App has", "cells": ["", "", "", "", ""], "index": false, "hot": []}]}, {"note": "After Coffee: we expect 50. The app has 50. They agree.", "vars": {"written": 2}, "rows": [{"label": "Amount", "cells": [50, 380, 56, 120, 24], "index": ["Coffee", "Taxi", "Milk", "Lunch", "Bus"], "hot": [0]}, {"label": "Should be", "cells": [50, "", "", "", ""], "index": false, "hot": [0]}, {"label": "App has", "cells": [50, "", "", "", ""], "index": false, "hot": [0]}]}, {"note": "After Taxi: we expect 430. The app has 380. They differ. This is the first wrong value.", "vars": {"written": 4}, "rows": [{"label": "Amount", "cells": [50, 380, 56, 120, 24], "index": ["Coffee", "Taxi", "Milk", "Lunch", "Bus"], "hot": [1]}, {"label": "Should be", "cells": [50, 430, "", "", ""], "index": false, "hot": [1]}, {"label": "App has", "cells": [50, 380, "", "", ""], "index": false, "hot": [1]}]}, {"note": "After Milk: we expect 486. The app has 56. Still wrong. This tells us nothing new.", "vars": {"written": 6}, "rows": [{"label": "Amount", "cells": [50, 380, 56, 120, 24], "index": ["Coffee", "Taxi", "Milk", "Lunch", "Bus"], "hot": [2]}, {"label": "Should be", "cells": [50, 430, 486, "", ""], "index": false, "hot": [2]}, {"label": "App has", "cells": [50, 380, 56, "", ""], "index": false, "hot": [2]}]}, {"note": "After Lunch: we expect 606. The app has 120. Still wrong. This tells us nothing new.", "vars": {"written": 8}, "rows": [{"label": "Amount", "cells": [50, 380, 56, 120, 24], "index": ["Coffee", "Taxi", "Milk", "Lunch", "Bus"], "hot": [3]}, {"label": "Should be", "cells": [50, 430, 486, 606, ""], "index": false, "hot": [3]}, {"label": "App has", "cells": [50, 380, 56, 120, ""], "index": false, "hot": [3]}]}, {"note": "After Bus: we expect 630. The app has 24. Still wrong. This tells us nothing new.", "vars": {"written": 10}, "rows": [{"label": "Amount", "cells": [50, 380, 56, 120, 24], "index": ["Coffee", "Taxi", "Milk", "Lunch", "Bus"], "hot": [4]}, {"label": "Should be", "cells": [50, 430, 486, 606, 630], "index": false, "hot": [4]}, {"label": "App has", "cells": [50, 380, 56, 120, 24], "index": false, "hot": [4]}]}, {"note": "We wrote 10 numbers. The first wrong one was already at the second expense. Everything after it was work for nothing.", "vars": {"written": 10}, "rows": [{"label": "Amount", "cells": [50, 380, 56, 120, 24], "index": ["Coffee", "Taxi", "Milk", "Lunch", "Bus"], "hot": [1]}, {"label": "Should be", "cells": [50, 430, 486, 606, 630], "index": false, "hot": [1]}, {"label": "App has", "cells": [50, 380, 56, 120, 24], "index": false, "hot": [1]}]}, {"note": "THE BETTER WAY. Before we follow anything, we make the example smaller. All five: The app says 24. It should be 630. Still wrong.", "vars": {"runs": 1}, "rows": [{"label": "Amount", "cells": [50, 380, 56, 120, 24], "index": ["Coffee", "Taxi", "Milk", "Lunch", "Bus"], "hot": [4]}, {"label": "Should be", "cells": [50, 430, 486, 606, 630], "index": false, "hot": [4]}, {"label": "App has", "cells": [50, 380, 56, 120, 24], "index": false, "hot": [4]}]}, {"note": "Take the last two away and run it again, with three. The app says 56. It should be 486. Still wrong.", "vars": {"runs": 2}, "rows": [{"label": "Amount", "cells": [50, 380, 56], "index": ["Coffee", "Taxi", "Milk"], "hot": [2]}, {"label": "Should be", "cells": [50, 430, 486], "index": false, "hot": [2]}, {"label": "App has", "cells": [50, 380, 56], "index": false, "hot": [2]}]}, {"note": "Take one more away. The app says 380. It should be 430. Still wrong.", "vars": {"runs": 3}, "rows": [{"label": "Amount", "cells": [50, 380], "index": ["Coffee", "Taxi"], "hot": [1]}, {"label": "Should be", "cells": [50, 430], "index": false, "hot": [1]}, {"label": "App has", "cells": [50, 380], "index": false, "hot": [1]}]}, {"note": "And one more. The app says 50. It should be 50. Right!", "vars": {"runs": 4}, "rows": [{"label": "Amount", "cells": [50], "index": ["Coffee"], "hot": [0]}, {"label": "Should be", "cells": [50], "index": false, "hot": [0]}, {"label": "App has", "cells": [50], "index": false, "hot": [0]}]}, {"note": "With one expense it is right, with two it is wrong. So two is the smallest example that fails. Following it takes only 4 numbers, and the first wrong value is after Taxi. What does the app do at the second expense that is wrong? There we look.", "vars": {"runs": 4, "written": 4}, "rows": [{"label": "Amount", "cells": [50, 380], "index": ["Coffee", "Taxi"], "hot": [1]}, {"label": "Should be", "cells": [50, 430], "index": false, "hot": [1]}, {"label": "App has", "cells": [50, 380], "index": false, "hot": [1]}]}]}</script></div>
+<p>The slow way took 10 numbers, and the better way 4. That is nice, but with 1,000 expenses the slow way would take 2,000 numbers and the small example would still take 4.</p>
+<p><b>Why is it safe to throw expenses away?</b> Because we run the app again after every step. As long as the smaller example is still wrong, there is still a mistake to find in it. If the example suddenly becomes right, we took away something that was needed, so we put it back. When the mistake is found, we run the <b>big</b> example once more, in case it had a second mistake.</p>
+<p>What we ended with is called the <b>smallest failing example</b>. We also had something we could not do without: we knew what the right answer <b>should</b> be. Without that you cannot see that water is brown.</p>
+</section>
+<section id="plan"><h2>The plan in pseudocode, before any Java</h2>
+<p>There are two plans this time. The first is for <b>you</b>, not for the computer. It is what you do when something is wrong.</p>
+<h3>Plan A: find a mistake</h3>
+<p><b>GO BACK TO</b> means: continue again from that line.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>WRITE DOWN the input and the answer you expect</span></pre><p>Work the answer out by hand <b>before</b> you run it. If you see the program's answer first, it is easy to believe it.</p></div><div class="row"><pre><span class="ln"><i>2</i>TRANSLATE and RUN the program</span></pre><p>We always begin by looking at what really happens, not at what we think happens.</p></div><div class="row"><pre><span class="ln"><i>3</i>IF javac refuses it</span><span class="ln"><i>4</i>  READ only the first message, and go to its line</span></pre><p>One small mistake can confuse javac so much that it complains about many lines. The later messages may be only echoes of the first. So we take the first and leave the rest.</p></div><div class="row"><pre><span class="ln"><i>5</i>ELSE IF it stops halfway</span></pre><p>It was translated, so the grammar is right. Something happened while it ran.</p></div><div class="row"><pre><span class="ln"><i>6</i>  READ what happened</span></pre><p>Java says in words what went wrong. It is worth reading every word.</p></div><div class="row"><pre><span class="ln"><i>7</i>  FIND the first line of the list that is in your own file</span></pre><p>Java also gives a list of lines. Some of them may belong to Java's own classes. Those are almost never the ones that are wrong.</p></div><div class="row"><pre><span class="ln"><i>8</i>  ASK which value on that line could cause this</span></pre><p>The line where it stopped is not always the line that is wrong. A value may have been spoiled earlier.</p></div><div class="row"><pre><span class="ln"><i>9</i>ELSE IF the output is not what you expected</span></pre><p>There is no message at all. Only the comparison with line 1 shows that something is wrong.</p></div><div class="row"><pre><span class="ln"><i>10</i>  MAKE the input smaller, as long as it still fails</span></pre><p>Less input means fewer values to look at. This is the step from the last section.</p></div><div class="row"><pre><span class="ln"><i>11</i>  SHOW the values in the middle of the program</span><span class="ln"><i>12</i>  FIND the first value that is wrong</span></pre><p>The test taps.</p></div><div class="row"><pre><span class="ln"><i>13</i>  LOOK at the lines between the last right value and that one</span></pre><p>Only these lines can be guilty. This is usually a very small piece.</p></div><div class="row"><pre><span class="ln"><i>14</i>ELSE</span><span class="ln"><i>15</i>  TRY the unusual inputs too, and STOP when all are right</span></pre><p>One right answer is not enough. An empty day, one single expense, or two equal amounts can still go wrong.</p></div><div class="row"><pre><span class="ln"><i>16</i>CHANGE one thing</span></pre><p>Only <b>one</b> thing. If you change three things and it works, you do not know which one helped. If it gets worse, you do not know which one hurt.</p></div><div class="row"><pre><span class="ln"><i>17</i>GO BACK TO line 2</span></pre><p>After each change we look again at what really happens. There may be another mistake behind the first one.</p></div></div>
+<h3>Plan B: what the app should do</h3>
+<p>We can only say that something is wrong if we know what is right. So here is the plan of the app itself. It has four parts. <code>readNumber</code> is the one you built in lesson 009, so we do not plan it again.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>SET total TO 0, count TO 0, biggest TO nowhere</span></pre><p>The results are kept outside the loop, so that they survive every turn.</p></div><div class="row"><pre><span class="ln"><i>2</i>SET many TO CALL readNumber(&quot;How many expenses? &quot;)</span></pre><p>This app asks first how many there will be. So we need no menu.</p></div><div class="row"><pre><span class="ln"><i>3</i>REPEAT for i from 1 up to many</span></pre><p>We know the number of turns, so it is a counting loop.</p></div><div class="row"><pre><span class="ln"><i>4</i>  ASK &quot;What was it? &quot; and READ A LINE into name</span><span class="ln"><i>5</i>  SET rupees TO CALL readNumber(&quot;How much? &quot;)</span><span class="ln"><i>6</i>  SET e TO a new Expense(name, rupees)</span></pre><p>Collect one expense.</p></div><div class="row"><pre><span class="ln"><i>7</i>  SET total TO total + rupees</span></pre><p>The <b>old</b> total plus the new amount. Remember this line.</p></div><div class="row"><pre><span class="ln"><i>8</i>  SET count TO count + 1</span></pre><p>One more was counted.</p></div><div class="row"><pre><span class="ln"><i>9</i>  SET biggest TO CALL bigger(biggest, e)</span></pre><p>Compare the biggest so far with the new one and keep the winner.</p></div><div class="row"><pre><span class="ln"><i>10</i>CALL showReport(count, total, biggest)</span><span class="ln"><i>11</i> </span></pre><p>After the loop, when all three results are final.</p></div><div class="row"><pre><span class="ln"><i>12</i>DEFINE bigger(a, b)</span></pre><p>Gets two expenses and gives one back.</p></div><div class="row"><pre><span class="ln"><i>13</i>  IF a is nowhere, GIVE BACK b</span></pre><p>On the first turn there is no biggest expense yet. Then the new one wins without a fight.</p></div><div class="row"><pre><span class="ln"><i>14</i>  IF b costs more than a, GIVE BACK b</span></pre><p>Now both are there, so we may compare them.</p></div><div class="row"><pre><span class="ln"><i>15</i>  GIVE BACK a</span></pre><p>Otherwise the old one stays.</p></div></div>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE showReport(count, total, biggest)</span></pre><p>Shows the results. It gives nothing back.</p></div><div class="row"><pre><span class="ln"><i>2</i>  IF count is 0</span><span class="ln"><i>3</i>    SHOW &quot;No expenses today.&quot;</span><span class="ln"><i>4</i>    STOP this machine here</span></pre><p>On an empty day there is no average and no biggest one. We say so and leave.</p></div><div class="row"><pre><span class="ln"><i>5</i>  SHOW count and total</span></pre><p>Two facts we already have.</p></div><div class="row"><pre><span class="ln"><i>6</i>  SHOW CALL average(total, count)</span></pre><p>The average is a small job of its own.</p></div><div class="row"><pre><span class="ln"><i>7</i>  SHOW biggest</span><span class="ln"><i>8</i> </span></pre><p>The expense describes itself.</p></div><div class="row"><pre><span class="ln"><i>9</i>DEFINE average(total, count)</span><span class="ln"><i>10</i>  GIVE BACK total / count</span></pre><p>The total, shared equally among the expenses. This works only when count is not 0, and line 2 has made sure of that.</p></div></div>
+<table><tr><th>In the plan</th><th>In real life</th></tr>
+<tr><td>TRANSLATE and RUN</td><td><code>javac Expense.java DayReport.java</code>, then <code>java DayReport</code></td></tr>
+<tr><td>the list of lines</td><td>the lines that begin with <code>at</code>, called the <b>stack trace</b></td></tr>
+<tr><td>SHOW the values in the middle</td><td>a <code>System.out.println</code> that you put in for a while and take out again</td></tr>
+<tr><td>STOP this machine here</td><td><code>return;</code></td></tr></table>
+</section>
+<section id="build"><h2>Build it, one piece at a time</h2>
+<p>This time the first file is not empty. You get the friend's broken app. Copy it into your own folder:</p>
+<pre class="cmd">mkdir -p ~/Study/DSA/Build_From_Scratch/my-code/010
+cd ~/Study/DSA/Build_From_Scratch/my-code/010
+cp ../../lessons/010/code/broken/* .
+open -a "Visual Studio Code" .</pre>
+<p>The <code>*</code> means "every file in there", and the dot means "here, in this folder". You now have <code>Expense.java</code>, which is the one from lessons 008 and 009 and is all right, <code>DayReport.java</code>, which is broken, and four small text files.</p>
+<p><b>What are the text files for?</b> To find a mistake you run the program again and again. Typing five expenses each time would be tiring. So the answers are already written in a file. This is <code>day.txt</code>:</p>
+<pre class="full">5
+Coffee
+50
+Taxi
+380
+Milk
+56
+Lunch
+120
+Bus
+24
+</pre>
+<p>With <code>java DayReport &lt; day.txt</code> the program reads its answers from this file and not from the keyboard. The <code>&lt;</code> is like an arrow: the file goes into the program. Every run gets exactly the same input, so if the output changes, your change in the code was the reason.</p>
+<p>Here is the broken app. Read it slowly once and compare it with plan B. If you see a mistake already, good, but do not change anything yet. We want to practise the order.</p>
+<details><summary>The broken DayReport.java</summary><pre class="full">import java.util.Scanner;
+
+public class DayReport {
+    static int readNumber(Scanner in, String question) {
+        System.out.print(question);
+        while (!in.hasNextInt()) {
+            System.out.println(&quot;Please type a whole number.&quot;);
+            in.nextLine();
+            System.out.print(question);
+        }
+        int number = in.nextInt();
+        in.nextLine();
+        return number;
+    }
+
+    static Expense bigger(Expense a, Expense b) {
+        if (b.getRupees() &gt; a.getRupees()) {
+            return b;
+        }
+        return a;
+    }
+
+    static int average(int total, int count) {
+        return total / count;
+    }
+
+    static void showReport(int count, int total, Expense biggest) {
+        System.out.println(&quot;Expenses: &quot; + count);
+        System.out.println(&quot;Total: &quot; + total + &quot; rupees&quot;);
+        System.out.println(&quot;Average: &quot; + average(total, count) + &quot; rupees&quot;);
+        System.out.println(&quot;Biggest: &quot; + biggest);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int totl = 0;
+        int count = 0
+        Expense biggest = null;
+        int many = readNumber(in, &quot;How many expenses? &quot;);
+        for (int i = 1; i &lt;= many; i++) {
+            System.out.print(&quot;What was it? &quot;);
+            String name = in.nextLine();
+            int rupees = readNumber(in, &quot;How much? &quot;);
+            Expense e = new Expense(name, rupees);
+            total = rupees;
+            count++;
+            biggest = bigger(biggest, e);
+        }
+        showReport(count, total, biggest);
+    }
+}
+</pre></details>
+<p>First, plan A, line 1. What do we expect for <code>day.txt</code>? By hand: 50 + 380 + 56 + 120 + 24 = <b>630</b>. There are <b>5</b> expenses, so the average is 630 / 5 = <b>126</b>. The biggest is the <b>taxi with 380</b>. Write these on paper.</p>
+<h3>Piece 1: the first message</h3>
+<pre class="cmd">javac Expense.java DayReport.java</pre>
+<div class="out bad"><span>Java refuses to compile it</span><pre>DayReport.java:37: error: &#x27;;&#x27; expected
+        int count = 0
+                     ^
+1 error</pre></div>
+<p>Read it in parts:</p>
+<ul><li><code>DayReport.java:37</code> is the file and the line. VS Code shows the line numbers on the left.</li>
+<li><code>';' expected</code> says what javac was waiting for.</li>
+<li>Then you see the line itself, and the <code>^</code> shows the exact place: just behind the 0.</li></ul>
+<p>So the end of an instruction is missing. Go to line 37 and repair it:</p>
+<div class="code"><div class="fn">Type this into DayReport.java</div><div class="row"><pre><span class="ln"><i>1</i>int count = 0;</span></pre><p>The <code>;</code> tells Java that the instruction ends here. Without it, Java tries to read the next line as a part of this one, and that makes no sense.</p></div></div>
+<p class="say">The instruction was not finished. Now it is.</p>
+<h3>Piece 2: two messages, one mistake</h3>
+<p>One change was made, so we go back to line 2 of the plan and translate again:</p>
+<div class="out bad"><span>Java refuses to compile it</span><pre>DayReport.java:45: error: cannot find symbol
+            total = rupees;
+            ^
+  symbol:   variable total
+  location: class DayReport
+DayReport.java:49: error: cannot find symbol
+        showReport(count, total, biggest);
+                          ^
+  symbol:   variable total
+  location: class DayReport
+2 errors</pre></div>
+<p>Before, there was 1 error, and now there are 2. Did we make it worse? No. javac first checks the grammar of the whole file. Only when the grammar is right does it check whether all the names exist. So these two were there from the beginning, hidden behind the first one.</p>
+<p><code>cannot find symbol</code> means: "I do not know this name." The line <code>symbol: variable total</code> says which name. On line 45 the program wants to use a box called <code>total</code>, but nobody has made such a box. Look where it should have been made, on line 36: <code>int totl = 0;</code>. The label is misspelled.</p>
+<div class="code"><div class="fn">Type this into DayReport.java</div><div class="row"><pre><span class="ln"><i>1</i>int total = 0;</span></pre><p>Now the box has the name that the rest of the program uses. Notice that this line had <b>no</b> message. javac cannot know that <code>totl</code> was a typing mistake, because it is a perfectly good name. It complains only where the missing name is used.</p></div></div>
+<p class="say">The box had the wrong label. Now it has the right one.</p>
+<p>One letter was missing in one place, and both messages are gone. If you had believed the messages, you might have "repaired" lines 45 and 49, where nothing was wrong.</p>
+<h3>Piece 3: it stops halfway</h3>
+<pre class="cmd">javac Expense.java DayReport.java
+java DayReport &lt; day.txt</pre>
+<p>javac is content. But then:</p>
+<div class="out bad"><span>It starts, then stops with</span><pre>How many expenses? What was it? How much? Exception in thread &quot;main&quot; java.lang.NullPointerException: Cannot invoke &quot;Expense.getRupees()&quot; because &quot;&lt;parameter1&gt;&quot; is null
+	at DayReport.bigger(DayReport.java:17)
+	at DayReport.main(DayReport.java:47)</pre></div>
+<p>This is a <b>stack trace</b>. In lesson 007 you saw the pile of sheets, one for each function that has started and not finished. When the program crashes, Java shows you that pile, from top to bottom:</p>
+<ul><li><b>What happened.</b> A <code>NullPointerException</code>, as in lesson 007. The program wanted to ask an expense for its rupees, but there was no expense. <code>"&lt;parameter1&gt;"</code> is the first input of the function. As with <code>&lt;local1&gt;</code> in lesson 007, the real name is not kept in the class file. Look at line 16: the first input is <code>a</code>.</li>
+<li><b>Where.</b> The first line that starts with <code>at</code> is the top sheet. It was in <code>bigger</code>, on line 17.</li>
+<li><b>Who called it.</b> The next line is the sheet below. <code>bigger</code> was called by <code>main</code>, on line 47.</li></ul>
+<p>Line 17 says <code>b.getRupees() &gt; a.getRupees()</code>, and <code>a</code> is null. Why? Go one step down in the list, to line 47: <code>biggest = bigger(biggest, e)</code>. So <code>a</code> is <code>biggest</code>. And <code>biggest</code> was made with <code>null</code>, because at the first expense there is no biggest one yet.</p>
+<p>That <code>null</code> is right. It is <code>bigger</code> that did not think of it. Compare it with plan B: line 13 is missing. Put it at the top of <code>bigger</code>:</p>
+<div class="code"><div class="fn">Type this into DayReport.java</div><div class="row"><pre><span class="ln"><i>1</i>if (a == null) {</span></pre><p>Must come <b>first</b>, before anybody asks <code>a</code> for its rupees. A guard behind the crash protects nobody.</p></div><div class="row"><pre><span class="ln"><i>2</i>    return b;</span><span class="ln"><i>3</i>}</span></pre><p>There is nothing to compare with, so the new one is the biggest. <code>return</code> also ends the function, so the line below is not reached.</p></div></div>
+<p class="say">If there is no biggest one yet, the new one wins.</p>
+<h3>Piece 4: no message, but wrong</h3>
+<p>Translate and run again with <code>day.txt</code>. No error. Do not be glad too early. Take your paper and compare:</p>
+<div class="out"><span>What you will see</span><pre>How many expenses? What was it? How much? What was it? How much? What was it? How much? What was it? How much? What was it? How much? Expenses: 5
+Total: 24 rupees
+Average: 4 rupees
+Biggest: Taxi: 380 rupees</pre></div>
+<table><tr><th></th><th>Expected</th><th>The app says</th></tr>
+<tr><td>Expenses</td><td>5</td><td>5, right</td></tr>
+<tr><td>Total</td><td>630</td><td>24, <b>wrong</b></td></tr>
+<tr><td>Average</td><td>126</td><td>4, <b>wrong</b></td></tr>
+<tr><td>Biggest</td><td>Taxi: 380</td><td>Taxi: 380, right</td></tr></table>
+<p>Two are wrong. But the average is made from the total: 24 / 5 is 4, so the division is done correctly with a wrong total. That leaves <b>one</b> thing to find: why is the total 24?</p>
+<p><b>Make it smaller.</b> The file <code>two.txt</code> has only the coffee and the taxi. We expect 430.</p>
+<pre class="cmd">java DayReport &lt; two.txt</pre>
+<div class="out"><span>What you will see</span><pre>How many expenses? What was it? How much? What was it? How much? Expenses: 2
+Total: 380 rupees
+Average: 190 rupees
+Biggest: Taxi: 380 rupees</pre></div>
+<p>Still wrong. And <code>one.txt</code>, with only the coffee? We expect 50.</p>
+<pre class="cmd">java DayReport &lt; one.txt</pre>
+<div class="out"><span>What you will see</span><pre>How many expenses? What was it? How much? Expenses: 1
+Total: 50 rupees
+Average: 50 rupees
+Biggest: Coffee: 50 rupees</pre></div>
+<p>That is right. So two expenses are the smallest failing example. This already tells us something: the first turn of the loop is fine, and the second one spoils the total.</p>
+<p><b>Open a test tap.</b> Put this line for a while at the end of the loop, just below <code>biggest = bigger(biggest, e);</code>:</p>
+<div class="code"><div class="fn">Type this into DayReport.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;TRACE i=&quot; + i + &quot; rupees=&quot; + rupees + &quot; total=&quot; + total);</span></pre><p>It shows three values at the end of each turn. The word TRACE at the front helps you to tell it from the real output, and to find it again when you want to remove it. The name in front of each value is important too. A line like <code>1 50 50</code> would not tell you which number is which.</p></div></div>
+<p class="say">At the end of each turn, show me the turn, the amount and the total.</p>
+<pre class="cmd">javac Expense.java DayReport.java
+java DayReport &lt; two.txt</pre>
+<div class="out"><span>What you will see</span><pre>How many expenses? What was it? How much? TRACE i=1 rupees=50 total=50
+What was it? How much? TRACE i=2 rupees=380 total=380
+Expenses: 2
+Total: 380 rupees
+Average: 190 rupees
+Biggest: Taxi: 380 rupees</pre></div>
+<p>In turn 1 the total is 50, and we expected 50. Clean. In turn 2 the amount is 380, which is right. The total is 380, and we expected 430. Brown. So the mistake sits between "the amount was read" and "the turn ended", and there is only one line in between that writes to <code>total</code>:</p>
+<pre class="full">total = rupees;</pre>
+<p>It puts the new amount into the box and forgets the old total. In the first turn nobody could see that, because the old total was 0. Repair it:</p>
+<div class="code"><div class="fn">Type this into DayReport.java</div><div class="row"><pre><span class="ln"><i>1</i>total = total + rupees;</span></pre><p>The right side first, as in lesson 003: take the old total, add the new amount. Only then is the result put into the box. So nothing is lost.</p></div></div>
+<p class="say">The new total is the old total and the new amount together.</p>
+<p>Run <code>two.txt</code> again, with the TRACE line still in place:</p>
+<div class="out"><span>What you will see</span><pre>How many expenses? What was it? How much? TRACE i=1 rupees=50 total=50
+What was it? How much? TRACE i=2 rupees=380 total=430
+Expenses: 2
+Total: 430 rupees
+Average: 215 rupees
+Biggest: Taxi: 380 rupees</pre></div>
+<p>Both turns are clean. Now <b>remove the TRACE line</b>, translate, and run the big example again. The small one was only for searching:</p>
+<div class="out"><span>What you will see</span><pre>How many expenses? What was it? How much? What was it? How much? What was it? How much? What was it? How much? What was it? How much? Expenses: 5
+Total: 630 rupees
+Average: 126 rupees
+Biggest: Taxi: 380 rupees</pre></div>
+<p>630, 126 and the taxi. Everything is as on our paper.</p>
+<h3>Piece 5: the day without expenses</h3>
+<p>We are now at the last part of plan A: try the unusual inputs. An unusual input at the edge of what is allowed is called an <b>edge case</b>. Go through this list with every program you write:</p>
+<ul><li>nothing at all: 0 expenses</li><li>exactly one</li><li>all of them equal</li><li>the special one is first, or last</li><li>the input makes no sense</li><li>very many, or very large</li></ul>
+<p>Begin with nothing at all. The file <code>none.txt</code> contains only a 0:</p>
+<pre class="cmd">java DayReport &lt; none.txt</pre>
+<div class="out bad"><span>It starts, then stops with</span><pre>How many expenses? Expenses: 0
+Total: 0 rupees
+Exception in thread &quot;main&quot; java.lang.ArithmeticException: / by zero
+	at DayReport.average(DayReport.java:27)
+	at DayReport.showReport(DayReport.java:33)
+	at DayReport.main(DayReport.java:52)</pre></div>
+<p>So there was a fifth mistake, and the normal day did not show it. Read the stack trace as before. <b>What:</b> <code>/ by zero</code>, a division by 0. <b>Where:</b> in <code>average</code>, on line 27. <b>Who called it:</b> <code>showReport</code>, on line 33, and that was called by <code>main</code>, on line 52. That is a pile of three sheets.</p>
+<p>Now a real question: in which of the three should we repair it? <code>average</code> is asked for the average of nothing. There is no right answer that it could give. <code>showReport</code> is the one that knows what a person should see on an empty day. So we put the guard there, at the top:</p>
+<div class="code"><div class="fn">Type this into DayReport.java</div><div class="row"><pre><span class="ln"><i>1</i>if (count == 0) {</span></pre><p>Ask before anything is shown.</p></div><div class="row"><pre><span class="ln"><i>2</i>    System.out.println(&quot;No expenses today.&quot;);</span></pre><p>A sentence that a person understands.</p></div><div class="row"><pre><span class="ln"><i>3</i>    return;</span><span class="ln"><i>4</i>}</span></pre><p>Leave the function here. The lines below would divide by 0 and then show the word <code>null</code>.</p></div></div>
+<p class="say">If nothing was bought today, say so and stop. There is nothing more to report.</p>
+<div class="out"><span>What you will see</span><pre>How many expenses? No expenses today.</pre></div>
+<p>And because we changed something, the big example once more, so that we know we have broken nothing:</p>
+<div class="out"><span>What you will see</span><pre>How many expenses? What was it? How much? What was it? How much? What was it? How much? What was it? How much? What was it? How much? Expenses: 5
+Total: 630 rupees
+Average: 126 rupees
+Biggest: Taxi: 380 rupees</pre></div>
+<p>The rest of the list. Two equal amounts, a tea and a bun for 12 each:</p>
+<div class="out"><span>What you will see</span><pre>How many expenses? What was it? How much? What was it? How much? Expenses: 2
+Total: 24 rupees
+Average: 12 rupees
+Biggest: Tea: 12 rupees</pre></div>
+<p>The most expensive one comes first:</p>
+<div class="out"><span>What you will see</span><pre>How many expenses? What was it? How much? What was it? How much? What was it? How much? Expenses: 3
+Total: 486 rupees
+Average: 162 rupees
+Biggest: Taxi: 380 rupees</pre></div>
+<p>And somebody types the word "one" where a number should be:</p>
+<div class="out"><span>What you will see</span><pre>How many expenses? Please type a whole number.
+How many expenses? What was it? How much? Expenses: 1
+Total: 12 rupees
+Average: 12 rupees
+Biggest: Tea: 12 rupees</pre></div>
+<p>All of them are right. The app works, and you know <b>why</b> it works, because you have seen each mistake with your own eyes.</p>
+</section>
+<section id="dryrun"><h2>Dry run: walk through the finished code</h2>
+<p>A dry run is also a tool for finding mistakes. You play the computer, and you do exactly what is <b>written</b>, not what was meant. This is called <b>hand tracing</b>. In part 1 we do it with the broken loop. The parts after that go through the repaired app.</p>
+<h3>Part 1: hand tracing the broken loop</h3>
+<p>This is the loop before piece 4, with <code>two.txt</code>. The box called "we expect" is not in the program. It is on our paper.</p>
+<div class="trace"><script type="application/json">{"code": ["for (int i = 1; i <= many; i++) {", "    System.out.print(\"What was it? \");", "    String name = in.nextLine();", "    int rupees = readNumber(in, \"How much? \");", "    Expense e = new Expense(name, rupees);", "    total = rupees;", "    count++;", "    biggest = bigger(biggest, e);", "}"], "frames": [{"line": 1, "note": "i starts at 1. 1 <= 2 is true, so we go in.", "vars": {"many": 2, "total": 0, "count": 0, "biggest": "null", "we expect": 0, "i": 1}, "screen": ["How many expenses? "]}, {"line": 2, "note": "Ask for the name.", "vars": {"many": 2, "total": 0, "count": 0, "biggest": "null", "we expect": 0, "i": 1}, "screen": ["How many expenses? What was it? "]}, {"line": 3, "note": "The line Coffee is read.", "vars": {"many": 2, "total": 0, "count": 0, "biggest": "null", "we expect": 0, "i": 1, "name": "\"Coffee\""}, "screen": ["How many expenses? What was it? "]}, {"line": 4, "note": "The checked number 50 comes back.", "vars": {"many": 2, "total": 0, "count": 0, "biggest": "null", "we expect": 0, "i": 1, "name": "\"Coffee\"", "rupees": 50}, "screen": ["How many expenses? What was it? How much? "]}, {"line": 5, "note": "One object with both values.", "vars": {"many": 2, "total": 0, "count": 0, "biggest": "null", "we expect": 0, "i": 1, "name": "\"Coffee\"", "rupees": 50, "e": "Coffee: 50"}, "screen": ["How many expenses? What was it? How much? "]}, {"line": 6, "note": "The right side is only rupees, which is 50. So 50 goes into total. We expect 0 + 50 = 50. The two agree. But look: that is only because nothing was in total before.", "vars": {"many": 2, "total": 50, "count": 0, "biggest": "null", "we expect": 50, "i": 1, "name": "\"Coffee\"", "rupees": 50, "e": "Coffee: 50"}, "screen": ["How many expenses? What was it? How much? "]}, {"line": 7, "note": "count becomes 1. That is right.", "vars": {"many": 2, "total": 50, "count": 1, "biggest": "null", "we expect": 50, "i": 1, "name": "\"Coffee\"", "rupees": 50, "e": "Coffee: 50"}, "screen": ["How many expenses? What was it? How much? "]}, {"line": 8, "note": "bigger gives back Coffee. That is right too.", "vars": {"many": 2, "total": 50, "count": 1, "biggest": "Coffee: 50", "we expect": 50, "i": 1, "name": "\"Coffee\"", "rupees": 50, "e": "Coffee: 50"}, "screen": ["How many expenses? What was it? How much? "]}, {"line": 1, "note": "i goes up to 2. 2 <= 2 is true, so we go in.", "vars": {"many": 2, "total": 50, "count": 1, "biggest": "Coffee: 50", "we expect": 50, "i": 2}, "screen": ["How many expenses? What was it? How much? "]}, {"line": 2, "note": "Ask for the name.", "vars": {"many": 2, "total": 50, "count": 1, "biggest": "Coffee: 50", "we expect": 50, "i": 2}, "screen": ["How many expenses? What was it? How much? What was it? "]}, {"line": 3, "note": "The line Taxi is read.", "vars": {"many": 2, "total": 50, "count": 1, "biggest": "Coffee: 50", "we expect": 50, "i": 2, "name": "\"Taxi\""}, "screen": ["How many expenses? What was it? How much? What was it? "]}, {"line": 4, "note": "The checked number 380 comes back.", "vars": {"many": 2, "total": 50, "count": 1, "biggest": "Coffee: 50", "we expect": 50, "i": 2, "name": "\"Taxi\"", "rupees": 380}, "screen": ["How many expenses? What was it? How much? What was it? How much? "]}, {"line": 5, "note": "One object with both values.", "vars": {"many": 2, "total": 50, "count": 1, "biggest": "Coffee: 50", "we expect": 50, "i": 2, "name": "\"Taxi\"", "rupees": 380, "e": "Taxi: 380"}, "screen": ["How many expenses? What was it? How much? What was it? How much? "]}, {"line": 6, "note": "The right side is only rupees, which is 380. So 380 goes into total. We expect 50 + 380 = 430. Here is the first wrong value: 380 instead of 430. The old total was not read, only replaced.", "vars": {"many": 2, "total": 380, "count": 1, "biggest": "Coffee: 50", "we expect": 430, "i": 2, "name": "\"Taxi\"", "rupees": 380, "e": "Taxi: 380"}, "screen": ["How many expenses? What was it? How much? What was it? How much? "]}, {"line": 7, "note": "count becomes 2. That is right.", "vars": {"many": 2, "total": 380, "count": 2, "biggest": "Coffee: 50", "we expect": 430, "i": 2, "name": "\"Taxi\"", "rupees": 380, "e": "Taxi: 380"}, "screen": ["How many expenses? What was it? How much? What was it? How much? "]}, {"line": 8, "note": "bigger gives back Taxi. That is right too.", "vars": {"many": 2, "total": 380, "count": 2, "biggest": "Taxi: 380", "we expect": 430, "i": 2, "name": "\"Taxi\"", "rupees": 380, "e": "Taxi: 380"}, "screen": ["How many expenses? What was it? How much? What was it? How much? "]}, {"line": 1, "note": "i goes up to 3. 3 <= 2 is false, so the loop ends. count and biggest are right and total is wrong. So the mistake is not in the reading and not in bigger. Only line 6 writes to total.", "vars": {"many": 2, "total": 380, "count": 2, "biggest": "Taxi: 380", "we expect": 430, "i": 3}, "screen": ["How many expenses? What was it? How much? What was it? How much? "]}]}</script></div>
+<h3>Part 2: main, repaired</h3>
+<p>The same input again. <code>readNumber</code> counts as one step here, because you walked through it in lesson 009.</p>
+<div class="trace"><script type="application/json">{"code": ["Scanner in = new Scanner(System.in);", "int total = 0;", "int count = 0;", "Expense biggest = null;", "int many = readNumber(in, \"How many expenses? \");", "for (int i = 1; i <= many; i++) {", "    System.out.print(\"What was it? \");", "    String name = in.nextLine();", "    int rupees = readNumber(in, \"How much? \");", "    Expense e = new Expense(name, rupees);", "    total = total + rupees;", "    count++;", "    biggest = bigger(biggest, e);", "}", "showReport(count, total, biggest);"], "frames": [{"line": 1, "note": "One Scanner for the whole program. Here it gets its letters from the file two.txt.", "vars": {}, "screen": []}, {"line": 2, "note": "Nothing is spent yet.", "vars": {"total": 0}, "screen": []}, {"line": 3, "note": "Nothing is counted yet.", "vars": {"total": 0, "count": 0}, "screen": []}, {"line": 4, "note": "There is no biggest expense yet.", "vars": {"total": 0, "count": 0, "biggest": "null"}, "screen": []}, {"line": 5, "note": "readNumber asks and gives back 2.", "vars": {"total": 0, "count": 0, "biggest": "null", "many": 2}, "screen": ["How many expenses? "]}, {"line": 6, "note": "i starts at 1. 1 <= 2 is true, so we go in.", "vars": {"total": 0, "count": 0, "biggest": "null", "many": 2, "i": 1}, "screen": ["How many expenses? "]}, {"line": 7, "note": "Ask for the name.", "vars": {"total": 0, "count": 0, "biggest": "null", "many": 2, "i": 1}, "screen": ["How many expenses? What was it? "]}, {"line": 8, "note": "The line Coffee is read.", "vars": {"total": 0, "count": 0, "biggest": "null", "many": 2, "i": 1, "name": "\"Coffee\""}, "screen": ["How many expenses? What was it? "]}, {"line": 9, "note": "The number 50 is read.", "vars": {"total": 0, "count": 0, "biggest": "null", "many": 2, "i": 1, "name": "\"Coffee\"", "rupees": 50}, "screen": ["How many expenses? What was it? How much? "]}, {"line": 10, "note": "An Expense object is made.", "vars": {"total": 0, "count": 0, "biggest": "null", "many": 2, "i": 1, "name": "\"Coffee\"", "rupees": 50, "e": "Coffee: 50"}, "screen": ["How many expenses? What was it? How much? "]}, {"line": 11, "note": "Read the old total, add, and put it back: 0 + 50 = 50.", "vars": {"total": 50, "count": 0, "biggest": "null", "many": 2, "i": 1, "name": "\"Coffee\"", "rupees": 50, "e": "Coffee: 50"}, "screen": ["How many expenses? What was it? How much? "]}, {"line": 12, "note": "One more expense: 1.", "vars": {"total": 50, "count": 1, "biggest": "null", "many": 2, "i": 1, "name": "\"Coffee\"", "rupees": 50, "e": "Coffee: 50"}, "screen": ["How many expenses? What was it? How much? "]}, {"line": 13, "note": "bigger gets null and Coffee, and gives back Coffee. Part 3 goes inside.", "vars": {"total": 50, "count": 1, "biggest": "Coffee: 50", "many": 2, "i": 1, "name": "\"Coffee\"", "rupees": 50, "e": "Coffee: 50"}, "screen": ["How many expenses? What was it? How much? "]}, {"line": 6, "note": "i goes up to 2. 2 <= 2 is true, so we go in.", "vars": {"total": 50, "count": 1, "biggest": "Coffee: 50", "many": 2, "i": 2}, "screen": ["How many expenses? What was it? How much? "]}, {"line": 7, "note": "Ask for the name.", "vars": {"total": 50, "count": 1, "biggest": "Coffee: 50", "many": 2, "i": 2}, "screen": ["How many expenses? What was it? How much? What was it? "]}, {"line": 8, "note": "The line Taxi is read.", "vars": {"total": 50, "count": 1, "biggest": "Coffee: 50", "many": 2, "i": 2, "name": "\"Taxi\""}, "screen": ["How many expenses? What was it? How much? What was it? "]}, {"line": 9, "note": "The number 380 is read.", "vars": {"total": 50, "count": 1, "biggest": "Coffee: 50", "many": 2, "i": 2, "name": "\"Taxi\"", "rupees": 380}, "screen": ["How many expenses? What was it? How much? What was it? How much? "]}, {"line": 10, "note": "An Expense object is made.", "vars": {"total": 50, "count": 1, "biggest": "Coffee: 50", "many": 2, "i": 2, "name": "\"Taxi\"", "rupees": 380, "e": "Taxi: 380"}, "screen": ["How many expenses? What was it? How much? What was it? How much? "]}, {"line": 11, "note": "Read the old total, add, and put it back: 50 + 380 = 430. This is the value that was wrong before.", "vars": {"total": 430, "count": 1, "biggest": "Coffee: 50", "many": 2, "i": 2, "name": "\"Taxi\"", "rupees": 380, "e": "Taxi: 380"}, "screen": ["How many expenses? What was it? How much? What was it? How much? "]}, {"line": 12, "note": "One more expense: 2.", "vars": {"total": 430, "count": 2, "biggest": "Coffee: 50", "many": 2, "i": 2, "name": "\"Taxi\"", "rupees": 380, "e": "Taxi: 380"}, "screen": ["How many expenses? What was it? How much? What was it? How much? "]}, {"line": 13, "note": "bigger gets Coffee and Taxi, and gives back Taxi. Part 3 goes inside.", "vars": {"total": 430, "count": 2, "biggest": "Taxi: 380", "many": 2, "i": 2, "name": "\"Taxi\"", "rupees": 380, "e": "Taxi: 380"}, "screen": ["How many expenses? What was it? How much? What was it? How much? "]}, {"line": 6, "note": "i goes up to 3. 3 <= 2 is false. The loop ends.", "vars": {"total": 430, "count": 2, "biggest": "Taxi: 380", "many": 2, "i": 3}, "screen": ["How many expenses? What was it? How much? What was it? How much? "]}, {"line": 15, "note": "The boxes of the loop are gone. showReport gets the three results and shows four lines. Part 4 goes inside.", "vars": {"total": 430, "count": 2, "biggest": "Taxi: 380", "many": 2}, "screen": ["How many expenses? What was it? How much? What was it? How much? Expenses: 2", "Total: 430 rupees", "Average: 215 rupees", "Biggest: Taxi: 380 rupees"]}]}</script></div>
+<h3>Part 3: bigger, with all three ways out</h3>
+<p>The three calls that come from the coffee, the taxi and the milk.</p>
+<div class="trace"><script type="application/json">{"code": ["static Expense bigger(Expense a, Expense b) {", "    if (a == null) {", "        return b;", "    }", "    if (b.getRupees() > a.getRupees()) {", "        return b;", "    }", "    return a;", "}"], "frames": [{"line": 1, "note": "FIRST CALL. biggest is still null, so a is null. b is the coffee. Exactly here the program crashed before.", "vars": {"a": "null", "b": "Coffee: 50"}}, {"line": 2, "note": "null == null is true. There is no old expense.", "vars": {"a": "null", "b": "Coffee: 50"}}, {"line": 3, "note": "Then the new one is the biggest. Give back Coffee. The function ends here, so line 5 is never asked about nobody.", "vars": {"a": "null", "b": "Coffee: 50", "gives back": "Coffee: 50"}}, {"line": 1, "note": "SECOND CALL. a is the coffee and b is the taxi.", "vars": {"a": "Coffee: 50", "b": "Taxi: 380"}}, {"line": 2, "note": "a leads to Coffee, so this is false. From here on it is safe to ask a for its rupees.", "vars": {"a": "Coffee: 50", "b": "Taxi: 380"}}, {"line": 5, "note": "380 > 50 is true. The new one costs more.", "vars": {"a": "Coffee: 50", "b": "Taxi: 380"}}, {"line": 6, "note": "Give back the new one, Taxi.", "vars": {"a": "Coffee: 50", "b": "Taxi: 380", "gives back": "Taxi: 380"}}, {"line": 1, "note": "THIRD CALL. a is the taxi and b is the milk.", "vars": {"a": "Taxi: 380", "b": "Milk: 56"}}, {"line": 2, "note": "a leads to Taxi, so this is false. From here on it is safe to ask a for its rupees.", "vars": {"a": "Taxi: 380", "b": "Milk: 56"}}, {"line": 5, "note": "56 > 380 is false.", "vars": {"a": "Taxi: 380", "b": "Milk: 56"}}, {"line": 8, "note": "The old one stays the biggest. Give back Taxi.", "vars": {"a": "Taxi: 380", "b": "Milk: 56", "gives back": "Taxi: 380"}}]}</script></div>
+<h3>Part 4: the report, on an empty day and on a normal one</h3>
+<div class="trace"><script type="application/json">{"code": ["static int average(int total, int count) {", "    return total / count;", "}", "", "static void showReport(int count, int total, Expense biggest) {", "    if (count == 0) {", "        System.out.println(\"No expenses today.\");", "        return;", "    }", "    System.out.println(\"Expenses: \" + count);", "    System.out.println(\"Total: \" + total + \" rupees\");", "    System.out.println(\"Average: \" + average(total, count) + \" rupees\");", "    System.out.println(\"Biggest: \" + biggest);", "}"], "frames": [{"line": 5, "note": "THE EMPTY DAY. main hands over 0, 0 and null.", "vars": {"count": 0, "total": 0, "biggest": "null"}, "screen": []}, {"line": 6, "note": "0 == 0 is true.", "vars": {"count": 0, "total": 0, "biggest": "null"}, "screen": []}, {"line": 7, "note": "Say what there is to say.", "vars": {"count": 0, "total": 0, "biggest": "null"}, "screen": ["No expenses today."]}, {"line": 8, "note": "Leave the function. The four lines below do not run, so nobody divides by 0 and nobody sees the word null.", "vars": {"count": 0, "total": 0, "biggest": "null"}, "screen": ["No expenses today."]}, {"line": 5, "note": "A NEW RUN, with the coffee and the taxi. The screen starts empty again.", "vars": {"count": 2, "total": 430, "biggest": "Taxi: 380"}, "screen": []}, {"line": 6, "note": "2 == 0 is false, so we skip the block.", "vars": {"count": 2, "total": 430, "biggest": "Taxi: 380"}, "screen": []}, {"line": 10, "note": "The first line of the report.", "vars": {"count": 2, "total": 430, "biggest": "Taxi: 380"}, "screen": ["Expenses: 2"]}, {"line": 11, "note": "The second line.", "vars": {"count": 2, "total": 430, "biggest": "Taxi: 380"}, "screen": ["Expenses: 2", "Total: 430 rupees"]}, {"line": 12, "note": "Before this line can be shown, Java needs the average. So this call waits, and average starts.", "vars": {"count": 2, "total": 430, "biggest": "Taxi: 380"}, "screen": ["Expenses: 2", "Total: 430 rupees"]}, {"line": 1, "note": "Inside average. It has its own boxes, with copies of the two values.", "vars": {"total": 430, "count": 2}, "screen": ["Expenses: 2", "Total: 430 rupees"]}, {"line": 2, "note": "430 / 2 = 215. We know that count is not 0, because showReport asked first. Give 215 back.", "vars": {"total": 430, "count": 2, "gives back": 215}, "screen": ["Expenses: 2", "Total: 430 rupees"]}, {"line": 12, "note": "Back in showReport. Now the text can be joined and shown.", "vars": {"count": 2, "total": 430, "biggest": "Taxi: 380"}, "screen": ["Expenses: 2", "Total: 430 rupees", "Average: 215 rupees"]}, {"line": 13, "note": "The expense describes itself with its toString.", "vars": {"count": 2, "total": 430, "biggest": "Taxi: 380"}, "screen": ["Expenses: 2", "Total: 430 rupees", "Average: 215 rupees", "Biggest: Taxi: 380 rupees"]}]}</script></div>
+<p><b>Do one on paper.</b> Take the <b>broken</b> line <code>total = rupees;</code> and the input 3, Milk 56, Bread 40, Eggs 72. Keep columns for i, rupees, total, count, biggest and "we expect". The broken app would say: 3 expenses, total 72, average 24, biggest Eggs: 72 rupees. Then do it with the repaired line: total 168, average 56, and the biggest one is the same. Look at the broken result again: the total and the biggest are both 72. When two different things are equal by surprise, that is often a sign.</p>
+</section>
+<section id="breaks"><h2>What goes wrong, and why</h2>
+<p>These are mistakes people make <b>while searching</b> for mistakes.</p>
+<h3>Looking only at the line that javac names</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int milk = 56;</span></pre><p>One amount.</p></div><div class="row"><pre><span class="ln"><i>2</i>if (milk &gt; 50) {</span></pre><p>The <code>{</code> opens a block.</p></div><div class="row"><pre><span class="ln"><i>3</i>    System.out.println(&quot;Expensive&quot;);</span></pre><p>This belongs to the block. After it a <code>}</code> should come.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(&quot;Done&quot;);</span></pre><p>Written as if it stood outside the block, but the block is still open.</p></div></div>
+<div class="out bad"><span>Java refuses to compile it</span><pre>Shop.java:10: error: reached end of file while parsing
+}
+ ^
+1 error</pre></div>
+<p>"Reached end of file while parsing" means: "I read to the very end, and something was still open." javac names the <b>last</b> line of the file, but the missing <code>}</code> belongs much higher up. So the message shows where javac <b>noticed</b> it, and the mistake is there or somewhere above. Clean indentation helps you to see it.</p>
+<h3>A test tap in the wrong place</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;TRACE total=&quot; + total);</span></pre><p>Shows the total <b>before</b> it is changed.</p></div><div class="row"><pre><span class="ln"><i>2</i>total = total + rupees;</span></pre><p>Now it changes.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(&quot;Total: &quot; + total);</span></pre><p>And this shows the new value.</p></div></div>
+<div class="out"><span>What you will see</span><pre>TRACE total=50
+Total: 430</pre></div>
+<p>The trace says 50. If you expected 430 there, you would search for a mistake that does not exist. Always ask of a trace line: before which step does it stand, and after which one?</p>
+<h3>Hiding the crash instead of curing it</h3>
+<p>For the empty day, somebody might write <code>if (count == 0) { return 0; }</code> into <code>average</code> and leave <code>showReport</code> as it was. The crash is gone:</p>
+<div class="out"><span>What you will see</span><pre>How many expenses? Expenses: 0
+Total: 0 rupees
+Average: 0 rupees
+Biggest: null</pre></div>
+<p>"Average: 0 rupees" is not true, because there is no average of nothing. And "Biggest: null" helps nobody. The message has gone and the problem has stayed. A crash is unpleasant, but it is honest. So first understand it, and then decide what should happen.</p>
+<p>A guard inside <code>average</code> is not wrong in itself. If other functions will also call it, it is a good second safety. It just cannot replace the decision in <code>showReport</code>.</p>
+<h3>Forgetting to translate again</h3>
+<p>You change the code, you run it, and nothing is different. Before you begin to doubt yourself, check two things: is the file <b>saved</b>, and did you run <code>javac</code>? The command <code>java</code> uses the <code>.class</code> file. If you did not translate, it is still the old one.</p>
+<h3>Messages you will meet again and again</h3>
+<table><tr><th>javac says</th><th>It usually means</th></tr>
+<tr><td><code>';' expected</code></td><td>The end of an instruction is missing.</td></tr>
+<tr><td><code>cannot find symbol</code></td><td>The name is misspelled, was never made, or belongs to another block. For a class like <code>Scanner</code>, the import is missing.</td></tr>
+<tr><td><code>incompatible types</code></td><td>The value does not fit the box, for example text into an <code>int</code>.</td></tr>
+<tr><td><code>missing return statement</code></td><td>The function promised a value, but on some path it gives none back.</td></tr>
+<tr><td><code>might not have been initialized</code></td><td>You read a box before anything was put into it.</td></tr>
+<tr><td><code>is already defined</code></td><td>You made the same box twice. Leave out the type the second time.</td></tr>
+<tr><td><code>unclosed string literal</code></td><td>The closing <code>"</code> is missing.</td></tr>
+<tr><td><code>reached end of file while parsing</code></td><td>A <code>}</code> is missing somewhere above.</td></tr></table>
+<table><tr><th>It stops with</th><th>It usually means</th></tr>
+<tr><td><code>NullPointerException</code></td><td>You asked something of an object that is not there.</td></tr>
+<tr><td><code>ArithmeticException: / by zero</code></td><td>The right side of a <code>/</code> or <code>%</code> was 0.</td></tr>
+<tr><td><code>InputMismatchException</code></td><td>The person typed something else than a number.</td></tr>
+<tr><td><code>NoSuchElementException</code></td><td>The program asked for more input than there was.</td></tr></table>
+</section>
+<section id="cost"><h2>How much work is it?</h2>
+<p>The app itself does a small, fixed number of steps for each expense. But here we also count <b>your</b> work. If you trace the loop by hand, you write three new values in each turn: total, count and biggest. A TRACE line shows one line for each turn.</p>
+<table><tr><th>Expenses in the example</th><th>Values you write by hand</th><th>TRACE lines to read</th></tr>
+<tr><td>2</td><td>6</td><td>2</td></tr><tr><td>5</td><td>15</td><td>5</td></tr><tr><td>1,000</td><td>3,000</td><td>1,000</td></tr><tr><td>1,000,000</td><td>3,000,000</td><td>1,000,000</td></tr></table>
+<p>Nobody can read a million lines. That is why making the example smaller comes <b>before</b> tracing. It takes a few runs, and it saves almost all of the rest.</p>
+<p>The app needs the same few boxes for 2 expenses and for a million: total, count, biggest, and the expense of the current turn. A TRACE line needs no box that stays. But printing is slow compared with adding, so a trace line in a loop can make a program much slower. That is one more reason to take it out again.</p>
+</section>
+<section id="again"><h2>Now build it on your own</h2>
+<p>There are two things to do again here. First the searching: copy the broken app again, close this page, and find all five mistakes with plan A.</p>
+<ol><li>Write down the answer you expect.</li><li>Translate. Read only the first message, go to its line, repair one thing, and translate again until javac is content.</li><li>Run it. If it stops, read what happened, then where, then who called it. Find out which value was bad and where it came from.</li><li>If the output is wrong, make the input smaller as long as it stays wrong.</li><li>Show the values in the middle. Find the first wrong one, and look only at the lines just before it.</li><li>Change one thing, and run the big example again.</li><li>Go through the edge cases.</li></ol>
+<p>Then the building: empty <code>DayReport.java</code> and write the whole app yourself from plan B. If something goes wrong on the way, you know what to do now.</p>
+<details><summary>The repaired program, to compare after you finish yours</summary><pre class="full">import java.util.Scanner;
+
+public class DayReport {
+    static int readNumber(Scanner in, String question) {
+        System.out.print(question);
+        while (!in.hasNextInt()) {
+            System.out.println(&quot;Please type a whole number.&quot;);
+            in.nextLine();
+            System.out.print(question);
+        }
+        int number = in.nextInt();
+        in.nextLine();
+        return number;
+    }
+
+    static Expense bigger(Expense a, Expense b) {
+        if (a == null) {
+            return b;
+        }
+        if (b.getRupees() &gt; a.getRupees()) {
+            return b;
+        }
+        return a;
+    }
+
+    static int average(int total, int count) {
+        return total / count;
+    }
+
+    static void showReport(int count, int total, Expense biggest) {
+        if (count == 0) {
+            System.out.println(&quot;No expenses today.&quot;);
+            return;
+        }
+        System.out.println(&quot;Expenses: &quot; + count);
+        System.out.println(&quot;Total: &quot; + total + &quot; rupees&quot;);
+        System.out.println(&quot;Average: &quot; + average(total, count) + &quot; rupees&quot;);
+        System.out.println(&quot;Biggest: &quot; + biggest);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int total = 0;
+        int count = 0;
+        Expense biggest = null;
+        int many = readNumber(in, &quot;How many expenses? &quot;);
+        for (int i = 1; i &lt;= many; i++) {
+            System.out.print(&quot;What was it? &quot;);
+            String name = in.nextLine();
+            int rupees = readNumber(in, &quot;How much? &quot;);
+            Expense e = new Expense(name, rupees);
+            total = total + rupees;
+            count++;
+            biggest = bigger(biggest, e);
+        }
+        showReport(count, total, biggest);
+    }
+}
+</pre></details>
+</section>
+<section id="change"><h2>Change it yourself</h2>
+<p><b>Change 1.</b> Break it on purpose. In <code>bigger</code>, turn the <code>&gt;</code> into <code>&lt;</code>. Then find the smallest example that shows the mistake.</p>
+<details><summary>How to think about it</summary><p>With one expense nothing is compared, so the answer is still right. With two <b>equal</b> amounts neither is smaller, so the first one stays, which is right too. So you need two <b>different</b> amounts, such as 50 and 380: now the app says Coffee: 50 rupees. This teaches something. An example can run through the wrong line and still give the right answer. So edge cases alone are not enough, and normal cases alone are not enough. You need both.</p></details>
+<p><b>Change 2.</b> Enter two expenses, Tea with 12 and Refund with −5. Is the report right?</p>
+<details><summary>How to think about it</summary><p>The total is 7. But the <code>Expense</code> from lesson 008 refuses an amount below 0, so the object keeps 0. The total and the object disagree. No message tells you that. First decide what <b>should</b> happen. If amounts below 0 are not allowed, ask again until the amount is good. Just after <code>int rupees = readNumber(in, "How much? ");</code> write a loop: <code>while (rupees &lt; 0) { System.out.println("It cannot be below 0."); rupees = readNumber(in, "How much? "); }</code>. There is no <code>int</code> inside the loop, because the box exists already. The check must come before the total is changed.</p></details>
+<p><b>Change 3.</b> Enter Tea with 50 and Bun with 25. The average is shown as 37. Is that a bug?</p>
+<details><summary>How to think about it</summary><p>By hand: 75 / 2 is 37.5. Total and count are right, so the difference arises in <code>average</code>, on its only line. Two <code>int</code> values are divided there, so the rest is dropped, as you saw in lesson 003. Whether that is a bug depends on what you want. If whole rupees are enough, it is fine, and you should write that down. If you want the exact value, let one side be a <code>double</code> <b>before</b> dividing: <code>return (double) total / count;</code>, and the function must begin with <code>static double average</code>. If you write <code>(double) (total / count)</code>, the rest is already lost, and you get 37.0.</p></details>
+</section>
+<section id="words"><h2>Words to keep</h2>
+<dl><dt>Bug</dt><dd>A mistake in a program.</dd><dt>Debugging</dt><dd>Finding a bug and removing it.</dd><dt>Stack trace</dt><dd>The list of functions that were running at the crash. The top one is where it happened, and below it is who called it.</dd><dt>Hand tracing</dt><dd>Playing the computer on paper, exactly as it is written.</dd><dt>Print tracing</dt><dd>Showing values in the middle of a program for a while.</dd><dt>Smallest failing example</dt><dd>An input from which you can take nothing away without the mistake disappearing.</dd><dt>Edge case</dt><dd>An unusual input at the border of what is allowed, such as nothing at all or exactly one.</dd></dl>
+<p><b>Next:</b> you can now build programs and repair them. That was part 1. Lesson 011 begins with a new question: two programs give the same right answer, so which one has less work to do? We will count.</p>
+</section>
+<!--practice-link--><label class="got"><input type="checkbox" id="got"> I understand this and built it myself</label></main>
+<footer><a href="../009/lesson.html">← 009</a><a href="../011/lesson.html">011 →</a></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

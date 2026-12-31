@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>002 From typed words to a running program</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body data-lesson="002"><header><a href="../../index.html">All lessons</a><p>Part 1: How a computer runs your program</p>
+<h1><small>002</small> From typed words to a running program</h1></header>
+<main><section id="problem"><h2>The everyday problem</h2>
+<p>When someone opens your expense app, the first thing they see is a welcome message. We will build that message.</p>
+<p>It is a small feature, but it raises a real question. In lesson 001 the worker only understood tiny instructions like "look in box 7". You are about to type English-looking words. <b>Who turns your words into something the worker can follow?</b></p>
+</section>
+<section id="picture"><h2>Picture it</h2>
+<p>Think of a recipe written in Tamil that must be cooked by chefs in many countries. You would not translate it separately for every chef. You would translate it once into a simple shared kitchen language, and give each kitchen a helper who reads that language aloud to the local chef.</p>
+<p>Java works the same way, in two stages.</p>
+<figure><svg viewBox="0 0 760 150" width="760" role="img" aria-label="Greeting.java goes through javac to become Greeting.class, then java runs it on the processor">
+<g text-anchor="middle" font-size="16"><rect class="s-box" x="5" y="35" width="150" height="62" rx="8"/><text x="80" y="62">Greeting.java</text><text class="s-soft" x="80" y="84" font-size="13">your words</text>
+<rect class="s-box" x="300" y="35" width="150" height="62" rx="8"/><text x="375" y="62">Greeting.class</text><text class="s-soft" x="375" y="84" font-size="13">bytecode</text>
+<rect class="s-ok" x="600" y="35" width="150" height="62" rx="8"/><text x="675" y="62">the worker</text><text x="675" y="84" font-size="13">real instructions</text>
+<path class="s-line" d="M160 66H292M284 59L293 66L284 73M455 66H592M584 59L593 66L584 73"/><text x="227" y="52">javac</text><text class="s-soft" x="227" y="90" font-size="13">checks, translates</text><text x="524" y="52">java</text><text class="s-soft" x="524" y="90" font-size="13">reads and runs</text></g></svg>
+<figcaption>Two commands, two jobs. The file in the middle is the shared kitchen language.</figcaption></figure>
+<ul><li><b><code>javac</code> is the translator.</b> It reads your whole file and checks the grammar. If anything is wrong, it refuses and creates nothing. If all is well, it writes a new file ending in <code>.class</code>.</li>
+<li><b><code>java</code> is the helper in the kitchen.</b> It is called the Java Virtual Machine, or JVM. It reads the <code>.class</code> file and gets the real worker to do each step.</li></ul>
+<p>The contents of the <code>.class</code> file are called <b>bytecode</b>. The same bytecode runs on Mac, Windows and Linux, because each has its own JVM.</p>
+</section>
+<section id="byhand"><h2>Follow it by hand</h2>
+<p>Java runs the lines inside <code>main</code> from top to bottom, one at a time. It never looks ahead. Step through the program we are about to build.</p>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "You run the program. Java looks for the method named main and stands at its first line. The screen is empty.", "vars": {"Next line to do": "1", "Screen": "(empty)"}}, {"note": "Line 1 runs. Its text appears on the screen, then the cursor drops to a new line. Only now does Java move to the next line.", "rows": [{"label": "Screen", "cells": ["Welcome to your expense app"], "hot": [0], "index": ["line 1"]}], "vars": {"Next line to do": "2"}}, {"note": "Line 2 runs. Its text appears on the screen, then the cursor drops to a new line. Only now does Java move to the next line.", "rows": [{"label": "Screen", "cells": ["Welcome to your expense app", "---------------------------"], "hot": [1], "index": ["line 1", "line 2"]}], "vars": {"Next line to do": "3"}}, {"note": "Line 3 runs. Its text appears on the screen, then the cursor drops to a new line. There are no more lines, so main ends and the program stops.", "rows": [{"label": "Screen", "cells": ["Welcome to your expense app", "---------------------------", "Today: 1 expense"], "hot": [2], "index": ["line 1", "line 2", "line 3"]}], "vars": {"Next line to do": "none, main is finished"}}]}</script></div>
+</section>
+<section id="plan"><h2>The plan in pseudocode, before any Java</h2>
+<p>Before typing Java, we write the steps in ordinary words. This is called <b>pseudocode</b>. "Pseudo" means "not real": it looks a little like code, but no computer runs it. It is a plan for people.</p>
+<p>Why bother? Two jobs are mixed together when you write a program: <b>deciding what should happen</b>, and <b>saying it in Java's grammar</b>. Doing both at once is hard. Pseudocode lets you finish the first job, and check it, before you start the second.</p>
+<p>Words in CAPITALS are the actions. In this lesson we need only one action: <b>SHOW</b>, which means "put this on the screen".</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>START</span></pre><p>Every program needs one clear place to begin. In Java this will become <code>main</code>.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SHOW &quot;Welcome to your expense app&quot;</span></pre><p>The welcome comes first, because it is the first thing the user should see. Steps happen from top to bottom.</p></div><div class="row"><pre><span class="ln"><i>3</i>  SHOW a row of dashes</span></pre><p>The dashes separate the title from the details, so they must come after the title and before the details.</p></div><div class="row"><pre><span class="ln"><i>4</i>  SHOW &quot;Today: 1 expense&quot;</span></pre><p>The first detail. For now it is fixed text. Later lessons will count real expenses.</p></div><div class="row"><pre><span class="ln"><i>5</i>  SHOW &quot;Coffee: &quot; and stay on the line</span></pre><p>The name of the item. We say <b>stay on the line</b> because the price must appear beside it, not under it.</p></div><div class="row"><pre><span class="ln"><i>6</i>  SHOW &quot;50 rupees&quot; and go to a new line</span></pre><p>The price completes that line. Now we do want a new line, so that whatever comes next starts cleanly.</p></div><div class="row"><pre><span class="ln"><i>7</i>STOP</span></pre><p>No steps are left, so the program ends.</p></div></div>
+<p><b>Check the plan before coding.</b> Read it with your finger on each step and say what is on the screen. If the screen in your head is right, the plan is right. Only the Java is left.</p>
+<table><tr><th>In the plan</th><th>In Java</th></tr>
+<tr><td>START and STOP</td><td>the <code>{</code> and <code>}</code> of <code>main</code></td></tr>
+<tr><td>SHOW … and go to a new line</td><td><code>System.out.println(…);</code></td></tr>
+<tr><td>SHOW … and stay on the line</td><td><code>System.out.print(…);</code></td></tr></table>
+</section>
+<section id="build"><h2>Build it, one piece at a time</h2>
+<p>Make a folder and an empty file, then open it. Type the code with your own hands. Read the reason beside each line before you type it.</p>
+<pre class="cmd">mkdir -p ~/Study/DSA/Build_From_Scratch/my-code/002
+cd ~/Study/DSA/Build_From_Scratch/my-code/002
+touch Greeting.java
+open -a "Visual Studio Code" Greeting.java</pre>
+<h3>Piece 1: one line on the screen</h3>
+<p>These are plan lines 1, 2 and 7: start, show the welcome, stop. We want the smallest program that shows something.</p>
+<div class="code"><div class="fn">Type this into Greeting.java</div><div class="row"><pre><span class="ln"><i>1</i>public class Greeting {</span></pre><p>Java code must live inside a <b>class</b>, which for now is just a named container. <code>public</code> means anyone may use it. A public class must have the same name as its file, so <code>Greeting</code> goes in <code>Greeting.java</code>. The <code>{</code> opens the container.</p></div><div class="row"><pre><span class="ln"><i>2</i>    public static void main(String[] args) {</span></pre><p>This is the front door. When you run a program, Java looks for a method written exactly this way and starts there. <code>static</code> lets Java run it without creating an object first. <code>void</code> means it hands nothing back. <code>String[] args</code> can receive extra words typed after the command. We do not use them yet, but Java expects the place for them.</p></div><div class="row"><pre><span class="ln"><i>3</i>        System.out.println(&quot;Welcome to your expense app&quot;);</span></pre><p><code>System.out</code> is the screen of your terminal. <code>println</code> means "print this, then go to a new line". The double quotes mark exact text, so Java shows it and does not try to understand it. The <code>;</code> ends the instruction, like a full stop.</p></div><div class="row"><pre><span class="ln"><i>4</i>    }</span><span class="ln"><i>5</i>}</span></pre><p>The first <code>}</code> closes <code>main</code>. The second closes the class. Every <code>{</code> needs its own <code>}</code>, or Java cannot tell where things end.</p></div></div>
+<p class="say">Make a container called Greeting. Give it a front door. When someone comes in through the door, show one welcome line. Then close everything you opened.</p>
+<p>Save the file. Translate it, then run it:</p>
+<pre class="cmd">javac Greeting.java
+java Greeting</pre>
+<div class="out"><span>What you will see</span><pre>Welcome to your expense app</pre></div>
+<p>After the first command, a file called <code>Greeting.class</code> appeared in the folder. That is the translation. In the second command you write <code>Greeting</code> without any ending, because you are giving the name of the class, not the name of a file.</p>
+<h3>Piece 2: more lines, in order</h3>
+<p>These are plan lines 3 and 4. Add them below the first <code>println</code>, still inside <code>main</code>.</p>
+<div class="code"><div class="fn">Type this into Greeting.java</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;---------------------------&quot;);</span></pre><p>Only a row of dashes. Java does not draw a line, it prints the characters you gave it. It appears second because it is written second.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;Today: 1 expense&quot;);</span></pre><p>The <code>1</code> here is inside quotes, so it is plain text. Java cannot do maths with it. Lesson 003 stores real numbers.</p></div></div>
+<p class="say">After the welcome, show the dashes, then show the count.</p>
+<p>Run <code>javac</code> again before <code>java</code>. If you skip it, Java runs the <b>old</b> <code>.class</code> file and your change does not show.</p>
+<div class="out"><span>What you will see</span><pre>Welcome to your expense app
+---------------------------
+Today: 1 expense</pre></div>
+<h3>Piece 3: two pieces on one line</h3>
+<p>These are plan lines 5 and 6. Later, the name and the amount will come from different places. They must still sit on one line.</p>
+<div class="code"><div class="fn">Type this into Greeting.java</div><div class="row"><pre><span class="ln"><i>1</i>// Both pieces below must land on one line.</span></pre><p>Anything after <code>//</code> is a <b>comment</b>. Java ignores it completely. It is a note for people. Use it to say why something is there.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.print(&quot;Coffee: &quot;);</span></pre><p><code>print</code>, without <code>ln</code>, shows the text and stays on the same line. The space after the colon is there on purpose. Without it you would see <code>Coffee:50</code>.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(&quot;50 rupees&quot;);</span></pre><p>This continues where the last print stopped, and then <code>println</code> moves to a new line, so whatever is printed next starts cleanly.</p></div></div>
+<p class="say">Show the name and wait there. Then show the price in the same place and move down.</p>
+<div class="out"><span>What you will see</span><pre>Welcome to your expense app
+---------------------------
+Today: 1 expense
+Coffee: 50 rupees</pre></div>
+</section>
+<section id="dryrun"><h2>Dry run: walk through the finished code</h2>
+<p>A <b>dry run</b> means running the program with your eyes and a finger, without the computer. You stand on one line, ask "what changes now?", write it down, and only then move to the next line.</p>
+<p>The yellow line is the one running now. Watch the screen box below it.</p>
+<div class="trace"><script type="application/json">{"code": ["public static void main(String[] args) {", "    // This is the first screen the user sees.", "    System.out.println(\"Welcome to your expense app\");", "    System.out.println(\"---------------------------\");", "    System.out.println(\"Today: 1 expense\");", "    // Both pieces below must land on one line.", "    System.out.print(\"Coffee: \");", "    System.out.println(\"50 rupees\");", "}"], "frames": [{"line": 1, "note": "Java finds main, the front door, and goes in. The screen is empty.", "screen": []}, {"line": 2, "note": "The words after // are for people. Java skips this line completely. Nothing happens on the screen.", "screen": []}, {"line": 3, "note": "The welcome text appears, then the cursor moves to a new line.", "screen": ["Welcome to your expense app"]}, {"line": 4, "note": "The dashes appear on that new line, and the cursor moves down again.", "screen": ["Welcome to your expense app", "---------------------------"]}, {"line": 5, "note": "The count appears. Java shows the characters inside the quotes. It does not count any expenses.", "screen": ["Welcome to your expense app", "---------------------------", "Today: 1 expense"]}, {"line": 6, "note": "Another note for people. Java skips it.", "screen": ["Welcome to your expense app", "---------------------------", "Today: 1 expense"]}, {"line": 7, "note": "print has no ln. The text appears, and the cursor waits at the end of the same line.", "screen": ["Welcome to your expense app", "---------------------------", "Today: 1 expense", "Coffee: "]}, {"line": 8, "note": "This text starts where the cursor was waiting, so both pieces share a line. println then moves down. There are no more lines, so the program ends.", "screen": ["Welcome to your expense app", "---------------------------", "Today: 1 expense", "Coffee: 50 rupees"]}]}</script></div>
+<p>The final screen here is the same as the real output above. When your dry run and the real output are different, one of your ideas about the code is wrong, and the first line where they differ shows you which one.</p>
+</section>
+<section id="breaks"><h2>What goes wrong, and why</h2>
+<p>There are three kinds of mistake. Knowing which kind you have tells you where to look.</p>
+<h3>1. The translator refuses</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;Welcome to your expense app&quot;)</span></pre><p>The <code>;</code> at the end is missing, so Java cannot tell that the instruction is finished.</p></div></div>
+<div class="out bad"><span>Java refuses to compile it</span><pre>Greeting.java:4: error: &#x27;;&#x27; expected
+        System.out.println(&quot;Welcome to your expense app&quot;)
+                                                         ^
+1 error</pre></div>
+<p>Read it slowly. It gives the file name, the line number, what it expected, and a small <code>^</code> showing where. Nothing ran at all. This is a <b>compile error</b>.</p>
+<h3>2. It starts, then stops halfway</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;Welcome to your expense app&quot;);</span></pre><p>This line is fine and runs.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(100 / 0);</span></pre><p>The grammar is correct, so the translator accepts it. But dividing by zero has no answer, and Java finds that out only when it does the division.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(&quot;Goodbye&quot;);</span></pre><p>This never runs. The program stopped at the line above.</p></div></div>
+<div class="out bad"><span>It starts, then stops with</span><pre>Welcome to your expense app
+Exception in thread &quot;main&quot; java.lang.ArithmeticException: / by zero
+	at Greeting.main(Greeting.java:5)</pre></div>
+<p>The welcome line did appear. Then the program stopped. This is a <b>run-time error</b>.</p>
+<h3>3. No error, but wrong</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>System.out.println(&quot;Today: 1 expense&quot;);</span></pre><p>This runs first, only because it is written first.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;Welcome to your expense app&quot;);</span></pre><p>The welcome now comes too late. Java did exactly what it was told.</p></div></div>
+<div class="out"><span>What you will see</span><pre>Today: 1 expense
+Welcome to your expense app</pre></div>
+<p>Java cannot warn you, because it does not know what you wanted. This is a <b>logic mistake</b>. Only comparing the output with what you expected will catch it.</p>
+</section>
+<section id="cost"><h2>How much work is it?</h2>
+<p>Our program has 5 printing instructions, so it does 5 printing jobs. You see only 4 lines on the screen, because the last two instructions share one line. If it had 100 such instructions, it would do 100 jobs. The work grows with the number of instructions the program runs.</p>
+<p>Translation with <code>javac</code> happens once. After that you can run the <code>.class</code> file as many times as you like without translating again.</p>
+</section>
+<section id="again"><h2>Now build it on your own</h2>
+<p>Close this page's code. Delete everything in your <code>Greeting.java</code>. Now build it again using only the pseudocode, or this list:</p>
+<ol><li>Make a container with the same name as the file.</li><li>Inside it, make the front door that Java looks for.</li><li>Inside the door, show the welcome message.</li><li>Show a row of dashes, then today's expense count.</li><li>Show the name and the amount on one line, using two separate instructions.</li><li>Translate it. Run it. Compare it with the output above.</li></ol>
+<p>If you get stuck on a line, go back and read only the reason for that line. Then close it and continue.</p>
+<details><summary>The whole program, to compare after you finish yours</summary><pre class="full">public class Greeting {
+    public static void main(String[] args) {
+        // This is the first screen the user sees.
+        System.out.println(&quot;Welcome to your expense app&quot;);
+        System.out.println(&quot;---------------------------&quot;);
+        System.out.println(&quot;Today: 1 expense&quot;);
+        // Both pieces below must land on one line.
+        System.out.print(&quot;Coffee: &quot;);
+        System.out.println(&quot;50 rupees&quot;);
+    }
+}
+</pre></details>
+</section>
+<section id="change"><h2>Change it yourself</h2>
+<p><b>Change 1.</b> Add a goodbye line that always appears last.</p>
+<details><summary>How to think about it</summary><p>Order on the screen follows order in the file. So it must be the last instruction inside <code>main</code>, just before the <code>}</code> that closes it.</p></details>
+<p><b>Change 2.</b> Show an empty line between the dashes and the count.</p>
+<details><summary>How to think about it</summary><p><code>System.out.println();</code> with nothing in the brackets prints no text and still moves to a new line.</p></details>
+<p><b>Change 3.</b> Rename the class to <code>Welcome</code> and make it run.</p>
+<details><summary>How to think about it</summary><p>Two names must match: the class name inside the file, and the file name itself. After that, both commands use the new name: <code>javac Welcome.java</code> and <code>java Welcome</code>.</p></details>
+</section>
+<section id="words"><h2>Words to keep</h2>
+<dl><dt>Source code</dt><dd>The words you type, saved in a <code>.java</code> file.</dd><dt>Compile</dt><dd>Check the source code and translate it. <code>javac</code> does this.</dd><dt>Bytecode</dt><dd>The translated instructions in the <code>.class</code> file.</dd><dt>JVM</dt><dd>The helper that runs bytecode on your machine. <code>java</code> starts it.</dd><dt>main</dt><dd>The method where every program you run begins.</dd></dl>
+<p><b>Next:</b> the text "50 rupees" cannot be added to anything. Lesson 003 puts real numbers into named boxes.</p>
+</section>
+<!--practice-link--><label class="got"><input type="checkbox" id="got"> I understand this and built it myself</label></main>
+<footer><a href="../001/lesson.html">← 001</a><a href="../003/lesson.html">003 →</a></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

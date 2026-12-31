@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>003 Variables: giving a box a name</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body data-lesson="003"><header><a href="../../index.html">All lessons</a><p>Part 1: How a computer runs your program</p>
+<h1><small>003</small> Variables: giving a box a name</h1></header>
+<main><section id="problem"><h2>The everyday problem</h2>
+<p>You order three coffees at ₹45.50 each, and delivery costs ₹20. The app must show the item, the total and whether it is paid.</p>
+<p>In lesson 002 every amount was plain text in quotes. The worker cannot add text like that as money. We need real numbers, kept in boxes we can find again.</p>
+</section>
+<section id="picture"><h2>Picture it</h2>
+<p>In lesson 001 boxes had numbers: box 7, box 8. Nobody wants to remember that box 7 is the total. So we <b>stick a label on the box</b> and use the label. Java remembers which box it belongs to.</p>
+<p>A labelled box is called a <b>variable</b>. When you create one, you must also say what <b>type</b> of thing goes in. A shoe box and a fridge box are different sizes, and Java wants to know the size before it sets the space aside.</p>
+<table><tr><th>Type</th><th>What it holds</th><th>Example</th><th>Size</th></tr>
+<tr><td><code>int</code></td><td>whole numbers up to about 2.1 billion, plus or minus</td><td><code>4550</code></td><td>4 bytes</td></tr>
+<tr><td><code>long</code></td><td>much bigger whole numbers</td><td><code>9000000000L</code></td><td>8 bytes</td></tr>
+<tr><td><code>double</code></td><td>numbers with a decimal point, very close but not always exact</td><td><code>3.75</code></td><td>8 bytes</td></tr>
+<tr><td><code>char</code></td><td>one character, in single quotes</td><td><code>'M'</code></td><td>2 bytes</td></tr>
+<tr><td><code>boolean</code></td><td>only <code>true</code> or <code>false</code></td><td><code>false</code></td><td>decided by the JVM</td></tr>
+<tr><td><code>String</code></td><td>text, in double quotes</td><td><code>"Coffee"</code></td><td>grows with the text</td></tr></table>
+<p>A <b>byte</b> is one of the small numbered boxes from lesson 001. So an <code>int</code> really uses four boxes side by side, treated as one.</p>
+<p class="key"><b>Why the money is in paise.</b> A <code>double</code> cannot store some simple amounts exactly. You will see the proof below. So we store ₹45.50 as 4550 paise, a whole number, and whole numbers this size are always exact.</p>
+</section>
+<section id="byhand"><h2>Follow it by hand</h2>
+<p>Let us do the sum with boxes only, no Java yet. Watch which box changes, and when.</p>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "We are about to start. None of our boxes exist yet.", "rows": [{"label": "Memory", "cells": ["no boxes yet"], "index": [""]}]}, {"note": "Take a box, stick the label 'price' on it, and put 4550 inside. That is 45.50 rupees in paise.", "rows": [{"label": "Memory", "cells": [4550], "index": ["price"], "hot": [0]}]}, {"note": "Take a second box, label it 'quantity', and put 3 inside.", "rows": [{"label": "Memory", "cells": [4550, 3], "index": ["price", "quantity"], "hot": [1]}]}, {"note": "Read the price and the quantity. Multiply: 4550 x 3 = 13650. Now take a new box, label it 'total', and put the answer in.", "rows": [{"label": "Memory", "cells": [4550, 3, 13650], "index": ["price", "quantity", "total"], "hot": [2]}]}, {"note": "Take a fourth box for the delivery fee: 2000 paise, which is 20 rupees.", "rows": [{"label": "Memory", "cells": [4550, 3, 13650, 2000], "index": ["price", "quantity", "total", "delivery"], "hot": [3]}]}, {"note": "Read the total and the delivery fee. Add them: 13650 + 2000 = 15650. The answer is still in the worker's head. The total box has not changed.", "rows": [{"label": "Memory", "cells": [4550, 3, 13650, 2000], "index": ["price", "quantity", "total", "delivery"], "hot": [2, 3]}]}, {"note": "Put 15650 into the total box. The old 13650 is replaced. We did not need a new box, because it is still the same total.", "rows": [{"label": "Memory", "cells": [4550, 3, 15650, 2000], "index": ["price", "quantity", "total", "delivery"], "hot": [2]}]}]}</script></div>
+</section>
+<section id="plan"><h2>The plan in pseudocode, before any Java</h2>
+<p>Now the same thing as a plan. We used <b>SHOW</b> in lesson 002. Here we need one new action: <b>SET … TO …</b>, which means "put this value in this box". If the box does not exist yet, make it first.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>SET item TO &quot;Coffee&quot;, size TO &#x27;M&#x27;, paid TO false</span></pre><p>These are facts about the order that never change here. We store them first so that later steps can use them.</p></div><div class="row"><pre><span class="ln"><i>2</i>SET price TO 4550</span></pre><p>The price of one coffee, in paise, so it is a whole number.</p></div><div class="row"><pre><span class="ln"><i>3</i>SET quantity TO 3</span></pre><p>The quantity gets its own box, because the user may change it.</p></div><div class="row"><pre><span class="ln"><i>4</i>SET total TO price x quantity</span></pre><p>This must come <b>after</b> lines 2 and 3. We cannot multiply boxes that have nothing in them yet.</p></div><div class="row"><pre><span class="ln"><i>5</i>SET delivery TO 2000</span></pre><p>The delivery fee, also in paise. Every amount uses the same unit.</p></div><div class="row"><pre><span class="ln"><i>6</i>SET total TO total + delivery</span></pre><p>Read the total, add the fee, and put the answer back in the <b>same</b> box. The order still has one total, so one box is enough.</p></div><div class="row"><pre><span class="ln"><i>7</i>SET rupees TO the full hundreds in total</span></pre><p>A person wants to read rupees, not 15650 paise. There are 100 paise in a rupee, so we ask how many full hundreds fit.</p></div><div class="row"><pre><span class="ln"><i>8</i>SET paise TO what is left over</span></pre><p>Some paise may not make a full rupee. They must not be lost, so we keep them separately.</p></div><div class="row"><pre><span class="ln"><i>9</i>SHOW item, size and quantity</span><span class="ln"><i>10</i>SHOW rupees and paise</span><span class="ln"><i>11</i>SHOW paid</span></pre><p>Showing comes last, because every value must be final before we show it. If line 10 came before line 6, the user would see a bill without the delivery fee.</p></div></div>
+<p>The most important part of this plan is the <b>order</b>. Each step uses only boxes filled by the steps above it.</p>
+<table><tr><th>In the plan</th><th>In Java</th></tr>
+<tr><td>SET price TO 4550, the first time</td><td><code>int pricePaise = 4550;</code> makes the box and fills it</td></tr>
+<tr><td>SET total TO …, again later</td><td><code>totalPaise = …;</code> has no <code>int</code>, because the box exists</td></tr>
+<tr><td>the full hundreds in total</td><td><code>totalPaise / 100</code></td></tr>
+<tr><td>what is left over</td><td><code>totalPaise % 100</code></td></tr></table>
+<p class="key">In Java, <code>=</code> does not mean "is equal to". It means <b>work out the right side, then put the result in the box on the left</b>. That is why <code>totalPaise = totalPaise + deliveryPaise</code> makes sense in Java, even though it looks impossible in school maths.</p>
+</section>
+<section id="build"><h2>Build it, one piece at a time</h2>
+<pre class="cmd">mkdir -p ~/Study/DSA/Build_From_Scratch/my-code/003
+cd ~/Study/DSA/Build_From_Scratch/my-code/003
+touch Bill.java
+open -a "Visual Studio Code" Bill.java</pre>
+<h3>Piece 1: price times quantity</h3>
+<p>First write the class <code>Bill</code> and its <code>main</code> from memory, as in lesson 002. These lines go inside <code>main</code>. They are plan lines 2, 3 and 4, plus a quick look at the answer.</p>
+<div class="code"><div class="fn">Type this into Bill.java</div><div class="row"><pre><span class="ln"><i>1</i>int pricePaise = 4550;</span></pre><p><code>int</code> chooses a box for whole numbers. <code>pricePaise</code> is the label. I put the unit in the name so nobody later mistakes 4550 for rupees. <code>= 4550</code> puts the first value in. There are no quotes, because this is a number and not text.</p></div><div class="row"><pre><span class="ln"><i>2</i>int quantity = 3;</span></pre><p>How many coffees. It has its own box, so the quantity can change without touching the price.</p></div><div class="row"><pre><span class="ln"><i>3</i>int totalPaise = pricePaise * quantity;</span></pre><p><code>*</code> means multiply. The worker reads both boxes, multiplies, and stores the answer in a new box. We could write <code>4550 * 3</code>, but then every price change would mean hunting for numbers in the code.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(totalPaise);</span></pre><p>No quotes around <code>totalPaise</code>, so Java prints what is <b>inside</b> the box. With quotes it would print the word totalPaise.</p></div></div>
+<p class="say">Keep the price in one box and the count in another. Multiply them, keep the answer in a third box, and show what that third box holds.</p>
+<pre class="cmd">javac Bill.java
+java Bill</pre>
+<div class="out"><span>What you will see</span><pre>13650</pre></div>
+<p>13650 paise is ₹136.50. Check it yourself: 45.50 × 3 = 136.50.</p>
+<h3>Piece 2: add the delivery fee</h3>
+<p>These are plan lines 5 and 6. They go after the total is worked out and before it is printed.</p>
+<div class="code"><div class="fn">Type this into Bill.java</div><div class="row"><pre><span class="ln"><i>1</i>int deliveryPaise = 2000;</span></pre><p>₹20 written in paise. Every amount uses the same unit, because adding rupees to paise would give a meaningless number.</p></div><div class="row"><pre><span class="ln"><i>2</i>totalPaise = totalPaise + deliveryPaise;</span></pre><p>There is no <code>int</code> at the start, because the box already exists. <code>int</code> creates a box, and we only want to change the one we have. The old total is read, 2000 is added, and the result replaces the old total.</p></div></div>
+<p class="say">Keep the delivery fee in a box. Then make the total bigger by that much.</p>
+<div class="out"><span>What you will see</span><pre>15650</pre></div>
+<h3>Piece 3: the other types</h3>
+<p>This is plan line 1. Put these at the very top of <code>main</code>.</p>
+<div class="code"><div class="fn">Type this into Bill.java</div><div class="row"><pre><span class="ln"><i>1</i>String item = &quot;Coffee&quot;;</span></pre><p><code>String</code> holds text and starts with a capital S. The text goes in double quotes.</p></div><div class="row"><pre><span class="ln"><i>2</i>char size = &#x27;M&#x27;;</span></pre><p><code>char</code> holds exactly one character, in single quotes. In Java <code>'M'</code> and <code>"M"</code> are different types.</p></div><div class="row"><pre><span class="ln"><i>3</i>boolean paid = false;</span></pre><p><code>boolean</code> holds only <code>true</code> or <code>false</code>. It suits a yes/no fact like this. The words are written without quotes, because they are values, not text.</p></div></div>
+<p class="say">Remember what was ordered, which size, and that it is not paid yet.</p>
+<h3>Piece 4: a bill a person can read</h3>
+<p>These are plan lines 7 to 11. Delete the old <code>println(totalPaise)</code> and put these in its place.</p>
+<div class="code"><div class="fn">Type this into Bill.java</div><div class="row"><pre><span class="ln"><i>1</i>int rupees = totalPaise / 100;</span></pre><p>Dividing two <code>int</code> values gives a whole number and drops the rest. 15650 / 100 is 156. Here that is exactly what we want: the full rupees.</p></div><div class="row"><pre><span class="ln"><i>2</i>int paise = totalPaise % 100;</span></pre><p><code>%</code> gives what is <b>left over</b> after dividing. 15650 is 156 hundreds with 50 left over, so this gives 50.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(item + &quot; (&quot; + size + &quot;) x &quot; + quantity);</span></pre><p>When one side of <code>+</code> is text, <code>+</code> joins instead of adding. Java turns the values of <code>size</code> and <code>quantity</code> into text and joins everything from left to right. The spaces inside the quotes are there so the words do not stick together.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(&quot;Total: &quot; + rupees + &quot; rupees &quot; + paise + &quot; paise&quot;);</span></pre><p>The same joining, with the two parts we just worked out.</p></div><div class="row"><pre><span class="ln"><i>5</i>System.out.println(&quot;Paid: &quot; + paid);</span></pre><p>A boolean prints as the word true or false.</p></div></div>
+<p class="say">Break the total into rupees and leftover paise. Then show three lines that a person can read.</p>
+<div class="out"><span>What you will see</span><pre>Coffee (M) x 3
+Total: 156 rupees 50 paise
+Paid: false</pre></div>
+</section>
+<section id="dryrun"><h2>Dry run: walk through the finished code</h2>
+<p>Now walk through the finished code, one line at a time. The yellow line is running now. Under the code you see every box and what it holds at that moment, then the screen.</p>
+<div class="trace"><script type="application/json">{"code": ["String item = \"Coffee\";", "char size = 'M';", "boolean paid = false;", "int pricePaise = 4550;", "int quantity = 3;", "int totalPaise = pricePaise * quantity;", "int deliveryPaise = 2000;", "totalPaise = totalPaise + deliveryPaise;", "int rupees = totalPaise / 100;", "int paise = totalPaise % 100;", "System.out.println(item + \" (\" + size + \") x \" + quantity);", "System.out.println(\"Total: \" + rupees + \" rupees \" + paise + \" paise\");", "System.out.println(\"Paid: \" + paid);"], "frames": [{"line": 1, "note": "A box for text is made. It is named item and refers to Coffee.", "vars": {"item": "\"Coffee\""}, "screen": []}, {"line": 2, "note": "A box for one character, holding M.", "vars": {"item": "\"Coffee\"", "size": "'M'"}, "screen": []}, {"line": 3, "note": "A yes/no box, holding false, because nobody has paid yet.", "vars": {"item": "\"Coffee\"", "size": "'M'", "paid": "false"}, "screen": []}, {"line": 4, "note": "The price of one coffee goes in, in paise.", "vars": {"item": "\"Coffee\"", "size": "'M'", "paid": "false", "pricePaise": 4550}, "screen": []}, {"line": 5, "note": "The number of coffees goes in.", "vars": {"item": "\"Coffee\"", "size": "'M'", "paid": "false", "pricePaise": 4550, "quantity": 3}, "screen": []}, {"line": 6, "note": "Right side first: the worker reads 4550 and 3 and multiplies them. The answer, 13650, goes into a new box.", "vars": {"item": "\"Coffee\"", "size": "'M'", "paid": "false", "pricePaise": 4550, "quantity": 3, "totalPaise": 13650}, "screen": []}, {"line": 7, "note": "The delivery fee gets its own box. The total is still only the coffees.", "vars": {"item": "\"Coffee\"", "size": "'M'", "paid": "false", "pricePaise": 4550, "quantity": 3, "totalPaise": 13650, "deliveryPaise": 2000}, "screen": []}, {"line": 8, "note": "Right side first: 13650 + 2000 = 15650. Then 15650 goes into the same total box, and 13650 is gone.", "vars": {"item": "\"Coffee\"", "size": "'M'", "paid": "false", "pricePaise": 4550, "quantity": 3, "totalPaise": 15650, "deliveryPaise": 2000}, "screen": []}, {"line": 9, "note": "15650 divided by 100 is 156.5. Both numbers are int, so only the whole part, 156, is kept.", "vars": {"item": "\"Coffee\"", "size": "'M'", "paid": "false", "pricePaise": 4550, "quantity": 3, "totalPaise": 15650, "deliveryPaise": 2000, "rupees": 156}, "screen": []}, {"line": 10, "note": "156 hundreds make 15600. From 15650 that leaves 50. So paise gets 50.", "vars": {"item": "\"Coffee\"", "size": "'M'", "paid": "false", "pricePaise": 4550, "quantity": 3, "totalPaise": 15650, "deliveryPaise": 2000, "rupees": 156, "paise": 50}, "screen": []}, {"line": 11, "note": "Java reads item, size and quantity, joins them with the text in quotes, and shows one line. Reading does not change any box.", "vars": {"item": "\"Coffee\"", "size": "'M'", "paid": "false", "pricePaise": 4550, "quantity": 3, "totalPaise": 15650, "deliveryPaise": 2000, "rupees": 156, "paise": 50}, "screen": ["Coffee (M) x 3"]}, {"line": 12, "note": "The same joining, with rupees and paise.", "vars": {"item": "\"Coffee\"", "size": "'M'", "paid": "false", "pricePaise": 4550, "quantity": 3, "totalPaise": 15650, "deliveryPaise": 2000, "rupees": 156, "paise": 50}, "screen": ["Coffee (M) x 3", "Total: 156 rupees 50 paise"]}, {"line": 13, "note": "paid holds false, so the word false appears. That was the last line, so the program ends and its boxes are given back.", "vars": {"item": "\"Coffee\"", "size": "'M'", "paid": "false", "pricePaise": 4550, "quantity": 3, "totalPaise": 15650, "deliveryPaise": 2000, "rupees": 156, "paise": 50}, "screen": ["Coffee (M) x 3", "Total: 156 rupees 50 paise", "Paid: false"]}]}</script></div>
+<p>Stop at step 8 and look at <code>totalPaise</code>, then press Back once and look again. That single change is the heart of this lesson: the box is the same, the value inside is new.</p>
+<p><b>Do it once on paper.</b> Draw one column for each box. Write a new value under the old one each time it changes. Do it with a quantity of 2: the total should go from 9100 to 11100, and the bill should say 111 rupees 0 paise.</p>
+</section>
+<section id="breaks"><h2>What goes wrong, and why</h2>
+<h3>Decimals are not always exact</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>double total = 0.1 + 0.2;</span></pre><p><code>double</code> stores numbers using halves, quarters, eighths and so on. 0.1 cannot be made exactly from those, just as 1/3 cannot be written exactly as 0.333.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(total);</span></pre><p>So the tiny errors in both numbers show up in the sum.</p></div></div>
+<div class="out"><span>What you will see</span><pre>0.30000000000000004</pre></div>
+<p>For a temperature this does not matter. For money, small errors add up. This is why we chose paise.</p>
+<h3>Half the money disappears</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int friends = 2;</span></pre><p>A whole number.</p></div><div class="row"><pre><span class="ln"><i>2</i>int bill = 5;</span></pre><p>Another whole number.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(bill / friends);</span></pre><p>Both sides are <code>int</code>, so the answer is an <code>int</code> too. The .5 is thrown away, not rounded.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(bill / 2.0);</span></pre><p><code>2.0</code> is a <code>double</code>. If either side is a <code>double</code>, Java keeps the decimal part.</p></div></div>
+<div class="out"><span>What you will see</span><pre>2
+2.5</pre></div>
+<h3>Worked out, but stored in the wrong place</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int total = 13650;</span></pre><p>The total so far.</p></div><div class="row"><pre><span class="ln"><i>2</i>int delivery = 2000;</span></pre><p>The delivery fee.</p></div><div class="row"><pre><span class="ln"><i>3</i>int sum = total + delivery;</span></pre><p>The right answer goes into a new box called <code>sum</code>. The box called <code>total</code> is not touched.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(total);</span></pre><p>So this prints the old value.</p></div></div>
+<div class="out"><span>What you will see</span><pre>13650</pre></div>
+<p>There is no error message. Only the box on the <b>left</b> of <code>=</code> ever changes.</p>
+<h3>The value does not fit the box</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>int price = 45.50;</span></pre><p>A number with a decimal part cannot go into a whole-number box without losing something.</p></div></div>
+<div class="out bad"><span>Java refuses to compile it</span><pre>Bill.java:4: error: incompatible types: possible lossy conversion from double to int
+        int price = 45.50;
+                    ^
+1 error</pre></div>
+<p>"Lossy" means something would be lost. Java stops you instead of quietly dropping the .50.</p>
+</section>
+<section id="cost"><h2>How much work is it?</h2>
+<p>The program uses 8 number, character and true/false boxes, plus one piece of text. It does two additions or multiplications and two divisions. If the quantity were 3 million instead of 3, it would still do <b>one</b> multiplication. The work does not grow with the size of the numbers.</p>
+<p>One limit to remember: an <code>int</code> stops at 2,147,483,647. In paise that is a little over ₹2.14 crore. An app holding larger totals should use <code>long</code>. Lesson 014 shows what happens when you go past the limit.</p>
+</section>
+<section id="again"><h2>Now build it on your own</h2>
+<p>Empty your <code>Bill.java</code> and build it again from the pseudocode, or from this list:</p>
+<ol><li>Store the item name, the size and whether it is paid. Choose the right type for each.</li><li>Store the price of one coffee in paise, and the quantity.</li><li>Work out the total and store it.</li><li>Store the delivery fee and add it to the <b>same</b> total box.</li><li>Get the full rupees out of the total, then the leftover paise.</li><li>Print three lines: the item, the total, and whether it is paid.</li></ol>
+<details><summary>The whole program, to compare after you finish yours</summary><pre class="full">public class Bill {
+    public static void main(String[] args) {
+        String item = &quot;Coffee&quot;;
+        char size = &#x27;M&#x27;;
+        boolean paid = false;
+        int pricePaise = 4550;
+        int quantity = 3;
+        int totalPaise = pricePaise * quantity;
+        int deliveryPaise = 2000;
+        totalPaise = totalPaise + deliveryPaise;
+        int rupees = totalPaise / 100;
+        int paise = totalPaise % 100;
+        System.out.println(item + &quot; (&quot; + size + &quot;) x &quot; + quantity);
+        System.out.println(&quot;Total: &quot; + rupees + &quot; rupees &quot; + paise + &quot; paise&quot;);
+        System.out.println(&quot;Paid: &quot; + paid);
+    }
+}
+</pre></details>
+</section>
+<section id="change"><h2>Change it yourself</h2>
+<p><b>Change 1.</b> Take ₹10 off the total as a discount.</p>
+<details><summary>How to think about it</summary><p>₹10 is 1000 paise. Make a box for it, then subtract it from the total and store the result back in the total: <code>totalPaise = totalPaise - discountPaise;</code>. It must come before the lines that work out rupees and paise, because those read the total at that moment.</p></details>
+<p><b>Change 2.</b> Split the bill between 4 friends and show each share in paise, plus what is left over.</p>
+<details><summary>How to think about it</summary><p>It is the same pair of tools as rupees and paise. <code>totalPaise / 4</code> is each share, and <code>totalPaise % 4</code> is the paise that cannot be shared equally. For 15650 the share is 3912 and 2 paise are left over.</p></details>
+<p><b>Change 3.</b> Set the quantity to 1 and the price to 3005, then run it. The total is 5005 paise, and the bill says "50 rupees 5 paise". Now suppose you want it to look like <code>50.05</code>.</p>
+<details><summary>How to think about it</summary><p>Joining <code>rupees + "." + paise</code> would give <code>50.5</code>, which looks like fifty and a half. The zero is lost because the number 5 has no zero in front. We need "add a 0 if paise is below 10". That is a decision, and it is exactly what lesson 004 teaches.</p></details>
+</section>
+<section id="words"><h2>Words to keep</h2>
+<dl><dt>Variable</dt><dd>A box in memory with a name.</dd><dt>Type</dt><dd>What kind of value the box may hold, which also decides its size.</dd><dt>Declare</dt><dd>Create the box: <code>int quantity</code>.</dd><dt>Assign</dt><dd>Put a value in the box: <code>quantity = 3</code>.</dd><dt>Remainder (%)</dt><dd>What is left over after dividing whole numbers.</dd></dl>
+<p><b>Next:</b> lesson 004 teaches the program to choose, starting with "free delivery above ₹200".</p>
+</section>
+<!--practice-link--><label class="got"><input type="checkbox" id="got"> I understand this and built it myself</label></main>
+<footer><a href="../002/lesson.html">← 002</a><a href="../004/lesson.html">004 →</a></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

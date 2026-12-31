@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>152 Consistent hashing</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body data-lesson="152"><header><a href="../../index.html">All lessons</a><p>Part 17: Structures behind real software</p>
+<h1><small>152</small> Consistent hashing</h1></header>
+<main><section id="problem"><h2>The everyday problem</h2>
+<p>An online shop keeps the shopping carts of all users in memory, so that everything is quick. In the beginning, one computer is enough. Then there are a million users, and their carts are shared out among several computers. Such a computer that works for others is called a <b>server</b>.</p>
+<p>Now each time somebody opens their cart, we must know at once: <b>on which server is it?</b> A list with a million lines would work, but every part of the app would need it, and it would have to be the same everywhere. It is nicer if we can <b>work it out</b> from the name.</p>
+<p>You know a way from the hash map: divide by the number of servers and take the rest. That works well until a server is added, or one fails. Then almost every cart is suddenly in the wrong place. In this lesson you build a way in which only a few have to move.</p>
+</section>
+<section id="picture"><h2>Picture it</h2>
+<p>Think of a round lake with a path around it. Some tea stalls stand by the path. People live around the lake as well. The rule is: <b>from your door, walk clockwise until you come to a stall. That one is yours.</b></p>
+<ul><li>A new stall opens. Who gets a new one? Only the people who live between the stall before it and the new one. For everybody else, nothing changes.</li>
+<li>A stall closes. Its guests simply walk on to the next one. Nobody else notices.</li></ul>
+<p>But one stall could be unlucky: if the stall before it is far away, very many people come to it. The cure: each owner opens <b>many small stalls</b> around the lake instead of a single one. Then each owner has long and short pieces, and in total it evens out.</p>
+<figure><svg viewBox="0 0 440 330" width="440" role="img" aria-label="A ring with the places 0 to 99. The servers agra at 12, goa at 39 and surat at 78 stand on the ring. The users dev, ben, esha, gita, asha and chit live just inside it. Each user belongs to the next server clockwise."><circle cx="220" cy="165" r="125" style="fill:none;stroke:var(--soft);stroke-width:2"/><g font-size="14" text-anchor="middle"><circle class="s-ok" cx="306" cy="74" r="11"/><text x="332" y="51" font-weight="bold">agra 12</text><circle class="s-ok" cx="300" cy="261" r="11"/><text x="324" y="296" font-weight="bold">goa 39</text><circle class="s-ok" cx="97" cy="142" r="11"/><text x="60" y="139" font-weight="bold">surat 78</text><circle class="s-hot" cx="289" cy="82" r="5"/><text x="259" y="101">dev 11</text><circle class="s-hot" cx="320" cy="205" r="5"/><text x="286" y="213">ben 31</text><circle class="s-hot" cx="299" cy="239" r="5"/><text x="263" y="244">esha 37</text><circle class="s-hot" cx="151" cy="248" r="5"/><text x="169" y="241">gita 61</text><circle class="s-hot" cx="141" cy="91" r="5"/><text x="149" y="116">asha 87</text><circle class="s-hot" cx="146" cy="86" r="5"/><text x="180" y="93">chit 88</text><text class="s-soft" x="220" y="32" font-size="12">0</text><text class="s-soft" x="220" y="170" font-size="13">clockwise</text></g></svg><figcaption>The ring with 100 places. The large dots on the path are servers, the small ones beside it are users. Everybody belongs to the next server clockwise: dev, asha and chit to agra, ben and esha to goa, gita to surat.</figcaption></figure>
+<table><tr><th>In the picture</th><th>The real name</th></tr>
+<tr><td>the path around the lake</td><td><b>hash ring</b></td></tr>
+<tr><td>walk on to the next stall</td><td><b>consistent hashing</b></td></tr>
+<tr><td>an owner</td><td>a server, also called a <b>node</b></td></tr>
+<tr><td>one of the owner's small stalls</td><td><b>virtual node</b>: one of several points of the same server</td></tr>
+<tr><td>who lives where</td><td>a hash function gives each name its place</td></tr></table>
+</section>
+<section id="byhand"><h2>Follow it by hand</h2>
+<p>There are three servers and six users: asha, ben, chit, dev, esha and gita.</p>
+<h3>1. The simple way: the rest after dividing</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "Three servers with the numbers 0, 1 and 2.", "vars": {}, "rows": [{"label": "Server 0", "cells": ["empty"], "index": false, "hot": [], "ok": [], "dim": []}, {"label": "Server 1", "cells": ["empty"], "index": false, "hot": [], "ok": [], "dim": []}, {"label": "Server 2", "cells": ["empty"], "index": false, "hot": [], "ok": [], "dim": []}]}, {"note": "The recipe turns asha into a very large number. Divided by 3, the rest is 2. So asha goes to server 2.", "vars": {}, "rows": [{"label": "Server 0", "cells": ["empty"], "index": false, "hot": [], "ok": [], "dim": []}, {"label": "Server 1", "cells": ["empty"], "index": false, "hot": [], "ok": [], "dim": []}, {"label": "Server 2", "cells": ["asha"], "index": false, "hot": [0], "ok": [], "dim": []}]}, {"note": "The recipe turns ben into a very large number. Divided by 3, the rest is 0. So ben goes to server 0.", "vars": {}, "rows": [{"label": "Server 0", "cells": ["ben"], "index": false, "hot": [0], "ok": [], "dim": []}, {"label": "Server 1", "cells": ["empty"], "index": false, "hot": [], "ok": [], "dim": []}, {"label": "Server 2", "cells": ["asha"], "index": false, "hot": [], "ok": [], "dim": []}]}, {"note": "The recipe turns chit into a very large number. Divided by 3, the rest is 2. So chit goes to server 2.", "vars": {}, "rows": [{"label": "Server 0", "cells": ["ben"], "index": false, "hot": [], "ok": [], "dim": []}, {"label": "Server 1", "cells": ["empty"], "index": false, "hot": [], "ok": [], "dim": []}, {"label": "Server 2", "cells": ["asha", "chit"], "index": false, "hot": [1], "ok": [], "dim": []}]}, {"note": "The recipe turns dev into a very large number. Divided by 3, the rest is 1. So dev goes to server 1.", "vars": {}, "rows": [{"label": "Server 0", "cells": ["ben"], "index": false, "hot": [], "ok": [], "dim": []}, {"label": "Server 1", "cells": ["dev"], "index": false, "hot": [0], "ok": [], "dim": []}, {"label": "Server 2", "cells": ["asha", "chit"], "index": false, "hot": [], "ok": [], "dim": []}]}, {"note": "The recipe turns esha into a very large number. Divided by 3, the rest is 0. So esha goes to server 0.", "vars": {}, "rows": [{"label": "Server 0", "cells": ["ben", "esha"], "index": false, "hot": [1], "ok": [], "dim": []}, {"label": "Server 1", "cells": ["dev"], "index": false, "hot": [], "ok": [], "dim": []}, {"label": "Server 2", "cells": ["asha", "chit"], "index": false, "hot": [], "ok": [], "dim": []}]}, {"note": "The recipe turns gita into a very large number. Divided by 3, the rest is 2. So gita goes to server 2.", "vars": {}, "rows": [{"label": "Server 0", "cells": ["ben", "esha"], "index": false, "hot": [], "ok": [], "dim": []}, {"label": "Server 1", "cells": ["dev"], "index": false, "hot": [], "ok": [], "dim": []}, {"label": "Server 2", "cells": ["asha", "chit", "gita"], "index": false, "hot": [2], "ok": [], "dim": []}]}, {"note": "The app grows, and a fourth server comes. Now we have to divide by 4, and the rests are quite different. All six have to move! Each shopping cart must be copied over the network, although three of the four servers were there before.", "vars": {}, "rows": [{"label": "Server 0", "cells": ["chit"], "index": false, "hot": [], "ok": [0], "dim": []}, {"label": "Server 1", "cells": ["esha", "gita"], "index": false, "hot": [], "ok": [0, 1], "dim": []}, {"label": "Server 2", "cells": ["empty"], "index": false, "hot": [], "ok": [], "dim": []}, {"label": "Server 3", "cells": ["asha", "ben", "dev"], "index": false, "hot": [], "ok": [0, 1, 2], "dim": []}]}]}</script></div>
+<p><b>What work is done for nothing?</b> The new server should take over some users. For that, about a quarter of them would have to move, <b>to the new one</b>. But here users also move from one old server to another old one. That helps nobody.</p>
+<p><b>Why do so many move?</b> The number of servers is part of the sum for <b>everybody</b>. If it changes, everything changes. So we need a rule in which the number of servers does not appear at all.</p>
+<h3>2. The better way: the ring</h3>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "The ring has the places 0 to 99, and after 99 comes 0 again. The recipe gives each server a place: agra 12, goa 39, surat 78. Servers are written in capitals. The same recipe gives each user a place. We have cut the ring open and laid it down as a row.", "vars": {}, "rows": [{"label": "Ring", "cells": ["dev", "AGRA", "ben", "esha", "GOA", "gita", "SURAT", "asha", "chit"], "index": [11, 12, 31, 37, 39, 61, 78, 87, 88], "hot": [], "ok": [1, 4, 6], "dim": []}]}, {"note": "ben is at 31. Go to the right until a server comes: goa, at 39.", "vars": {"user": "ben", "server": "goa"}, "rows": [{"label": "Ring", "cells": ["dev", "AGRA", "ben", "esha", "GOA", "gita", "SURAT", "asha", "chit"], "index": [11, 12, 31, 37, 39, 61, 78, 87, 88], "hot": [2, 4], "ok": [1, 4, 6], "dim": []}]}, {"note": "gita is at 61. Go to the right until a server comes: surat, at 78.", "vars": {"user": "gita", "server": "surat"}, "rows": [{"label": "Ring", "cells": ["dev", "AGRA", "ben", "esha", "GOA", "gita", "SURAT", "asha", "chit"], "index": [11, 12, 31, 37, 39, 61, 78, 87, 88], "hot": [5, 6], "ok": [1, 4, 6], "dim": []}]}, {"note": "asha is at 87. Go to the right until a server comes: agra, at 12. After 87 there is no server any more. The ring goes on at the front, with 0. So the first server there counts.", "vars": {"user": "asha", "server": "agra"}, "rows": [{"label": "Ring", "cells": ["dev", "AGRA", "ben", "esha", "GOA", "gita", "SURAT", "asha", "chit"], "index": [11, 12, 31, 37, 39, 61, 78, 87, 88], "hot": [1, 7], "ok": [1, 4, 6], "dim": []}]}, {"note": "A fourth server comes: jaipur, at 97. Nobody else changes their place.", "vars": {"user": "asha", "server": "agra"}, "rows": [{"label": "Ring", "cells": ["dev", "AGRA", "ben", "esha", "GOA", "gita", "SURAT", "asha", "chit", "JAIPUR"], "index": [11, 12, 31, 37, 39, 61, 78, 87, 88, 97], "hot": [9], "ok": [1, 4, 6, 9], "dim": []}]}, {"note": "Who has to move? Only those who now meet jaipur first: everybody between 78 and 97. These are asha and chit. The other four do not notice anything.", "vars": {}, "rows": [{"label": "Ring", "cells": ["dev", "AGRA", "ben", "esha", "GOA", "gita", "SURAT", "asha", "chit", "JAIPUR"], "index": [11, 12, 31, 37, 39, 61, 78, 87, 88, 97], "hot": [7, 8, 9], "ok": [1, 4, 6, 9], "dim": []}]}, {"note": "Now goa fails. Only its own users, ben and esha, have to go. They walk on to the right and come to surat.", "vars": {}, "rows": [{"label": "Ring", "cells": ["dev", "AGRA", "ben", "esha", "gita", "SURAT", "asha", "chit", "JAIPUR"], "index": [11, 12, 31, 37, 61, 78, 87, 88, 97], "hot": [2, 3, 5], "ok": [1, 5, 8], "dim": []}]}]}</script></div>
+<p><b>Why does nobody else have to move?</b> Your server is the first point to your right. A new point changes that only if it lies <b>between you and your server</b>. And then your new server is exactly the new one. So nobody ever moves from one old server to another old one. When a server goes, it is the other way round: only those move whose server is gone.</p>
+<p><b>Why does the ring have to be closed?</b> chit at 88 has no server on the right. If the path ended at 99, chit would have none at all.</p>
+</section>
+<section id="plan"><h2>The plan in pseudocode, before any Java</h2>
+<h3>Plan A: one server for each user</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE add(server)</span><span class="ln"><i>2</i>  REPEAT for each number i below the number of points for a server</span></pre><p>Each server gets many points, so that it evens out.</p></div><div class="row"><pre><span class="ln"><i>3</i>    put a point for server at the place that the recipe gives for server and i</span></pre><p>The number i goes into the recipe too. Otherwise all points of a server would be at the same place.</p></div><div class="row"><pre><span class="ln"><i>4</i>DEFINE remove(server)</span><span class="ln"><i>5</i>  remove exactly the same points</span></pre><p>The recipe always gives the same places. So we need not remember them.</p></div><div class="row"><pre><span class="ln"><i>6</i>DEFINE serverFor(user)</span><span class="ln"><i>7</i>  IF the ring is empty, GIVE BACK nobody</span></pre><p>Without servers, there is nobody to ask.</p></div><div class="row"><pre><span class="ln"><i>8</i>  SET next TO the first point from the place of user on</span></pre><p>Clockwise means: to the larger places. We need the points in sorted order for that.</p></div><div class="row"><pre><span class="ln"><i>9</i>  IF there is none, SET next TO the first point of the whole ring</span></pre><p>Once around.</p></div><div class="row"><pre><span class="ln"><i>10</i>  GIVE BACK the server at next</span></pre><p>Everybody who has the same servers in the ring works out the same answer. Nobody has to ask a central list.</p></div></div>
+<h3>Plan B: several servers for each user</h3>
+<p>If a server fails, its carts are lost. So each cart is kept on two different servers. The second one is simply the next one on the ring.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE serversFor(user, howMany)</span></pre><p>For example 2: one server, and one more for safety.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET found TO an empty list without doubles</span></pre><p>Neighbouring points can belong to the same server. Twice the same one would be no safety at all.</p></div><div class="row"><pre><span class="ln"><i>3</i>  FOR EACH point from the place of user to the end, and then from the beginning on</span></pre><p>Once around, at most.</p></div><div class="row"><pre><span class="ln"><i>4</i>    IF there are howMany in found, GIVE BACK found</span></pre><p>Stop as soon as there are enough.</p></div><div class="row"><pre><span class="ln"><i>5</i>    put the server of this point into found</span></pre><p>If it is in there already, nothing happens.</p></div><div class="row"><pre><span class="ln"><i>6</i>  GIVE BACK found</span></pre><p>There are fewer servers than we want. Then we give back all there are.</p></div></div>
+<table><tr><th>In the plan</th><th>In Java</th></tr>
+<tr><td>the points in sorted order</td><td><code>TreeMap&lt;Long, String&gt;</code> from place to server (lesson 091)</td></tr>
+<tr><td>the first point from a place on</td><td><code>points.ceilingKey(place)</code></td></tr>
+<tr><td>the first point of the whole ring</td><td><code>points.firstKey()</code></td></tr>
+<tr><td>a list without doubles that keeps its order</td><td><code>LinkedHashSet</code></td></tr></table>
+</section>
+<section id="build"><h2>Build it, one piece at a time</h2>
+<pre class="cmd">mkdir -p ~/Study/DSA/Build_From_Scratch/my-code/152
+cd ~/Study/DSA/Build_From_Scratch/my-code/152
+cp ../151/Recipe.java .
+touch RestApp.java Ring.java RingApp.java LoadApp.java CopyApp.java
+open -a "Visual Studio Code" .</pre>
+<p><code>Recipe</code> is the recipe from lesson 151: it stirs a name into a number that looks like chance. The same name always gives the same number, on every computer.</p>
+<h3>Piece 1: the simple way</h3>
+<div class="code"><div class="fn">Type this into RestApp.java</div><div class="row"><pre><span class="ln"><i>1</i>static int serverFor(String user, int servers) {</span><span class="ln"><i>2</i>    return Math.floorMod(Recipe.stir(user, 1), servers);</span><span class="ln"><i>3</i>}</span></pre><p>The rest after dividing is a number from 0 up to servers − 1. <code>floorMod</code> never gives a negative one.</p></div></div>
+<p class="say">Turn the name into a number, divide, and take the rest.</p>
+<div class="code"><div class="fn">Type this into RestApp.java</div><div class="row"><pre><span class="ln"><i>1</i>for (String user : new String[] {&quot;asha&quot;, &quot;ben&quot;, &quot;chit&quot;, &quot;dev&quot;, &quot;esha&quot;, &quot;gita&quot;}) {</span><span class="ln"><i>2</i>    System.out.println(user + &quot;: server &quot; + serverFor(user, 3) + &quot; of 3, server &quot; + serverFor(user, 4) + &quot; of 4&quot;);</span></pre><p>The six users, with three and with four servers.</p></div><div class="row"><pre><span class="ln"><i>3</i>}</span><span class="ln"><i>4</i>int moved = 0;</span></pre><p>How many have to move?</p></div><div class="row"><pre><span class="ln"><i>5</i>for (int i = 0; i &lt; 100000; i++) {</span><span class="ln"><i>6</i>    if (serverFor(&quot;user&quot; + i, 10) != serverFor(&quot;user&quot; + i, 11)) {</span><span class="ln"><i>7</i>        moved++;</span></pre><p>100,000 users. Does the answer change if 10 servers become 11?</p></div><div class="row"><pre><span class="ln"><i>8</i>    }</span><span class="ln"><i>9</i>}</span><span class="ln"><i>10</i>System.out.println(&quot;From 10 to 11 servers: &quot; + moved + &quot; of 100000 users move&quot;);</span></pre><p>The result.</p></div></div>
+<p class="say">Compare before and after a new server, first for six users and then for very many.</p>
+<pre class="cmd">javac RestApp.java
+java RestApp</pre>
+<div class="out"><span>What you will see</span><pre>asha: server 2 of 3, server 3 of 4
+ben: server 0 of 3, server 3 of 4
+chit: server 2 of 3, server 0 of 4
+dev: server 1 of 3, server 3 of 4
+esha: server 0 of 3, server 1 of 4
+gita: server 2 of 3, server 1 of 4
+From 10 to 11 servers: 90896 of 100000 users move</pre></div>
+<p>With one more server, about 9 of 10 users move. And it gets worse the more servers there are.</p>
+<h3>Piece 2: a ring with one point for each server (plan A)</h3>
+<div class="code"><div class="fn">Type this into Ring.java</div><div class="row"><pre><span class="ln"><i>1</i>private final TreeMap&lt;Long, String&gt; points = new TreeMap&lt;&gt;();</span></pre><p>From the place to the name of the server, sorted by place. The file needs <code>import java.util.TreeMap;</code>.</p></div><div class="row"><pre><span class="ln"><i>2</i>private final long size;</span></pre><p>How many places does the ring have? For trying out 100, later very many.</p></div><div class="row"><pre><span class="ln"><i>3</i> </span><span class="ln"><i>4</i>public Ring(long size) {</span><span class="ln"><i>5</i>    this.size = size;</span><span class="ln"><i>6</i>}</span></pre><p>Comes from outside.</p></div><div class="row"><pre><span class="ln"><i>7</i> </span><span class="ln"><i>8</i>long place(String text) {</span><span class="ln"><i>9</i>    return Math.floorMod(Recipe.stir(text, 1), size);</span><span class="ln"><i>10</i>}</span></pre><p>The recipe, and then the rest after dividing by the size of the <b>ring</b>. This size never changes, no matter how many servers there are. That is the whole difference.</p></div></div>
+<p class="say">A path with fixed places. Everybody, server or user, gets a place by the same recipe.</p>
+<div class="code"><div class="fn">Type this into Ring.java</div><div class="row"><pre><span class="ln"><i>1</i>public void add(String server) {</span><span class="ln"><i>2</i>    points.putIfAbsent(place(server + &quot;#0&quot;), server);</span></pre><p><code>"#0"</code> is attached to the name. Soon there will be <code>"#1"</code>, <code>"#2"</code> and so on. <code>putIfAbsent</code> means: only if nobody is there yet. On a large ring, two at the same place are very rare.</p></div><div class="row"><pre><span class="ln"><i>3</i>}</span><span class="ln"><i>4</i> </span><span class="ln"><i>5</i>public void remove(String server) {</span><span class="ln"><i>6</i>    points.remove(place(server + &quot;#0&quot;), server);</span><span class="ln"><i>7</i>}</span></pre><p>The same place once more. <code>remove</code> with two things removes only if this server really stands there.</p></div></div>
+<p class="say">A stall opens, a stall closes.</p>
+<div class="code"><div class="fn">Type this into Ring.java</div><div class="row"><pre><span class="ln"><i>1</i>public String serverFor(String user) {</span><span class="ln"><i>2</i>    if (points.isEmpty()) {</span><span class="ln"><i>3</i>        return null;</span><span class="ln"><i>4</i>    }</span></pre><p>Nobody there.</p></div><div class="row"><pre><span class="ln"><i>5</i>    Long next = points.ceilingKey(place(user));</span></pre><p>The first place that is not smaller than our own. If a server stands exactly at our place, that one counts.</p></div><div class="row"><pre><span class="ln"><i>6</i>    if (next == null) {</span><span class="ln"><i>7</i>        next = points.firstKey();</span></pre><p>There is none, so once around to the front. <code>Long</code> with a capital L can be <code>null</code>, a simple <code>long</code> cannot.</p></div><div class="row"><pre><span class="ln"><i>8</i>    }</span><span class="ln"><i>9</i>    return points.get(next);</span><span class="ln"><i>10</i>}</span></pre><p>Who stands there?</p></div></div>
+<p class="say">Walk clockwise to the first stall. If the path ends, go on at the beginning.</p>
+<div class="code"><div class="fn">Type this into Ring.java</div><div class="row"><pre><span class="ln"><i>1</i>public String toString() {</span><span class="ln"><i>2</i>    return points.toString();</span><span class="ln"><i>3</i>}</span></pre><p>Show the points in order.</p></div></div>
+<p class="say">All stalls, once around the lake.</p>
+<div class="code"><div class="fn">Type this into RingApp.java</div><div class="row"><pre><span class="ln"><i>1</i>static void show(Ring ring) {</span><span class="ln"><i>2</i>    System.out.println(ring);</span></pre><p>The ring itself.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (String user : USERS) {</span><span class="ln"><i>4</i>        System.out.print(user + &quot; &quot; + ring.place(user) + &quot; &quot; + ring.serverFor(user) + &quot; | &quot;);</span></pre><p>Each user with their place and server. <code>USERS</code> are our six names, as a <code>static final</code> field at the top of the class.</p></div><div class="row"><pre><span class="ln"><i>5</i>    }</span><span class="ln"><i>6</i>    System.out.println();</span><span class="ln"><i>7</i>}</span></pre><p>End the line.</p></div></div>
+<p class="say">Show who lives where, and which stall they go to.</p>
+<div class="code"><div class="fn">Type this into RingApp.java</div><div class="row"><pre><span class="ln"><i>1</i>Ring ring = new Ring(100);</span><span class="ln"><i>2</i>ring.add(&quot;agra&quot;);</span><span class="ln"><i>3</i>ring.add(&quot;goa&quot;);</span><span class="ln"><i>4</i>ring.add(&quot;surat&quot;);</span></pre><p>A small ring with three servers.</p></div><div class="row"><pre><span class="ln"><i>5</i>show(ring);</span></pre><p>As in the picture.</p></div><div class="row"><pre><span class="ln"><i>6</i>ring.add(&quot;jaipur&quot;);</span><span class="ln"><i>7</i>show(ring);</span></pre><p>A new server comes.</p></div><div class="row"><pre><span class="ln"><i>8</i>ring.remove(&quot;goa&quot;);</span><span class="ln"><i>9</i>show(ring);</span></pre><p>And one fails.</p></div></div>
+<p class="say">Three servers, then four, then three again.</p>
+<div class="out"><span>What you will see</span><pre>{12=agra, 39=goa, 78=surat}
+asha 87 agra | ben 31 goa | chit 88 agra | dev 11 agra | esha 37 goa | gita 61 surat | 
+{12=agra, 39=goa, 78=surat, 97=jaipur}
+asha 87 jaipur | ben 31 goa | chit 88 jaipur | dev 11 agra | esha 37 goa | gita 61 surat | 
+{12=agra, 78=surat, 97=jaipur}
+asha 87 jaipur | ben 31 surat | chit 88 jaipur | dev 11 agra | esha 37 surat | gita 61 surat |</pre></div>
+<p>With jaipur, only asha and chit move. Without goa, only ben and esha.</p>
+<h3>Piece 3: many points for each server</h3>
+<p>Add a field <code>private final int copies;</code>, take it as a second parameter in the constructor, and store it there with <code>this.copies = copies;</code>. Then <code>add</code> and <code>remove</code> get a loop:</p>
+<div class="code"><div class="fn">Type this into Ring.java</div><div class="row"><pre><span class="ln"><i>1</i>public void add(String server) {</span><span class="ln"><i>2</i>    for (int i = 0; i &lt; copies; i++) {</span><span class="ln"><i>3</i>        points.putIfAbsent(place(server + &quot;#&quot; + i), server);</span></pre><p>A point for <code>"goa#0"</code>, one for <code>"goa#1"</code> and so on. The recipe stirs so well that these points are far apart, although the names are almost the same.</p></div><div class="row"><pre><span class="ln"><i>4</i>    }</span><span class="ln"><i>5</i>}</span><span class="ln"><i>6</i> </span><span class="ln"><i>7</i>public void remove(String server) {</span><span class="ln"><i>8</i>    for (int i = 0; i &lt; copies; i++) {</span><span class="ln"><i>9</i>        points.remove(place(server + &quot;#&quot; + i), server);</span><span class="ln"><i>10</i>    }</span><span class="ln"><i>11</i>}</span></pre><p>The same names, so the same places.</p></div></div>
+<p class="say">One owner, many small stalls.</p>
+<p>In <code>serverFor</code>, nothing changes. In <code>RingApp</code>, it now says <code>new Ring(100, 1)</code>. How well are the users shared out? We measure it:</p>
+<div class="code"><div class="fn">Type this into LoadApp.java</div><div class="row"><pre><span class="ln"><i>1</i>static void load(int copies) {</span><span class="ln"><i>2</i>    Ring ring = new Ring(1L &lt;&lt; 40, copies);</span></pre><p><code>1L &lt;&lt; 40</code> is 2 times itself, 40 times: a ring with about a million times a million places.</p></div><div class="row"><pre><span class="ln"><i>3</i>    for (int s = 1; s &lt;= 10; s++) {</span><span class="ln"><i>4</i>        ring.add(&quot;server&quot; + s);</span><span class="ln"><i>5</i>    }</span></pre><p>Ten servers.</p></div><div class="row"><pre><span class="ln"><i>6</i>    TreeMap&lt;String, Integer&gt; users = new TreeMap&lt;&gt;();</span><span class="ln"><i>7</i>    for (int i = 0; i &lt; 100000; i++) {</span><span class="ln"><i>8</i>        users.merge(ring.serverFor(&quot;user&quot; + i), 1, Integer::sum);</span><span class="ln"><i>9</i>    }</span></pre><p>100,000 users. <code>merge</code> adds 1 for the server, or begins with 1 (lesson 062).</p></div><div class="row"><pre><span class="ln"><i>10</i>    int least = 100000;</span><span class="ln"><i>11</i>    int most = 0;</span></pre><p>Look for the emptiest and the fullest server.</p></div></div>
+<p class="say">Share out very many users and count for each server.</p>
+<div class="code"><div class="fn">Type this into LoadApp.java</div><div class="row"><pre><span class="ln"><i>1</i>    for (int s = 1; s &lt;= 10; s++) {</span><span class="ln"><i>2</i>        int count = users.getOrDefault(&quot;server&quot; + s, 0);</span></pre><p><code>getOrDefault</code> gives 0 if nobody came to this server at all.</p></div><div class="row"><pre><span class="ln"><i>3</i>        least = Math.min(least, count);</span><span class="ln"><i>4</i>        most = Math.max(most, count);</span></pre><p>The smallest and the largest number.</p></div><div class="row"><pre><span class="ln"><i>5</i>    }</span><span class="ln"><i>6</i>    System.out.println(&quot;Points for each server: &quot; + copies + &quot;, users: from &quot; + least + &quot; to &quot; + most);</span><span class="ln"><i>7</i>}</span></pre><p>Fair would be 10,000 for each one.</p></div></div>
+<p class="say">How large is the difference between the emptiest and the fullest?</p>
+<div class="code"><div class="fn">Type this into LoadApp.java</div><div class="row"><pre><span class="ln"><i>1</i>load(1);</span><span class="ln"><i>2</i>load(10);</span><span class="ln"><i>3</i>load(100);</span><span class="ln"><i>4</i>load(1000);</span></pre><p>The same with 1, 10, 100 and 1,000 points for each server.</p></div></div>
+<p class="say">Try it with fewer and with more small stalls.</p>
+<div class="out"><span>What you will see</span><pre>Points for each server: 1, users: from 83 to 26564
+Points for each server: 10, users: from 4577 to 21336
+Points for each server: 100, users: from 6615 to 12277
+Points for each server: 1000, users: from 9183 to 10501</pre></div>
+<p>With a single point, one server gets hundreds of times as many users as another one. With 1,000 points, all of them are close to 10,000.</p>
+<h3>Piece 4: two servers for each cart (plan B)</h3>
+<div class="code"><div class="fn">Type this into Ring.java</div><div class="row"><pre><span class="ln"><i>1</i>public LinkedHashSet&lt;String&gt; serversFor(String user, int howMany) {</span><span class="ln"><i>2</i>    LinkedHashSet&lt;String&gt; found = new LinkedHashSet&lt;&gt;();</span></pre><p>A set that keeps its order: the first one in it is responsible, the others are for safety. Needs <code>import java.util.LinkedHashSet;</code>.</p></div><div class="row"><pre><span class="ln"><i>3</i>    long from = place(user);</span></pre><p>Where do we begin?</p></div><div class="row"><pre><span class="ln"><i>4</i>    for (String server : points.tailMap(from, true).values()) {</span><span class="ln"><i>5</i>        if (found.size() == howMany) {</span><span class="ln"><i>6</i>            return found;</span><span class="ln"><i>7</i>        }</span></pre><p><code>tailMap(from, true)</code> is the part of the ring from here to the end, including our own place. Stop as soon as there are enough.</p></div><div class="row"><pre><span class="ln"><i>8</i>        found.add(server);</span><span class="ln"><i>9</i>    }</span></pre><p>If the server is in already, <code>add</code> does nothing.</p></div></div>
+<p class="say">Walk clockwise to the end of the path, and collect the owners you meet.</p>
+<div class="code"><div class="fn">Type this into Ring.java</div><div class="row"><pre><span class="ln"><i>1</i>    for (String server : points.headMap(from, false).values()) {</span><span class="ln"><i>2</i>        if (found.size() == howMany) {</span><span class="ln"><i>3</i>            return found;</span><span class="ln"><i>4</i>        }</span></pre><p><code>headMap(from, false)</code> is the part in front of our place, without the place itself. So together, that is once around, and no point comes twice.</p></div><div class="row"><pre><span class="ln"><i>5</i>        found.add(server);</span></pre><p>As above.</p></div><div class="row"><pre><span class="ln"><i>6</i>    }</span><span class="ln"><i>7</i>    return found;</span><span class="ln"><i>8</i>}</span></pre><p>We were at all points. So there are not that many servers.</p></div></div>
+<p class="say">If that was not enough, go on at the beginning of the path, until you have met enough <b>different</b> owners.</p>
+<div class="code"><div class="fn">Type this into CopyApp.java</div><div class="row"><pre><span class="ln"><i>1</i>Ring ring = new Ring(1L &lt;&lt; 40, 100);</span><span class="ln"><i>2</i>for (String server : new String[] {&quot;agra&quot;, &quot;goa&quot;, &quot;surat&quot;, &quot;jaipur&quot;}) {</span><span class="ln"><i>3</i>    ring.add(server);</span><span class="ln"><i>4</i>}</span></pre><p>Four servers with 100 points each.</p></div><div class="row"><pre><span class="ln"><i>5</i>for (String user : new String[] {&quot;asha&quot;, &quot;ben&quot;, &quot;chit&quot;}) {</span><span class="ln"><i>6</i>    System.out.print(user + &quot; &quot; + ring.serversFor(user, 2) + &quot;  &quot;);</span><span class="ln"><i>7</i>}</span></pre><p>Two servers for each cart.</p></div><div class="row"><pre><span class="ln"><i>8</i>System.out.println();</span></pre><p>End the line.</p></div><div class="row"><pre><span class="ln"><i>9</i>String first = ring.serverFor(&quot;asha&quot;);</span><span class="ln"><i>10</i>ring.remove(first);</span><span class="ln"><i>11</i>System.out.println(first + &quot; fails, asha is now at &quot; + ring.serverFor(&quot;asha&quot;));</span></pre><p>The responsible server of asha fails. Who is responsible now?</p></div></div>
+<p class="say">Two places for each cart. Then one of them fails.</p>
+<div class="out"><span>What you will see</span><pre>asha [surat, agra]  ben [goa, surat]  chit [jaipur, surat]  
+surat fails, asha is now at agra</pre></div>
+<p>The nice thing about it: when surat fails, exactly the server on which asha's second copy already lies becomes responsible. So the cart is there at once.</p>
+</section>
+<section id="dryrun"><h2>Dry run: walk through the finished code</h2>
+<p>As in the picture: a ring with 100 places, and one point for each server.</p>
+<h3>1. Ask, add, ask again, remove, ask</h3>
+<div class="trace"><script type="application/json">{"code": ["public void add(String server) {", "    for (int i = 0; i < copies; i++) {", "        points.putIfAbsent(place(server + \"#\" + i), server);", "    }", "}", "", "public void remove(String server) {", "    for (int i = 0; i < copies; i++) {", "        points.remove(place(server + \"#\" + i), server);", "    }", "}", "", "public String serverFor(String user) {", "    if (points.isEmpty()) {", "        return null;", "    }", "    Long next = points.ceilingKey(place(user));", "    if (next == null) {", "        next = points.firstKey();", "    }", "    return points.get(next);", "}"], "frames": [{"note": "Which server is responsible for asha?", "vars": {"user": "\"asha\""}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT"], "index": [12, 39, 78], "hot": [], "ok": [0, 1, 2], "dim": []}], "line": 13}, {"note": "Is the ring empty? false.", "vars": {"user": "\"asha\""}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT"], "index": [12, 39, 78], "hot": [], "ok": [0, 1, 2], "dim": []}], "line": 14}, {"note": "asha is at 87. There is no point from 87 on. The TreeMap answers null.", "vars": {"user": "\"asha\"", "next": "null"}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT"], "index": [12, 39, 78], "hot": [], "ok": [0, 1, 2], "dim": []}], "line": 17}, {"note": "next == null is true.", "vars": {"user": "\"asha\"", "next": "null"}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT"], "index": [12, 39, 78], "hot": [], "ok": [0, 1, 2], "dim": []}], "line": 18}, {"note": "Once around: the first point of all is 12.", "vars": {"user": "\"asha\"", "next": 12}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT"], "index": [12, 39, 78], "hot": [0], "ok": [0, 1, 2], "dim": []}], "line": 19}, {"note": "At 12 stands agra. That is the answer.", "vars": {"user": "\"asha\"", "next": 12}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT"], "index": [12, 39, 78], "hot": [0], "ok": [0, 1, 2], "dim": []}], "line": 21}, {"note": "jaipur comes.", "vars": {"server": "\"jaipur\"", "copies": 1}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT"], "index": [12, 39, 78], "hot": [], "ok": [0, 1, 2], "dim": []}], "line": 1}, {"note": "0 < 1 is true.", "vars": {"server": "\"jaipur\"", "copies": 1, "i": 0}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT"], "index": [12, 39, 78], "hot": [], "ok": [0, 1, 2], "dim": []}], "line": 2}, {"note": "The recipe turns \"jaipur#0\" into 97. There jaipur gets a point.", "vars": {"server": "\"jaipur\"", "copies": 1, "i": 0}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT", "JAIPUR"], "index": [12, 39, 78, 97], "hot": [3], "ok": [0, 1, 2, 3], "dim": []}], "line": 3}, {"note": "1 < 1 is false.", "vars": {"server": "\"jaipur\"", "copies": 1, "i": 1}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT", "JAIPUR"], "index": [12, 39, 78, 97], "hot": [3], "ok": [0, 1, 2, 3], "dim": []}], "line": 2}, {"note": "Which server is responsible for asha?", "vars": {"copies": 1, "user": "\"asha\""}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT", "JAIPUR"], "index": [12, 39, 78, 97], "hot": [], "ok": [0, 1, 2, 3], "dim": []}], "line": 13}, {"note": "Is the ring empty? false.", "vars": {"copies": 1, "user": "\"asha\""}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT", "JAIPUR"], "index": [12, 39, 78, 97], "hot": [], "ok": [0, 1, 2, 3], "dim": []}], "line": 14}, {"note": "asha is at 87. The first point from 87 on is 97.", "vars": {"copies": 1, "user": "\"asha\"", "next": 97}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT", "JAIPUR"], "index": [12, 39, 78, 97], "hot": [], "ok": [0, 1, 2, 3], "dim": []}], "line": 17}, {"note": "next == null is false.", "vars": {"copies": 1, "user": "\"asha\"", "next": 97}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT", "JAIPUR"], "index": [12, 39, 78, 97], "hot": [], "ok": [0, 1, 2, 3], "dim": []}], "line": 18}, {"note": "At 97 stands jaipur. That is the answer.", "vars": {"copies": 1, "user": "\"asha\"", "next": 97}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT", "JAIPUR"], "index": [12, 39, 78, 97], "hot": [3], "ok": [0, 1, 2, 3], "dim": []}], "line": 21}, {"note": "goa goes.", "vars": {"copies": 1, "server": "\"goa\""}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT", "JAIPUR"], "index": [12, 39, 78, 97], "hot": [], "ok": [0, 1, 2, 3], "dim": []}], "line": 7}, {"note": "0 < 1 is true.", "vars": {"copies": 1, "server": "\"goa\"", "i": 0}, "rows": [{"label": "Ring", "cells": ["AGRA", "GOA", "SURAT", "JAIPUR"], "index": [12, 39, 78, 97], "hot": [], "ok": [0, 1, 2, 3], "dim": []}], "line": 8}, {"note": "The same recipe gives the same place again: 39. This point is removed.", "vars": {"copies": 1, "server": "\"goa\"", "i": 0}, "rows": [{"label": "Ring", "cells": ["AGRA", "SURAT", "JAIPUR"], "index": [12, 78, 97], "hot": [], "ok": [0, 1, 2], "dim": []}], "line": 9}, {"note": "1 < 1 is false.", "vars": {"copies": 1, "server": "\"goa\"", "i": 1}, "rows": [{"label": "Ring", "cells": ["AGRA", "SURAT", "JAIPUR"], "index": [12, 78, 97], "hot": [], "ok": [0, 1, 2], "dim": []}], "line": 8}, {"note": "Which server is responsible for ben?", "vars": {"copies": 1, "user": "\"ben\""}, "rows": [{"label": "Ring", "cells": ["AGRA", "SURAT", "JAIPUR"], "index": [12, 78, 97], "hot": [], "ok": [0, 1, 2], "dim": []}], "line": 13}, {"note": "Is the ring empty? false.", "vars": {"copies": 1, "user": "\"ben\""}, "rows": [{"label": "Ring", "cells": ["AGRA", "SURAT", "JAIPUR"], "index": [12, 78, 97], "hot": [], "ok": [0, 1, 2], "dim": []}], "line": 14}, {"note": "ben is at 31. The first point from 31 on is 78.", "vars": {"copies": 1, "user": "\"ben\"", "next": 78}, "rows": [{"label": "Ring", "cells": ["AGRA", "SURAT", "JAIPUR"], "index": [12, 78, 97], "hot": [], "ok": [0, 1, 2], "dim": []}], "line": 17}, {"note": "next == null is false.", "vars": {"copies": 1, "user": "\"ben\"", "next": 78}, "rows": [{"label": "Ring", "cells": ["AGRA", "SURAT", "JAIPUR"], "index": [12, 78, 97], "hot": [], "ok": [0, 1, 2], "dim": []}], "line": 18}, {"note": "At 78 stands surat. That is the answer.", "vars": {"copies": 1, "user": "\"ben\"", "next": 78}, "rows": [{"label": "Ring", "cells": ["AGRA", "SURAT", "JAIPUR"], "index": [12, 78, 97], "hot": [1], "ok": [0, 1, 2], "dim": []}], "line": 21}]}</script></div>
+<h3>2. The edge case: the last server goes</h3>
+<div class="trace"><script type="application/json">{"code": ["public void add(String server) {", "    for (int i = 0; i < copies; i++) {", "        points.putIfAbsent(place(server + \"#\" + i), server);", "    }", "}", "", "public void remove(String server) {", "    for (int i = 0; i < copies; i++) {", "        points.remove(place(server + \"#\" + i), server);", "    }", "}", "", "public String serverFor(String user) {", "    if (points.isEmpty()) {", "        return null;", "    }", "    Long next = points.ceilingKey(place(user));", "    if (next == null) {", "        next = points.firstKey();", "    }", "    return points.get(next);", "}"], "frames": [{"note": "Which server is responsible for gita?", "vars": {"user": "\"gita\""}, "rows": [{"label": "Ring", "cells": ["AGRA"], "index": [12], "hot": [], "ok": [0], "dim": []}], "line": 13}, {"note": "Is the ring empty? false.", "vars": {"user": "\"gita\""}, "rows": [{"label": "Ring", "cells": ["AGRA"], "index": [12], "hot": [], "ok": [0], "dim": []}], "line": 14}, {"note": "gita is at 61. There is no point from 61 on. The TreeMap answers null.", "vars": {"user": "\"gita\"", "next": "null"}, "rows": [{"label": "Ring", "cells": ["AGRA"], "index": [12], "hot": [], "ok": [0], "dim": []}], "line": 17}, {"note": "next == null is true.", "vars": {"user": "\"gita\"", "next": "null"}, "rows": [{"label": "Ring", "cells": ["AGRA"], "index": [12], "hot": [], "ok": [0], "dim": []}], "line": 18}, {"note": "Once around: the first point of all is 12.", "vars": {"user": "\"gita\"", "next": 12}, "rows": [{"label": "Ring", "cells": ["AGRA"], "index": [12], "hot": [0], "ok": [0], "dim": []}], "line": 19}, {"note": "At 12 stands agra. That is the answer.", "vars": {"user": "\"gita\"", "next": 12}, "rows": [{"label": "Ring", "cells": ["AGRA"], "index": [12], "hot": [0], "ok": [0], "dim": []}], "line": 21}, {"note": "agra goes.", "vars": {"server": "\"agra\""}, "rows": [{"label": "Ring", "cells": ["AGRA"], "index": [12], "hot": [], "ok": [0], "dim": []}], "line": 7}, {"note": "0 < 1 is true.", "vars": {"server": "\"agra\"", "i": 0}, "rows": [{"label": "Ring", "cells": ["AGRA"], "index": [12], "hot": [], "ok": [0], "dim": []}], "line": 8}, {"note": "The same recipe gives the same place again: 12. This point is removed.", "vars": {"server": "\"agra\"", "i": 0}, "rows": [{"label": "Ring", "cells": ["empty"], "index": false, "hot": [], "ok": [], "dim": []}], "line": 9}, {"note": "1 < 1 is false.", "vars": {"server": "\"agra\"", "i": 1}, "rows": [{"label": "Ring", "cells": ["empty"], "index": false, "hot": [], "ok": [], "dim": []}], "line": 8}, {"note": "Which server is responsible for gita?", "vars": {"user": "\"gita\""}, "rows": [{"label": "Ring", "cells": ["empty"], "index": false, "hot": [], "ok": [], "dim": []}], "line": 13}, {"note": "Is the ring empty? true.", "vars": {"user": "\"gita\""}, "rows": [{"label": "Ring", "cells": ["empty"], "index": false, "hot": [], "ok": [], "dim": []}], "line": 14}, {"note": "Nobody is there who could help.", "vars": {"user": "\"gita\""}, "rows": [{"label": "Ring", "cells": ["empty"], "index": false, "hot": [], "ok": [], "dim": []}], "line": 15}]}</script></div>
+<h3>3. Several different servers</h3>
+<p>Here there are only two servers, agra and goa, with three points each. We ask for 1, for 2 and for 3 different ones.</p>
+<div class="trace"><script type="application/json">{"code": ["public LinkedHashSet<String> serversFor(String user, int howMany) {", "    LinkedHashSet<String> found = new LinkedHashSet<>();", "    long from = place(user);", "    for (String server : points.tailMap(from, true).values()) {", "        if (found.size() == howMany) {", "            return found;", "        }", "        found.add(server);", "    }", "    for (String server : points.headMap(from, false).values()) {", "        if (found.size() == howMany) {", "            return found;", "        }", "        found.add(server);", "    }", "    return found;", "}"], "frames": [{"note": "ben needs 1 different server.", "vars": {"user": "\"ben\"", "howMany": 1}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 1}, {"note": "A set, so nobody gets in twice. Linked, so the order stays.", "vars": {"user": "\"ben\"", "howMany": 1, "found": "[]"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 2}, {"note": "ben is at 31.", "vars": {"user": "\"ben\"", "howMany": 1, "found": "[]", "from": 31}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 3}, {"note": "The next point is 39: goa.", "vars": {"user": "\"ben\"", "howMany": 1, "found": "[]", "from": 31, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [4], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 4}, {"note": "0 == 1 is false.", "vars": {"user": "\"ben\"", "howMany": 1, "found": "[]", "from": 31, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [4], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 5}, {"note": "goa is new.", "vars": {"user": "\"ben\"", "howMany": 1, "found": "[goa]", "from": 31, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [4], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 8}, {"note": "The next point is 68: goa.", "vars": {"user": "\"ben\"", "howMany": 1, "found": "[goa]", "from": 31, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [5], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 4}, {"note": "1 == 1 is true.", "vars": {"user": "\"ben\"", "howMany": 1, "found": "[goa]", "from": 31, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [5], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 5}, {"note": "Enough. The rest of the ring does not matter.", "vars": {"user": "\"ben\"", "howMany": 1, "found": "[goa]", "from": 31, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [5], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 6}, {"note": "asha needs 2 different servers.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[goa]"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 1}, {"note": "A set, so nobody gets in twice. Linked, so the order stays.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[]"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 2}, {"note": "asha is at 87.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[]", "from": 87}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 3}, {"note": "There is no point from 87 on.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[]", "from": 87}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 4}, {"note": "The next point is 7: agra. We are at the front of the ring now.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[]", "from": 87, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [0], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 10}, {"note": "0 == 2 is false.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[]", "from": 87, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [0], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 11}, {"note": "agra is new.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[agra]", "from": 87, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [0], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 14}, {"note": "The next point is 12: agra.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[agra]", "from": 87, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [1], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 10}, {"note": "1 == 2 is false.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[agra]", "from": 87, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [1], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 11}, {"note": "agra is in already. The set does not change.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[agra]", "from": 87, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [1], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 14}, {"note": "The next point is 25: agra.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[agra]", "from": 87, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [2], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 10}, {"note": "1 == 2 is false.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[agra]", "from": 87, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [2], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 11}, {"note": "agra is in already. The set does not change.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[agra]", "from": 87, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [2], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 14}, {"note": "The next point is 28: goa.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[agra]", "from": 87, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [3], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 10}, {"note": "1 == 2 is false.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[agra]", "from": 87, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [3], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 11}, {"note": "goa is new.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[agra, goa]", "from": 87, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [3], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 14}, {"note": "The next point is 39: goa.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[agra, goa]", "from": 87, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [4], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 10}, {"note": "2 == 2 is true.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[agra, goa]", "from": 87, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [4], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 11}, {"note": "Enough. The rest of the ring does not matter.", "vars": {"user": "\"asha\"", "howMany": 2, "found": "[agra, goa]", "from": 87, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [4], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 12}, {"note": "gita needs 3 different servers.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[agra, goa]"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 1}, {"note": "A set, so nobody gets in twice. Linked, so the order stays.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[]"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 2}, {"note": "gita is at 61.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[]", "from": 61}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 3}, {"note": "The next point is 68: goa.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[]", "from": 61, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [5], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 4}, {"note": "0 == 3 is false.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[]", "from": 61, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [5], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 5}, {"note": "goa is new.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa]", "from": 61, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [5], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 8}, {"note": "The next point is 7: agra. We are at the front of the ring now.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa]", "from": 61, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [0], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 10}, {"note": "1 == 3 is false.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa]", "from": 61, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [0], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 11}, {"note": "agra is new.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [0], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 14}, {"note": "The next point is 12: agra.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [1], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 10}, {"note": "2 == 3 is false.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [1], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 11}, {"note": "agra is in already. The set does not change.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [1], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 14}, {"note": "The next point is 25: agra.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [2], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 10}, {"note": "2 == 3 is false.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [2], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 11}, {"note": "agra is in already. The set does not change.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "agra"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [2], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 14}, {"note": "The next point is 28: goa.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [3], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 10}, {"note": "2 == 3 is false.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [3], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 11}, {"note": "goa is in already. The set does not change.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [3], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 14}, {"note": "The next point is 39: goa.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [4], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 10}, {"note": "2 == 3 is false.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [4], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 11}, {"note": "goa is in already. The set does not change.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [4], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 14}, {"note": "Once around. There are only 2 servers, so more is not possible.", "vars": {"user": "\"gita\"", "howMany": 3, "found": "[goa, agra]", "from": 61, "server": "goa"}, "rows": [{"label": "Ring", "cells": ["AGRA", "AGRA", "AGRA", "GOA", "GOA", "GOA"], "index": [7, 12, 25, 28, 39, 68], "hot": [4], "ok": [0, 1, 2, 3, 4, 5], "dim": []}], "line": 16}]}</script></div>
+<p><b>Do one on paper.</b> A ring with 100 places. Server P stands at 20, 50 and 90, Q at 45 and 70. Where do users at 10, 46, 70 and 95 belong? The answer: 10 to P (at 20), 46 to P (at 50), 70 to Q (exactly there), 95 to P (once around, at 20). Now R comes to 60. Which piece does it take over? Everybody from 51 to 60, and they come from <b>Q</b>. For two different servers, the user at 46 gets first P at 50, and then R at 60.</p>
+</section>
+<section id="breaks"><h2>What goes wrong, and why</h2>
+<h3>The ring is not closed</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>public String serverFor(String user) {</span><span class="ln"><i>2</i>    if (points.isEmpty()) {</span><span class="ln"><i>3</i>        return null;</span><span class="ln"><i>4</i>    }</span></pre><p>As before.</p></div><div class="row"><pre><span class="ln"><i>5</i>    Long next = points.ceilingKey(place(user));</span></pre><p>The next point.</p></div><div class="row"><pre><span class="ln"><i>6</i>    return points.get(next);</span><span class="ln"><i>7</i>}</span></pre><p>Here is the mistake: nobody looks whether there is one at all.</p></div></div>
+<div class="out bad"><span>It starts, then stops with</span><pre>gita: surat
+Exception in thread &quot;main&quot; java.lang.NullPointerException
+	at Ring.serverFor(Ring.java:34)
+	at NoWrap.main(NoWrap.java:9)</pre></div>
+<p>For gita all goes well. For asha at 87 there is no point on the right. This mistake is nasty, because it hits only the users behind the last point. With many points, they are very few. So a small test probably finds nothing.</p>
+<h3>All points at the same place</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>public void add(String server) {</span><span class="ln"><i>2</i>    for (int i = 0; i &lt; copies; i++) {</span><span class="ln"><i>3</i>        points.putIfAbsent(place(server), server);</span></pre><p>Here is the mistake: the number <code>i</code> is missing in the recipe. All points fall on the same place, and only the first one counts.</p></div><div class="row"><pre><span class="ln"><i>4</i>    }</span><span class="ln"><i>5</i>}</span><span class="ln"><i>6</i> </span><span class="ln"><i>7</i>public void remove(String server) {</span><span class="ln"><i>8</i>    for (int i = 0; i &lt; copies; i++) {</span><span class="ln"><i>9</i>        points.remove(place(server), server);</span><span class="ln"><i>10</i>    }</span><span class="ln"><i>11</i>}</span></pre><p>The same here.</p></div></div>
+<div class="out"><span>What you will see</span><pre>Points for each server: 1, users: from 4719 to 17636
+Points for each server: 10, users: from 4719 to 17636
+Points for each server: 100, users: from 4719 to 17636
+Points for each server: 1000, users: from 4719 to 17636</pre></div>
+<p>No matter how many points we ask for, the result is the same as with a single one. Every answer is "right", only the load is shared out badly.</p>
+<h3>Two copies on the same server</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>public ArrayList&lt;String&gt; serversFor(String user, int howMany) {</span><span class="ln"><i>2</i>    ArrayList&lt;String&gt; found = new ArrayList&lt;&gt;();</span></pre><p>Here is the mistake: an <code>ArrayList</code> takes doubles as well.</p></div><div class="row"><pre><span class="ln"><i>3</i>    long from = place(user);</span></pre><p>As before.</p></div><div class="row"><pre><span class="ln"><i>4</i>    for (String server : points.tailMap(from, true).values()) {</span><span class="ln"><i>5</i>        if (found.size() == howMany) {</span><span class="ln"><i>6</i>            return found;</span><span class="ln"><i>7</i>        }</span></pre><p>As before.</p></div><div class="row"><pre><span class="ln"><i>8</i>        found.add(server);</span><span class="ln"><i>9</i>    }</span></pre><p>The same server can come in a second time. In the second loop, it is the same.</p></div></div>
+<div class="out"><span>What you will see</span><pre>{7=agra, 12=agra, 25=agra, 28=goa, 39=goa, 68=goa, 78=surat, 79=surat, 86=surat}
+om, at place 22: [agra, goa]
+gita, at place 61: [goa, surat]
+asha, at place 87: [agra, agra]</pre></div>
+<p>asha has both copies on agra, because two points of agra stand side by side. If agra fails, both are gone. With gita and om, it happens to be right.</p>
+<h3>The edges</h3>
+<ul><li><b>No server.</b> The answer is <code>null</code>. The app must be ready for that.</li>
+<li><b>One server.</b> It gets everybody, and nobody can have a second copy.</li>
+<li><b>The ring only says where something belongs.</b> It does not carry anything there. When a server is added, the app must copy the carts of its piece over, or load them anew.</li>
+<li><b>Everybody must have the same ring.</b> If one part of the app knows of the new server already and another one does not, they look in different places for a moment.</li>
+<li><b>One very popular user.</b> If half of all requests concern a single name, the ring does not help. This name always goes to the same server.</li>
+<li><b>Java's <code>hashCode</code> as a recipe.</b> Similar names lie close together with it. Then the points of a server stand side by side, and it does not even out.</li></ul>
+</section>
+<section id="cost"><h2>How much work is it?</h2>
+<p>How many have to move? Here one more server comes to 3, to 10 and to 100. Each server has 200 points:</p>
+<div class="out"><span>What you will see</span><pre>  3 servers and one more: by the rest 749,166 of 1,000,000 move | on the ring 242,815 (0 of them to an old server)
+ 10 servers and one more: by the rest 909,170 of 1,000,000 move | on the ring  99,071 (0 of them to an old server)
+100 servers and one more: by the rest 990,112 of 1,000,000 move | on the ring   9,980 (0 of them to an old server)</pre></div>
+<p>On the ring, about 1 of 4, 1 of 11 and 1 of 101 users move. That is exactly the fair share of the new server. Fewer is not possible if it is to get its share. And none of them went to an old server.</p>
+<p>With s servers and p points each, there are s × p points in the TreeMap:</p>
+<table><tr><th></th><th>find the server</th><th>add or remove one</th><th>users who move</th><th>memory</th></tr>
+<tr><td>a list of all users</td><td>O(1)</td><td>as you like</td><td>only a fair share</td><td>O(users)</td></tr>
+<tr><td>the rest after dividing</td><td>O(1)</td><td>O(1)</td><td>almost <b>all</b></td><td>O(1)</td></tr>
+<tr><td>ring</td><td><b>O(log(s × p))</b></td><td>O(p × log(s × p))</td><td><b>about users / servers</b></td><td>O(s × p)</td></tr></table>
+<p>For 100 servers with 200 points, that is 20,000 points and about 15 steps for a search. Compared with a trip over the network, that is nothing. More points share out more fairly, but cost more memory. 100 to 1,000 for each server are usual.</p>
+<p class="key"><b>How to recognise it.</b> Data or work is shared out among several places, and <b>places come and go</b>. Then avoid any rule in which the number of places appears. The idea behind it goes further: a good rule changes only a little when the world changes a little.</p>
+</section>
+<section id="again"><h2>Now build it on your own</h2>
+<p>Empty your files and build it again from the plans, or from this list:</p>
+<ol><li>A sorted map from place to server, a fixed size of the ring, and the number of points for each server.</li><li>Place: the recipe for the name, then the rest after dividing by the size of the ring.</li><li>Add: for each number i, a point for the name with i attached.</li><li>Remove: the same places once more.</li><li>Find: the first point from the user's place on. If there is none, the very first one.</li><li>Several: walk on from there, once around at most, and collect servers in a set until there are enough.</li></ol>
+<details><summary>The whole program, to compare after you finish yours</summary><pre class="full">public class Recipe {
+    private static final long ODD = 0x9E3779B97F4A7C15L;
+
+    static long stir(String name, long start) {
+        long h = start;
+        for (int i = 0; i &lt; name.length(); i++) {
+            h = (h + name.charAt(i)) * ODD;
+            h = h ^ (h &gt;&gt;&gt; 32);
+        }
+        return h;
+    }
+}
+</pre><pre class="full">import java.util.LinkedHashSet;
+import java.util.TreeMap;
+
+public class Ring {
+    private final TreeMap&lt;Long, String&gt; points = new TreeMap&lt;&gt;();
+    private final long size;
+    private final int copies;
+
+    public Ring(long size, int copies) {
+        this.size = size;
+        this.copies = copies;
+    }
+
+    long place(String text) {
+        return Math.floorMod(Recipe.stir(text, 1), size);
+    }
+
+    public void add(String server) {
+        for (int i = 0; i &lt; copies; i++) {
+            points.putIfAbsent(place(server + &quot;#&quot; + i), server);
+        }
+    }
+
+    public void remove(String server) {
+        for (int i = 0; i &lt; copies; i++) {
+            points.remove(place(server + &quot;#&quot; + i), server);
+        }
+    }
+
+    public String serverFor(String user) {
+        if (points.isEmpty()) {
+            return null;
+        }
+        Long next = points.ceilingKey(place(user));
+        if (next == null) {
+            next = points.firstKey();
+        }
+        return points.get(next);
+    }
+
+    public LinkedHashSet&lt;String&gt; serversFor(String user, int howMany) {
+        LinkedHashSet&lt;String&gt; found = new LinkedHashSet&lt;&gt;();
+        long from = place(user);
+        for (String server : points.tailMap(from, true).values()) {
+            if (found.size() == howMany) {
+                return found;
+            }
+            found.add(server);
+        }
+        for (String server : points.headMap(from, false).values()) {
+            if (found.size() == howMany) {
+                return found;
+            }
+            found.add(server);
+        }
+        return found;
+    }
+
+    public String toString() {
+        return points.toString();
+    }
+}
+</pre><pre class="full">public class RingApp {
+    static final String[] USERS = {&quot;asha&quot;, &quot;ben&quot;, &quot;chit&quot;, &quot;dev&quot;, &quot;esha&quot;, &quot;gita&quot;};
+
+    static void show(Ring ring) {
+        System.out.println(ring);
+        for (String user : USERS) {
+            System.out.print(user + &quot; &quot; + ring.place(user) + &quot; &quot; + ring.serverFor(user) + &quot; | &quot;);
+        }
+        System.out.println();
+    }
+
+    public static void main(String[] args) {
+        Ring ring = new Ring(100, 1);
+        ring.add(&quot;agra&quot;);
+        ring.add(&quot;goa&quot;);
+        ring.add(&quot;surat&quot;);
+        show(ring);
+        ring.add(&quot;jaipur&quot;);
+        show(ring);
+        ring.remove(&quot;goa&quot;);
+        show(ring);
+    }
+}
+</pre><pre class="full">import java.util.TreeMap;
+
+public class LoadApp {
+    static void load(int copies) {
+        Ring ring = new Ring(1L &lt;&lt; 40, copies);
+        for (int s = 1; s &lt;= 10; s++) {
+            ring.add(&quot;server&quot; + s);
+        }
+        TreeMap&lt;String, Integer&gt; users = new TreeMap&lt;&gt;();
+        for (int i = 0; i &lt; 100000; i++) {
+            users.merge(ring.serverFor(&quot;user&quot; + i), 1, Integer::sum);
+        }
+        int least = 100000;
+        int most = 0;
+        for (int s = 1; s &lt;= 10; s++) {
+            int count = users.getOrDefault(&quot;server&quot; + s, 0);
+            least = Math.min(least, count);
+            most = Math.max(most, count);
+        }
+        System.out.println(&quot;Points for each server: &quot; + copies + &quot;, users: from &quot; + least + &quot; to &quot; + most);
+    }
+
+    public static void main(String[] args) {
+        load(1);
+        load(10);
+        load(100);
+        load(1000);
+    }
+}
+</pre><pre class="full">public class CopyApp {
+    public static void main(String[] args) {
+        Ring ring = new Ring(1L &lt;&lt; 40, 100);
+        for (String server : new String[] {&quot;agra&quot;, &quot;goa&quot;, &quot;surat&quot;, &quot;jaipur&quot;}) {
+            ring.add(server);
+        }
+        for (String user : new String[] {&quot;asha&quot;, &quot;ben&quot;, &quot;chit&quot;}) {
+            System.out.print(user + &quot; &quot; + ring.serversFor(user, 2) + &quot;  &quot;);
+        }
+        System.out.println();
+        String first = ring.serverFor(&quot;asha&quot;);
+        ring.remove(first);
+        System.out.println(first + &quot; fails, asha is now at &quot; + ring.serverFor(&quot;asha&quot;));
+    }
+}
+</pre></details>
+</section>
+<section id="change"><h2>Change it yourself</h2>
+<p><b>Change 1.</b> One server is three times as strong as the others. It shall get three times as many users.</p>
+<details><summary>How to think about it</summary><p>What decides about how many users come? The length of all pieces together that end at a point of this server. With three times as many points, that is about three times as much. So <code>add</code> gets the number of points as a parameter: <code>add(String server, int points)</code>. When it is removed, the ring must know how many there were. Keep that in a <code>HashMap&lt;String, Integer&gt;</code>. If you test it with 300 and 900 points, the strong one gets about three quarters of the users.</p></details>
+<p><b>Change 2.</b> Do it without any ring. For each user, each server draws a lot, and the highest one wins.</p>
+<details><summary>How to think about it</summary><p>The lot comes from a recipe for <b>both names together</b>: <code>Recipe.stir(server + "/" + user, 1)</code>. Go through all servers and keep the one with the highest lot. If a new server comes, the lots of the others do not change. So the winner changes only if the new one has the highest lot. If a server goes, only those have to look anew who were with it. The promise is the same as with the ring!</p><p>It is called <b>rendezvous hashing</b>. The code is shorter, it needs no memory, and it shares out fairly without virtual nodes. The price: O(servers) steps for each question. For ten servers that is fine.</p></details>
+<p><b>Change 3.</b> No server may get more than a fixed number of carts, even if chance would have it so.</p>
+<details><summary>How to think about it</summary><p>As at the lake: if the stall is full, go on to the next one. So walk through the different servers in the order of <code>serversFor(user, allServers)</code>, and take the first one with fewer carts than the limit: <code>if (count &lt; limit)</code>. The limit must be at least users / servers, rounded up. Otherwise not everybody finds a place.</p><p>When looking for a cart later, you have to do the same: if it is not on the first server, look on the next one. So the app should remember where it put a cart that had to go on.</p></details>
+</section>
+<section id="words"><h2>Words to keep</h2>
+<dl><dt>Server</dt><dd>A computer that works for others.</dd><dt>Consistent hashing</dt><dd>Sharing out in such a way that only a few have to move when a place comes or goes.</dd><dt>Hash ring</dt><dd>All possible places in a circle. After the last one comes the first.</dd><dt>Virtual node</dt><dd>One of the many points of the same server.</dd><dt>Copy, or replica</dt><dd>The same data on another server, in case one fails.</dd></dl>
+<p><b>Next:</b> lesson 153 builds a small store that survives switching off, and writes very quickly.</p>
+</section>
+<!--practice-link--><label class="got"><input type="checkbox" id="got"> I understand this and built it myself</label></main>
+<footer><a href="../151/lesson.html">← 151</a><a href="../153/lesson.html">153 →</a></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>

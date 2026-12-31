@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>007 Stack, heap and references</title><style>:root{--bg:#f7f8f6;--card:#fff;--ink:#1d2521;--soft:#5b6861;--line:#d9dfda;--main:#17694a;--tint:#e4f0e9;--hot:#ffd977;--hotink:#4a3500;--ok:#bfe3cd;--bad:#a83232;--badtint:#fbeaea;--code:#f0f3f0}
+@media(prefers-color-scheme:dark){:root{--bg:#141917;--card:#1c2320;--ink:#e4eae6;--soft:#9daba3;--line:#34403a;--main:#7ccda6;--tint:#20352b;--hot:#c4962a;--hotink:#161000;--ok:#2c6347;--bad:#f0a0a0;--badtint:#3a2222;--code:#222b27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:0 24px}
+header{padding-top:36px}header p{color:var(--soft);margin:.4em 0}
+h1{font-size:2.1rem;line-height:1.2;margin:.2em 0 .6em;text-wrap:balance}h1 small{color:var(--main);font-weight:500}
+h2{font-size:1.45rem;margin:0 0 .5em;line-height:1.3}h3{font-size:1.12rem;margin:1.8em 0 .4em}
+a{color:var(--main)}
+main>section{padding:34px 0;border-top:1px solid var(--line)}
+section>p,section>ul,section>ol{max-width:68ch}li{margin:.35em 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
+pre{margin:0;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code,.trace,.out,pre.full,pre.cmd{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:18px 0;overflow:hidden}
+pre.full,pre.cmd{padding:16px}
+.fn{padding:9px 16px;font-weight:600;font-size:.88rem;background:var(--tint)}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.row pre{padding:12px 14px;background:var(--code)}.row p{margin:0;padding:11px 16px;font-size:.93rem;line-height:1.55}
+.ln{display:block;padding-left:2.1em;text-indent:0;position:relative}.ln i{position:absolute;left:0;color:var(--soft);font-style:normal;font-size:.8em;user-select:none}
+.out{background:var(--code)}.out span{display:block;padding:9px 16px 0;font-size:.84rem;color:var(--soft)}.out pre{padding:4px 16px 14px}
+.out.bad{background:var(--badtint)}.out.bad span{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.95rem}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.key{background:var(--tint);padding:14px 18px;border-radius:10px;max-width:72ch}
+figure{margin:22px 0}figure svg{max-width:100%;height:auto;display:block}figcaption{color:var(--soft);font-size:.9rem;margin-top:8px}
+svg text{fill:var(--ink);font-family:inherit}.s-box{fill:var(--card);stroke:var(--soft)}.s-hot{fill:var(--hot);stroke:var(--soft)}.s-ok{fill:var(--ok);stroke:var(--soft)}.s-line{stroke:var(--soft);stroke-width:2;fill:none}svg text.s-onhot{fill:var(--hotink)}svg text.s-soft{fill:var(--soft)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 18px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+dl{max-width:72ch}dt{font-weight:600;margin-top:.8em}dd{margin:0}
+.stage{overflow-x:auto;padding:18px 18px 6px;min-height:120px}
+.tr{display:flex;align-items:center;gap:14px;margin:0 0 14px}.tr>b{min-width:92px;font-weight:600;font-size:.88rem;color:var(--soft)}
+.cells{display:flex;gap:5px}.cell{min-width:46px;text-align:center}
+.cell div{border:1px solid var(--soft);border-radius:6px;padding:7px 9px;background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell small{display:block;color:var(--soft);font-size:.72rem;line-height:1.5;min-height:1.1em}.cell em{display:block;font-style:normal;font-weight:700;color:var(--main);font-size:.8rem;min-height:1.3em;line-height:1.3}
+.hot div{background:var(--hot);color:var(--hotink)}.ok div{background:var(--ok)}.dim div{opacity:.35}
+.vars{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0 18px 12px;font-size:.93rem}.vars b{font-family:ui-monospace,Menlo,monospace}
+.note{padding:12px 18px;background:var(--tint);min-height:5.2em;margin:0}
+.ctl{display:flex;gap:10px;align-items:center;padding:12px 18px}.ctl span{color:var(--soft);font-size:.9rem;margin-left:auto}
+button{font:inherit;font-size:.95rem;padding:7px 18px;border-radius:8px;border:1px solid var(--main);background:var(--main);color:var(--bg);cursor:pointer}button.sec{background:none;color:var(--main)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.got{display:block;padding:22px 0;border-top:1px solid var(--line);font-weight:600}.got input{width:20px;height:20px;vertical-align:-3px;margin-right:8px;accent-color:var(--main)}
+footer{display:flex;justify-content:space-between;padding-bottom:60px}
+.index ol{list-style:none;padding:0;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px 26px}
+.index li>*{display:flex;gap:12px;padding:8px 0;text-decoration:none;color:inherit}.index li b{color:var(--main);font-variant-numeric:tabular-nums}.index li small{display:block;color:var(--soft);line-height:1.4}
+.index li a:hover span{text-decoration:underline}.index .wait{opacity:.55}.index .mine b::after{content:" ✓"}
+@media(max-width:720px){.row{grid-template-columns:1fr}h1{font-size:1.7rem}body{font-size:17px}}
+
+.src{padding:12px 14px;background:var(--code);border-bottom:1px solid var(--line)}.src .ln{padding:1px 6px 1px 2.4em;border-radius:4px}.src .ln i{left:6px}.src .now{background:var(--hot);color:var(--hotink)}.src .now i{color:var(--hotink)}
+.src~.stage{min-height:0}.src~.vars{padding-top:14px}
+.scr{margin:0 18px 14px;border:1px solid var(--line);border-radius:8px;padding:6px 12px}.scr span{font-size:.8rem;color:var(--soft)}
+.pseudo .row pre{background:var(--tint)}.pseudo .fn{background:var(--card)}
+.say{background:var(--tint);padding:12px 18px;border-radius:10px;max-width:72ch}.say::before{content:"In plain words: ";font-weight:600}
+
+.prob .from{color:var(--soft);font-size:.88rem;margin-top:-.4em}.ask{max-width:72ch}.prob details{padding-bottom:18px}.cost{max-width:72ch}.cost::before{content:"Work and memory: ";font-weight:600}
+.spec{border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;background:var(--card);padding:6px 18px;margin:20px 0}.spec p{margin:.6em 0}.spec ul{margin:.2em 0 .8em}.spec td code{white-space:normal;overflow-wrap:anywhere}
+.limits{max-width:72ch}.limits::before{content:"What the limits tell you: ";font-weight:600}
+</style></head>
+<body data-lesson="007"><header><a href="../../index.html">All lessons</a><p>Part 1: How a computer runs your program</p>
+<h1><small>007</small> Stack, heap and references</h1></header>
+<main><section id="problem"><h2>The everyday problem</h2>
+<p>Your app keeps ₹500 for a person. One function should take money out when they buy lunch. You write it, you call it, you look at the money, and nothing has changed. Still ₹500.</p>
+<p>Then you put the money in a wallet and hand the wallet to a very similar function. This time the money <b>does</b> change.</p>
+<p>In lesson 006 we said that every function has its own boxes. That explains the first case. But then why does the second one work? To answer this we must look at where the boxes are, and at what is really inside them.</p>
+</section>
+<section id="picture"><h2>Picture it</h2>
+<p>Imagine an office with a desk and a large storage hall.</p>
+<p><b>On the desk lies a pile of paper sheets.</b> Each running function has one sheet with its boxes on it. When a function is called, a new sheet is laid on top. Only the top sheet can be worked on. When the function ends, its sheet is thrown away, and the one below is on top again.</p>
+<p><b>In the hall are the big things.</b> Every thing has a place there. You cannot carry a thing on a sheet of paper, but you can write its place on the sheet: "wallet A". We will call such a note a slip. Anyone with that slip can walk to place A and open the wallet.</p>
+<figure><svg viewBox="0 0 760 190" width="760" role="img" aria-label="On the left a pile of two sheets, spend on top of main. Both hold a slip that leads to the same wallet in the hall on the right.">
+<g text-anchor="middle" font-size="15">
+<text class="s-soft" x="170" y="16" font-size="13">the desk: a pile of sheets</text><text class="s-soft" x="600" y="16" font-size="13">the hall: the real things</text>
+<rect class="s-hot" x="20" y="28" width="300" height="62" rx="8"/><text class="s-onhot" x="75" y="64">spend</text><rect class="s-box" x="190" y="40" width="110" height="38" rx="6"/><text x="245" y="64">w: A</text>
+<rect class="s-box" x="20" y="102" width="300" height="62" rx="8"/><text x="75" y="138">main</text><rect class="s-box" x="190" y="114" width="110" height="38" rx="6"/><text x="245" y="138">mine: A</text>
+<rect class="s-ok" x="510" y="62" width="180" height="66" rx="8"/><text x="600" y="90">wallet A</text><text x="600" y="112" font-size="13">rupees: 500</text>
+<path class="s-line" d="M304 59L502 88M492 80L503 88L490 93M304 133L502 104M490 99L503 104L492 112"/></g></svg>
+<figcaption>Two slips, one wallet. The slip was copied. The wallet was not.</figcaption></figure>
+<p>Now the real names:</p>
+<ul><li>The pile of sheets is the <b>call stack</b>, or just the <b>stack</b>. One sheet is a <b>frame</b>.</li>
+<li>The hall is the <b>heap</b>.</li>
+<li>A thing in the heap is an <b>object</b>.</li>
+<li>The slip that says where an object is, is a <b>reference</b>.</li>
+<li>A slip with no place written on it is <b>null</b>. There is nothing to walk to.</li></ul>
+<p>So there are two kinds of boxes. A box of type <code>int</code>, <code>long</code>, <code>double</code>, <code>char</code> or <code>boolean</code> holds <b>the value itself</b>. These types are called <b>primitive</b>, which here means "simple". (There are three more, <code>byte</code>, <code>short</code> and <code>float</code>. They are smaller number boxes that we rarely need, and they work the same way.) A box of any other type, such as our wallet, or a <code>String</code>, holds <b>a reference</b>.</p>
+<p class="key"><b>The one rule of this lesson.</b> When you call a function, Java copies <b>what is in the box</b>. If it holds a number, the number is copied. If it holds a slip, the slip is copied. The object in the hall is never copied. This rule is called <b>pass by value</b>.</p>
+</section>
+<section id="byhand"><h2>Follow it by hand</h2>
+<p>First ₹500 as a plain number, then ₹500 in a wallet. The top row is always the sheet that is being worked on. Grey sheets are waiting.</p>
+<div class="trace"><script type="application/json">{"code": null, "frames": [{"note": "main has a box called cash with 500 inside. The number itself is in the box.", "rows": [{"label": "Stack: main", "cells": [500], "index": ["cash"], "hot": [0], "dim": []}]}, {"note": "main calls addTen(cash). A new sheet is laid on top. The 500 is COPIED into the new box money. main waits underneath.", "rows": [{"label": "Stack: addTen", "cells": [500], "index": ["money"], "hot": [0], "dim": []}, {"label": "Stack: main", "cells": [500], "index": ["cash"], "hot": [], "dim": [0]}]}, {"note": "addTen changes its own box to 510. Look at cash below: nobody touched it.", "rows": [{"label": "Stack: addTen", "cells": [510], "index": ["money"], "hot": [0], "dim": []}, {"label": "Stack: main", "cells": [500], "index": ["cash"], "hot": [], "dim": [0]}]}, {"note": "addTen is finished. Its sheet is thrown away, and the 510 with it. cash is still 500.", "rows": [{"label": "Stack: main", "cells": [500], "index": ["cash"], "hot": [0], "dim": []}]}, {"note": "Now a wallet. It is a real thing in the big hall, at place A. The box mine does not hold the wallet. It holds a slip that says where the wallet is.", "rows": [{"label": "Stack: main", "cells": [500, "\u2192 A"], "index": ["cash", "mine"], "hot": [1], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9500"], "index": ["wallet A"], "hot": [0]}]}, {"note": "main calls spend(mine, 120). The box is copied again, but this time the box holds a slip. So spend now has its own slip with the same place on it.", "rows": [{"label": "Stack: spend", "cells": ["\u2192 A", 120], "index": ["w", "amount"], "hot": [0, 1], "dim": []}, {"label": "Stack: main", "cells": [500, "\u2192 A"], "index": ["cash", "mine"], "hot": [], "dim": [0, 1]}, {"label": "Heap: wallets", "cells": ["\u20b9500"], "index": ["wallet A"], "hot": [0]}]}, {"note": "spend goes to place A and takes out 120. There is only one wallet, and now it holds 380.", "rows": [{"label": "Stack: spend", "cells": ["\u2192 A", 120], "index": ["w", "amount"], "hot": [0], "dim": []}, {"label": "Stack: main", "cells": [500, "\u2192 A"], "index": ["cash", "mine"], "hot": [], "dim": [0, 1]}, {"label": "Heap: wallets", "cells": ["\u20b9380"], "index": ["wallet A"], "hot": [0]}]}, {"note": "The sheet of spend is thrown away. The wallet is not on that sheet, it is in the hall. main follows its own slip and finds 380.", "rows": [{"label": "Stack: main", "cells": [500, "\u2192 A"], "index": ["cash", "mine"], "hot": [1], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9380"], "index": ["wallet A"], "hot": [0]}]}]}</script></div>
+<p>Both times something was copied, by the same rule. The first time it was the money itself, so the function changed only its own copy. The second time it was a slip, and both slips lead to the same wallet.</p>
+</section>
+<section id="plan"><h2>The plan in pseudocode, before any Java</h2>
+<p>Two new actions. <b>MAKE a new wallet</b> puts a wallet in the hall and gives you a slip for it. <b>the money in w</b> means: follow the slip in w, and use the money box of the wallet you find there.</p>
+<h3>Plan A: number, wallet, and no wallet</h3>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE addTen(money)</span><span class="ln"><i>2</i>  SET money TO money + 10</span></pre><p>We build this one so that we can see it <b>fail</b> to change the caller's box.</p></div><div class="row"><pre><span class="ln"><i>3</i> </span><span class="ln"><i>4</i>DEFINE spend(w, amount)</span></pre><p>The first input will be a slip, the second a number.</p></div><div class="row"><pre><span class="ln"><i>5</i>  IF w leads nowhere</span><span class="ln"><i>6</i>    SHOW &quot;There is no wallet&quot;</span><span class="ln"><i>7</i>    STOP this machine here</span></pre><p>This comes first. If there is no wallet, we must not try to open one.</p></div><div class="row"><pre><span class="ln"><i>8</i>  SET the money in w TO the money in w - amount</span></pre><p>Follow the slip, read the money, take some away, and put it back in the same wallet.</p></div><div class="row"><pre><span class="ln"><i>9</i> </span><span class="ln"><i>10</i>DEFINE buyLunch(w)</span><span class="ln"><i>11</i>  CALL spend(w, 120)</span></pre><p>A machine that calls another machine. We want to see three sheets on the pile, not only two.</p></div><div class="row"><pre><span class="ln"><i>12</i> </span><span class="ln"><i>13</i>START</span></pre><p>The program begins.</p></div><div class="row"><pre><span class="ln"><i>14</i>  SET cash TO 500, then CALL addTen(cash)</span><span class="ln"><i>15</i>  SHOW cash</span></pre><p>The number is copied into addTen. We show cash to see that it is still 500.</p></div><div class="row"><pre><span class="ln"><i>16</i>  SET mine TO MAKE a new wallet</span></pre><p>Only now does a wallet exist. The slip goes into <code>mine</code>.</p></div><div class="row"><pre><span class="ln"><i>17</i>  SET the money in mine TO 500</span></pre><p>A new wallet is empty, so we fill it.</p></div><div class="row"><pre><span class="ln"><i>18</i>  SET same TO mine</span></pre><p>This copies the <b>slip</b>, not the wallet. It is here to show that one wallet can have two names.</p></div><div class="row"><pre><span class="ln"><i>19</i>  CALL buyLunch(mine)</span></pre><p>Give a copy of the slip to buyLunch.</p></div><div class="row"><pre><span class="ln"><i>20</i>  SHOW the money in mine and the money in same</span></pre><p>If there is only one wallet, both names must show the same amount.</p></div><div class="row"><pre><span class="ln"><i>21</i>  SET lost TO nowhere</span><span class="ln"><i>22</i>  CALL spend(lost, 10)</span></pre><p>A slip without a place, to test the guard in line 5.</p></div></div>
+<h3>Plan B: exchange two wallets</h3>
+<p>You and a friend want to exchange what you have. We try it in two ways. The first looks right but does nothing for the caller. The second works.</p>
+<div class="code pseudo"><div class="fn">Pseudocode: a plan for people, not for Java</div><div class="row"><pre><span class="ln"><i>1</i>DEFINE swap(a, b)</span></pre><p>a and b are copies of the two slips.</p></div><div class="row"><pre><span class="ln"><i>2</i>  SET temp TO a</span></pre><p>Exchanging two things needs a third place. If we wrote b into a at once, the old a would be lost. It is like exchanging the contents of two glasses: you need an empty third glass.</p></div><div class="row"><pre><span class="ln"><i>3</i>  SET a TO b</span><span class="ln"><i>4</i>  SET b TO temp</span></pre><p>The two slips change places, but only on this machine's own sheet.</p></div><div class="row"><pre><span class="ln"><i>5</i> </span><span class="ln"><i>6</i>DEFINE swapMoney(a, b)</span></pre><p>The same two slips again.</p></div><div class="row"><pre><span class="ln"><i>7</i>  SET temp TO the money in a</span></pre><p>This time we write down the <b>amount</b>, not the slip.</p></div><div class="row"><pre><span class="ln"><i>8</i>  SET the money in a TO the money in b</span><span class="ln"><i>9</i>  SET the money in b TO temp</span></pre><p>We follow the slips and change what is <b>inside</b> the wallets.</p></div><div class="row"><pre><span class="ln"><i>10</i> </span><span class="ln"><i>11</i>SET yours TO MAKE a new wallet, with 50 in it</span></pre><p>A second wallet, at its own place in the hall.</p></div><div class="row"><pre><span class="ln"><i>12</i>CALL swap(mine, yours), then SHOW both amounts</span></pre><p>Nothing will have changed for the caller.</p></div><div class="row"><pre><span class="ln"><i>13</i>CALL swapMoney(mine, yours), then SHOW both amounts</span></pre><p>Now the amounts have changed places.</p></div></div>
+<table><tr><th>In the plan</th><th>In Java</th></tr>
+<tr><td>MAKE a new wallet</td><td><code>new Wallet()</code></td></tr>
+<tr><td>a box for a slip</td><td><code>Wallet mine</code></td></tr>
+<tr><td>the money in mine</td><td><code>mine.rupees</code></td></tr>
+<tr><td>leads nowhere</td><td><code>null</code></td></tr></table>
+</section>
+<section id="build"><h2>Build it, one piece at a time</h2>
+<pre class="cmd">mkdir -p ~/Study/DSA/Build_From_Scratch/my-code/007
+cd ~/Study/DSA/Build_From_Scratch/my-code/007
+touch WalletApp.java
+open -a "Visual Studio Code" WalletApp.java</pre>
+<h3>Piece 1: the function that cannot change your number</h3>
+<p>Write the class <code>WalletApp</code> with its <code>main</code>. Plan A, lines 1 and 2, go above <code>main</code>:</p>
+<div class="code"><div class="fn">Type this into WalletApp.java</div><div class="row"><pre><span class="ln"><i>1</i>static void addTen(int money) {</span></pre><p><code>void</code>, because it gives nothing back. <code>money</code> is a new box on this function's own sheet. The caller's value is copied into it.</p></div><div class="row"><pre><span class="ln"><i>2</i>    money = money + 10;</span><span class="ln"><i>3</i>}</span></pre><p>Changes the copy. When the <code>}</code> is reached, the sheet is thrown away, and this new number with it.</p></div></div>
+<p class="say">You tell me a number. I write it on my own paper and add ten. Then I throw my paper away.</p>
+<p>Plan A, lines 14 and 15, go into <code>main</code>:</p>
+<div class="code"><div class="fn">Type this into WalletApp.java</div><div class="row"><pre><span class="ln"><i>1</i>int cash = 500;</span></pre><p>A box in main. The number 500 itself is inside.</p></div><div class="row"><pre><span class="ln"><i>2</i>addTen(cash);</span></pre><p>Java reads 500 out of <code>cash</code> and hands over the number. <code>addTen</code> does not learn which box it came from.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(&quot;cash: &quot; + cash);</span></pre><p>So nothing can have happened to <code>cash</code>.</p></div></div>
+<p class="say">I have five hundred. I tell the function that number. Then I look at my own money again.</p>
+<pre class="cmd">javac WalletApp.java
+java WalletApp</pre>
+<div class="out"><span>What you will see</span><pre>cash: 500</pre></div>
+<h3>Piece 2: a wallet in the heap</h3>
+<p>So far Java knows no type called "wallet". We describe one ourselves. Put this at the very top of the file, <b>above</b> <code>public class WalletApp</code>:</p>
+<div class="code"><div class="fn">Type this into WalletApp.java</div><div class="row"><pre><span class="ln"><i>1</i>class Wallet {</span></pre><p>This is a description, not a wallet. It says what every wallet has. There is no <code>public</code> in front, because a file may hold only one public class, and that is <code>WalletApp</code>.</p></div><div class="row"><pre><span class="ln"><i>2</i>    int rupees;</span><span class="ln"><i>3</i>}</span></pre><p>Every wallet has one box inside, called <code>rupees</code>. A box inside an object is called a <b>field</b>. Lesson 008 is all about such descriptions.</p></div></div>
+<p class="say">Every wallet has a place for its money.</p>
+<p>Then plan A, lines 16 to 18, at the end of <code>main</code>:</p>
+<div class="code"><div class="fn">Type this into WalletApp.java</div><div class="row"><pre><span class="ln"><i>1</i>Wallet mine = new Wallet();</span></pre><p>The right side comes first. <code>new Wallet()</code> makes a real wallet in the heap, with 0 in its <code>rupees</code> box, and gives back a reference. The left side, <code>Wallet mine</code>, is a box in main's frame that can hold such a reference.</p></div><div class="row"><pre><span class="ln"><i>2</i>mine.rupees = 500;</span></pre><p>The dot means "follow the reference and go inside". So this fills the <code>rupees</code> box of that wallet.</p></div><div class="row"><pre><span class="ln"><i>3</i>Wallet same = mine;</span></pre><p><code>=</code> copies what is in the box, as always. In the box is a reference. There is no <code>new</code> in this line, so no new wallet is made.</p></div></div>
+<p class="say">Make one wallet and keep a slip that leads to it. Put five hundred in. Then make a second slip for the same wallet.</p>
+<p>Now two functions. Plan A, line 4 with line 8 (the guard comes in the next piece), and then lines 10 and 11. Put them below <code>addTen</code>:</p>
+<div class="code"><div class="fn">Type this into WalletApp.java</div><div class="row"><pre><span class="ln"><i>1</i>static void spend(Wallet w, int amount) {</span></pre><p><code>w</code> receives a copy of the reference. <code>amount</code> receives a copy of a number.</p></div><div class="row"><pre><span class="ln"><i>2</i>    w.rupees = w.rupees - amount;</span><span class="ln"><i>3</i>}</span></pre><p>Follow <code>w</code> to the wallet. Read its money, take the amount away, and store the result in the same wallet. We never write <code>w = ...</code>, because we do not want another slip. We want to change the wallet.</p></div></div>
+<p class="say">Go to the wallet this slip leads to, and take the money out.</p>
+<div class="code"><div class="fn">Type this into WalletApp.java</div><div class="row"><pre><span class="ln"><i>1</i>static void buyLunch(Wallet w) {</span></pre><p>This function also receives a slip.</p></div><div class="row"><pre><span class="ln"><i>2</i>    spend(w, 120);</span><span class="ln"><i>3</i>}</span></pre><p>And it passes a copy of it on. <code>buyLunch</code> now waits for <code>spend</code>, just as main waits for <code>buyLunch</code>.</p></div></div>
+<p class="say">Lunch costs a hundred and twenty. Ask the spending function to take that from this wallet.</p>
+<p>And plan A, lines 19 and 20, at the end of <code>main</code>:</p>
+<div class="code"><div class="fn">Type this into WalletApp.java</div><div class="row"><pre><span class="ln"><i>1</i>buyLunch(mine);</span></pre><p>Hand over a copy of the slip.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;mine: &quot; + mine.rupees);</span></pre><p>We look into the wallet through the first slip.</p></div><div class="row"><pre><span class="ln"><i>3</i>System.out.println(&quot;same: &quot; + same.rupees);</span></pre><p>And through the second one. We never spent anything "from same". But it is the same wallet.</p></div></div>
+<p class="say">Buy lunch, and then look into the wallet twice, once with each slip.</p>
+<div class="out"><span>What you will see</span><pre>cash: 500
+mine: 380
+same: 380</pre></div>
+<h3>Piece 3: a slip that leads nowhere</h3>
+<p>Plan A, lines 5 to 7. Put this at the top of <code>spend</code>:</p>
+<div class="code"><div class="fn">Type this into WalletApp.java</div><div class="row"><pre><span class="ln"><i>1</i>if (w == null) {</span></pre><p><code>null</code> is the value of a reference that leads to no object. <code>==</code> asks whether <code>w</code> is such an empty slip.</p></div><div class="row"><pre><span class="ln"><i>2</i>    System.out.println(&quot;There is no wallet&quot;);</span></pre><p>Say clearly what is wrong.</p></div><div class="row"><pre><span class="ln"><i>3</i>    return;</span><span class="ln"><i>4</i>}</span></pre><p>Leave before the next line tries to open a wallet that does not exist. Without this guard the program would stop with an error. You will see it below.</p></div></div>
+<p class="say">If your slip has no place on it, tell me so and do not go looking.</p>
+<p>And plan A, lines 21 and 22, at the end of <code>main</code>:</p>
+<div class="code"><div class="fn">Type this into WalletApp.java</div><div class="row"><pre><span class="ln"><i>1</i>Wallet lost = null;</span></pre><p>The box exists, but there is no <code>new</code> and so no wallet.</p></div><div class="row"><pre><span class="ln"><i>2</i>spend(lost, 10);</span></pre><p><code>null</code> is copied like any other value.</p></div></div>
+<p class="say">Here is a slip without a wallet. Let us see what the spending function does with it.</p>
+<div class="out"><span>What you will see</span><pre>cash: 500
+mine: 380
+same: 380
+There is no wallet</pre></div>
+<h3>Piece 4: a swap that fails</h3>
+<p>Plan B, lines 1 to 4. Put it below <code>buyLunch</code>:</p>
+<div class="code"><div class="fn">Type this into WalletApp.java</div><div class="row"><pre><span class="ln"><i>1</i>static void swap(Wallet a, Wallet b) {</span></pre><p>Two slips are copied onto this function's sheet.</p></div><div class="row"><pre><span class="ln"><i>2</i>    Wallet temp = a;</span></pre><p>The third glass. It keeps the first slip while we write over <code>a</code>.</p></div><div class="row"><pre><span class="ln"><i>3</i>    a = b;</span></pre><p><code>a</code> now leads to the second wallet.</p></div><div class="row"><pre><span class="ln"><i>4</i>    b = temp;</span><span class="ln"><i>5</i>}</span></pre><p><code>b</code> gets the slip we kept. On this sheet the exchange is perfect.</p></div></div>
+<p class="say">Exchange the two slips on my own paper.</p>
+<p>Plan B, lines 11 and 12, at the end of <code>main</code>:</p>
+<div class="code"><div class="fn">Type this into WalletApp.java</div><div class="row"><pre><span class="ln"><i>1</i>Wallet yours = new Wallet();</span></pre><p>There is a <code>new</code> here, so now there really are two wallets.</p></div><div class="row"><pre><span class="ln"><i>2</i>yours.rupees = 50;</span></pre><p>Your friend has ₹50.</p></div><div class="row"><pre><span class="ln"><i>3</i>swap(mine, yours);</span></pre><p>Copies of both slips go to <code>swap</code>.</p></div><div class="row"><pre><span class="ln"><i>4</i>System.out.println(&quot;after swap: &quot; + mine.rupees + &quot; and &quot; + yours.rupees);</span></pre><p>Look through our own slips. They are on main's sheet, and nobody has touched them.</p></div></div>
+<p class="say">Make a wallet for a friend with fifty in it. Try to exchange, and look at both.</p>
+<h3>Piece 5: a swap that works</h3>
+<p>Plan B, lines 6 to 9, below <code>swap</code>:</p>
+<div class="code"><div class="fn">Type this into WalletApp.java</div><div class="row"><pre><span class="ln"><i>1</i>static void swapMoney(Wallet a, Wallet b) {</span></pre><p>The same kind of inputs as before.</p></div><div class="row"><pre><span class="ln"><i>2</i>    int temp = a.rupees;</span></pre><p><code>temp</code> is an <code>int</code> this time, because we keep the amount and not the slip.</p></div><div class="row"><pre><span class="ln"><i>3</i>    a.rupees = b.rupees;</span></pre><p>The dot takes us <b>into</b> the wallets. This changes a real wallet in the heap.</p></div><div class="row"><pre><span class="ln"><i>4</i>    b.rupees = temp;</span><span class="ln"><i>5</i>}</span></pre><p>The amount we kept goes into the other wallet.</p></div></div>
+<p class="say">Leave the slips alone. Open both wallets and exchange the money inside.</p>
+<p>Plan B, line 13:</p>
+<div class="code"><div class="fn">Type this into WalletApp.java</div><div class="row"><pre><span class="ln"><i>1</i>swapMoney(mine, yours);</span></pre><p>The call looks just like the one before.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(&quot;after swapMoney: &quot; + mine.rupees + &quot; and &quot; + yours.rupees);</span></pre><p>But this time the result is different.</p></div></div>
+<p class="say">Try the second way and look at both wallets again.</p>
+<div class="out"><span>What you will see</span><pre>cash: 500
+mine: 380
+same: 380
+There is no wallet
+after swap: 380 and 50
+after swapMoney: 50 and 380</pre></div>
+<p class="key"><b>How to tell the two apart.</b> Look at the left side of the <code>=</code> inside the function. If there is only a name, like <code>a = …</code>, it changes the function's own box, and the caller sees nothing. If there is a dot, like <code>a.rupees = …</code>, it changes the object, and everyone with a slip sees it.</p>
+</section>
+<section id="dryrun"><h2>Dry run: walk through the finished code</h2>
+<p>In these dry runs the boxes are drawn as sheets. The newest sheet is on top. An arrow such as "→ A" is a reference to wallet A. A real reference is a kind of address that Java manages for you. You never need to see it.</p>
+<h3>Part 1: numbers and wallets</h3>
+<div class="trace"><script type="application/json">{"code": ["static void addTen(int money) {", "    money = money + 10;", "}", "static void spend(Wallet w, int amount) {", "    if (w == null) {", "        System.out.println(\"There is no wallet\");", "        return;", "    }", "    w.rupees = w.rupees - amount;", "}", "static void buyLunch(Wallet w) {", "    spend(w, 120);", "}", "    int cash = 500;", "    addTen(cash);", "    System.out.println(\"cash: \" + cash);", "    Wallet mine = new Wallet();", "    mine.rupees = 500;", "    Wallet same = mine;", "    buyLunch(mine);", "    System.out.println(\"mine: \" + mine.rupees);", "    System.out.println(\"same: \" + same.rupees);", "    Wallet lost = null;", "    spend(lost, 10);"], "frames": [{"note": "The program starts in main. A box called cash gets 500.", "rows": [{"label": "Stack: main", "cells": [500], "index": ["cash"], "hot": [0], "dim": []}], "line": 14, "vars": {}, "screen": []}, {"note": "A call. main waits here.", "rows": [{"label": "Stack: main", "cells": [500], "index": ["cash"], "hot": [], "dim": []}], "line": 15, "vars": {}, "screen": []}, {"note": "A new frame on top of main. The value 500 is copied into money.", "rows": [{"label": "Stack: addTen", "cells": [500], "index": ["money"], "hot": [0], "dim": []}, {"label": "Stack: main", "cells": [500], "index": ["cash"], "hot": [], "dim": [0]}], "line": 1, "vars": {}, "screen": []}, {"note": "500 + 10 = 510, into the box money. That is a different box from cash.", "rows": [{"label": "Stack: addTen", "cells": [510], "index": ["money"], "hot": [0], "dim": []}, {"label": "Stack: main", "cells": [500], "index": ["cash"], "hot": [], "dim": [0]}], "line": 2, "vars": {}, "screen": []}, {"note": "addTen has ended and its frame is gone. cash was never changed.", "rows": [{"label": "Stack: main", "cells": [500], "index": ["cash"], "hot": [0], "dim": []}], "line": 16, "vars": {}, "screen": ["cash: 500"]}, {"note": "new Wallet() makes a wallet in the heap. Its box rupees starts at 0. The place, A, goes into mine.", "rows": [{"label": "Stack: main", "cells": [500, "\u2192 A"], "index": ["cash", "mine"], "hot": [1], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b90"], "index": ["wallet A"], "hot": [0]}], "line": 17, "vars": {}, "screen": ["cash: 500"]}, {"note": "Follow the slip in mine to wallet A, and put 500 into its rupees box.", "rows": [{"label": "Stack: main", "cells": [500, "\u2192 A"], "index": ["cash", "mine"], "hot": [1], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9500"], "index": ["wallet A"], "hot": [0]}], "line": 18, "vars": {}, "screen": ["cash: 500"]}, {"note": "Copy what is in mine. That is a slip, so now there are two slips and still only ONE wallet.", "rows": [{"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A"], "index": ["cash", "mine", "same"], "hot": [2], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9500"], "index": ["wallet A"], "hot": [0]}], "line": 19, "vars": {}, "screen": ["cash: 500"]}, {"note": "Another call. main waits.", "rows": [{"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A"], "index": ["cash", "mine", "same"], "hot": [], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9500"], "index": ["wallet A"], "hot": []}], "line": 20, "vars": {}, "screen": ["cash: 500"]}, {"note": "buyLunch gets a copy of the slip. This is the third slip for the same wallet.", "rows": [{"label": "Stack: buyLunch", "cells": ["\u2192 A"], "index": ["w"], "hot": [0], "dim": []}, {"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A"], "index": ["cash", "mine", "same"], "hot": [], "dim": [0, 1, 2]}, {"label": "Heap: wallets", "cells": ["\u20b9500"], "index": ["wallet A"], "hot": []}], "line": 11, "vars": {}, "screen": ["cash: 500"]}, {"note": "buyLunch calls spend, so it has to wait too. Now two frames are waiting.", "rows": [{"label": "Stack: buyLunch", "cells": ["\u2192 A"], "index": ["w"], "hot": [], "dim": []}, {"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A"], "index": ["cash", "mine", "same"], "hot": [], "dim": [0, 1, 2]}, {"label": "Heap: wallets", "cells": ["\u20b9500"], "index": ["wallet A"], "hot": []}], "line": 12, "vars": {}, "screen": ["cash: 500"]}, {"note": "Three frames are stacked. Only the top one is working.", "rows": [{"label": "Stack: spend", "cells": ["\u2192 A", 120], "index": ["w", "amount"], "hot": [0, 1], "dim": []}, {"label": "Stack: buyLunch", "cells": ["\u2192 A"], "index": ["w"], "hot": [], "dim": [0]}, {"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A"], "index": ["cash", "mine", "same"], "hot": [], "dim": [0, 1, 2]}, {"label": "Heap: wallets", "cells": ["\u20b9500"], "index": ["wallet A"], "hot": []}], "line": 4, "vars": {}, "screen": ["cash: 500"]}, {"note": "Is there a slip in w? Yes, it leads to A. So w == null is false, and we skip the message.", "rows": [{"label": "Stack: spend", "cells": ["\u2192 A", 120], "index": ["w", "amount"], "hot": [0], "dim": []}, {"label": "Stack: buyLunch", "cells": ["\u2192 A"], "index": ["w"], "hot": [], "dim": [0]}, {"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A"], "index": ["cash", "mine", "same"], "hot": [], "dim": [0, 1, 2]}, {"label": "Heap: wallets", "cells": ["\u20b9500"], "index": ["wallet A"], "hot": []}], "line": 5, "vars": {}, "screen": ["cash: 500"]}, {"note": "Read 500 from wallet A, take away 120, and put 380 back into wallet A.", "rows": [{"label": "Stack: spend", "cells": ["\u2192 A", 120], "index": ["w", "amount"], "hot": [0, 1], "dim": []}, {"label": "Stack: buyLunch", "cells": ["\u2192 A"], "index": ["w"], "hot": [], "dim": [0]}, {"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A"], "index": ["cash", "mine", "same"], "hot": [], "dim": [0, 1, 2]}, {"label": "Heap: wallets", "cells": ["\u20b9380"], "index": ["wallet A"], "hot": [0]}], "line": 9, "vars": {}, "screen": ["cash: 500"]}, {"note": "spend is finished and its frame is gone. We are back in buyLunch, which has nothing left to do.", "rows": [{"label": "Stack: buyLunch", "cells": ["\u2192 A"], "index": ["w"], "hot": [], "dim": []}, {"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A"], "index": ["cash", "mine", "same"], "hot": [], "dim": [0, 1, 2]}, {"label": "Heap: wallets", "cells": ["\u20b9380"], "index": ["wallet A"], "hot": []}], "line": 12, "vars": {}, "screen": ["cash: 500"]}, {"note": "buyLunch is gone too. mine still leads to wallet A.", "rows": [{"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A"], "index": ["cash", "mine", "same"], "hot": [1], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9380"], "index": ["wallet A"], "hot": [0]}], "line": 21, "vars": {}, "screen": ["cash: 500", "mine: 380"]}, {"note": "same leads to the same wallet, so it shows the same amount.", "rows": [{"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A"], "index": ["cash", "mine", "same"], "hot": [2], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9380"], "index": ["wallet A"], "hot": [0]}], "line": 22, "vars": {}, "screen": ["cash: 500", "mine: 380", "same: 380"]}]}</script></div>
+<h3>Part 2: no wallet</h3>
+<p>This is the edge case, and it goes through the lines that part 1 skipped.</p>
+<div class="trace"><script type="application/json">{"code": ["static void addTen(int money) {", "    money = money + 10;", "}", "static void spend(Wallet w, int amount) {", "    if (w == null) {", "        System.out.println(\"There is no wallet\");", "        return;", "    }", "    w.rupees = w.rupees - amount;", "}", "static void buyLunch(Wallet w) {", "    spend(w, 120);", "}", "    int cash = 500;", "    addTen(cash);", "    System.out.println(\"cash: \" + cash);", "    Wallet mine = new Wallet();", "    mine.rupees = 500;", "    Wallet same = mine;", "    buyLunch(mine);", "    System.out.println(\"mine: \" + mine.rupees);", "    System.out.println(\"same: \" + same.rupees);", "    Wallet lost = null;", "    spend(lost, 10);"], "frames": [{"note": "A box for a slip is made, but there is no wallet. null means: this slip leads nowhere.", "rows": [{"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A", "null"], "index": ["cash", "mine", "same", "lost"], "hot": [3], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9380"], "index": ["wallet A"], "hot": []}], "line": 23, "vars": {}, "screen": []}, {"note": "main calls spend and waits.", "rows": [{"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A", "null"], "index": ["cash", "mine", "same", "lost"], "hot": [], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9380"], "index": ["wallet A"], "hot": []}], "line": 24, "vars": {}, "screen": []}, {"note": "What is in lost is copied into w. So w is null as well.", "rows": [{"label": "Stack: spend", "cells": ["null", 10], "index": ["w", "amount"], "hot": [0], "dim": []}, {"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A", "null"], "index": ["cash", "mine", "same", "lost"], "hot": [], "dim": [0, 1, 2, 3]}, {"label": "Heap: wallets", "cells": ["\u20b9380"], "index": ["wallet A"], "hot": []}], "line": 4, "vars": {}, "screen": []}, {"note": "null == null is true. We go in.", "rows": [{"label": "Stack: spend", "cells": ["null", 10], "index": ["w", "amount"], "hot": [0], "dim": []}, {"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A", "null"], "index": ["cash", "mine", "same", "lost"], "hot": [], "dim": [0, 1, 2, 3]}, {"label": "Heap: wallets", "cells": ["\u20b9380"], "index": ["wallet A"], "hot": []}], "line": 5, "vars": {}, "screen": []}, {"note": "Say what is wrong.", "rows": [{"label": "Stack: spend", "cells": ["null", 10], "index": ["w", "amount"], "hot": [], "dim": []}, {"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A", "null"], "index": ["cash", "mine", "same", "lost"], "hot": [], "dim": [0, 1, 2, 3]}, {"label": "Heap: wallets", "cells": ["\u20b9380"], "index": ["wallet A"], "hot": []}], "line": 6, "vars": {}, "screen": ["There is no wallet"]}, {"note": "Leave the function now. Line 9 is never reached, and that protects us: there is no wallet to open.", "rows": [{"label": "Stack: spend", "cells": ["null", 10], "index": ["w", "amount"], "hot": [], "dim": []}, {"label": "Stack: main", "cells": [500, "\u2192 A", "\u2192 A", "null"], "index": ["cash", "mine", "same", "lost"], "hot": [], "dim": [0, 1, 2, 3]}, {"label": "Heap: wallets", "cells": ["\u20b9380"], "index": ["wallet A"], "hot": []}], "line": 7, "vars": {}, "screen": ["There is no wallet"]}]}</script></div>
+<h3>Part 3: the two swaps</h3>
+<div class="trace"><script type="application/json">{"code": ["static void swap(Wallet a, Wallet b) {", "    Wallet temp = a;", "    a = b;", "    b = temp;", "}", "static void swapMoney(Wallet a, Wallet b) {", "    int temp = a.rupees;", "    a.rupees = b.rupees;", "    b.rupees = temp;", "}", "    Wallet yours = new Wallet();", "    yours.rupees = 50;", "    swap(mine, yours);", "    System.out.println(\"after swap: \" + mine.rupees + \" and \" + yours.rupees);", "    swapMoney(mine, yours);", "    System.out.println(\"after swapMoney: \" + mine.rupees + \" and \" + yours.rupees);"], "frames": [{"note": "A second wallet is made in the heap, at place B. (The boxes cash, same and lost are still in main. They are left out here to keep the picture small.)", "rows": [{"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [1], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9380", "\u20b90"], "index": ["wallet A", "wallet B"], "hot": [1]}], "line": 11, "vars": {}, "screen": []}, {"note": "Put 50 into wallet B.", "rows": [{"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [1], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9380", "\u20b950"], "index": ["wallet A", "wallet B"], "hot": [1]}], "line": 12, "vars": {}, "screen": []}, {"note": "Call swap. main waits.", "rows": [{"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9380", "\u20b950"], "index": ["wallet A", "wallet B"], "hot": []}], "line": 13, "vars": {}, "screen": []}, {"note": "swap gets copies of both slips.", "rows": [{"label": "Stack: swap", "cells": ["\u2192 A", "\u2192 B"], "index": ["a", "b"], "hot": [0, 1], "dim": []}, {"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [], "dim": [0, 1]}, {"label": "Heap: wallets", "cells": ["\u20b9380", "\u20b950"], "index": ["wallet A", "wallet B"], "hot": []}], "line": 1, "vars": {}, "screen": []}, {"note": "Keep a copy of the first slip, because the next line will write over it.", "rows": [{"label": "Stack: swap", "cells": ["\u2192 A", "\u2192 B", "\u2192 A"], "index": ["a", "b", "temp"], "hot": [2], "dim": []}, {"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [], "dim": [0, 1]}, {"label": "Heap: wallets", "cells": ["\u20b9380", "\u20b950"], "index": ["wallet A", "wallet B"], "hot": []}], "line": 2, "vars": {}, "screen": []}, {"note": "a now leads to B.", "rows": [{"label": "Stack: swap", "cells": ["\u2192 B", "\u2192 B", "\u2192 A"], "index": ["a", "b", "temp"], "hot": [0], "dim": []}, {"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [], "dim": [0, 1]}, {"label": "Heap: wallets", "cells": ["\u20b9380", "\u20b950"], "index": ["wallet A", "wallet B"], "hot": []}], "line": 3, "vars": {}, "screen": []}, {"note": "b now leads to A. The swap worked, but only between the slips on this top sheet. Look at mine and yours below.", "rows": [{"label": "Stack: swap", "cells": ["\u2192 B", "\u2192 A", "\u2192 A"], "index": ["a", "b", "temp"], "hot": [1], "dim": []}, {"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [], "dim": [0, 1]}, {"label": "Heap: wallets", "cells": ["\u20b9380", "\u20b950"], "index": ["wallet A", "wallet B"], "hot": []}], "line": 4, "vars": {}, "screen": []}, {"note": "The frame of swap is thrown away with the swapped slips. mine still leads to A, and yours to B.", "rows": [{"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [0, 1], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9380", "\u20b950"], "index": ["wallet A", "wallet B"], "hot": []}], "line": 14, "vars": {}, "screen": ["after swap: 380 and 50"]}, {"note": "Now the other function. main waits again.", "rows": [{"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b9380", "\u20b950"], "index": ["wallet A", "wallet B"], "hot": []}], "line": 15, "vars": {}, "screen": ["after swap: 380 and 50"]}, {"note": "Copies of both slips again.", "rows": [{"label": "Stack: swapMoney", "cells": ["\u2192 A", "\u2192 B"], "index": ["a", "b"], "hot": [0, 1], "dim": []}, {"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [], "dim": [0, 1]}, {"label": "Heap: wallets", "cells": ["\u20b9380", "\u20b950"], "index": ["wallet A", "wallet B"], "hot": []}], "line": 6, "vars": {}, "screen": ["after swap: 380 and 50"]}, {"note": "Follow a to wallet A and note down its amount, 380. This temp holds a number, not a slip.", "rows": [{"label": "Stack: swapMoney", "cells": ["\u2192 A", "\u2192 B", 380], "index": ["a", "b", "temp"], "hot": [2], "dim": []}, {"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [], "dim": [0, 1]}, {"label": "Heap: wallets", "cells": ["\u20b9380", "\u20b950"], "index": ["wallet A", "wallet B"], "hot": [0]}], "line": 7, "vars": {}, "screen": ["after swap: 380 and 50"]}, {"note": "Read 50 from wallet B and put it into wallet A. The real wallet has changed.", "rows": [{"label": "Stack: swapMoney", "cells": ["\u2192 A", "\u2192 B", 380], "index": ["a", "b", "temp"], "hot": [0, 1], "dim": []}, {"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [], "dim": [0, 1]}, {"label": "Heap: wallets", "cells": ["\u20b950", "\u20b950"], "index": ["wallet A", "wallet B"], "hot": [0, 1]}], "line": 8, "vars": {}, "screen": ["after swap: 380 and 50"]}, {"note": "Put the noted 380 into wallet B.", "rows": [{"label": "Stack: swapMoney", "cells": ["\u2192 A", "\u2192 B", 380], "index": ["a", "b", "temp"], "hot": [1, 2], "dim": []}, {"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [], "dim": [0, 1]}, {"label": "Heap: wallets", "cells": ["\u20b950", "\u20b9380"], "index": ["wallet A", "wallet B"], "hot": [1]}], "line": 9, "vars": {}, "screen": ["after swap: 380 and 50"]}, {"note": "The frame is gone, but the wallets are in the heap, so the change stays.", "rows": [{"label": "Stack: main", "cells": ["\u2192 A", "\u2192 B"], "index": ["mine", "yours"], "hot": [0, 1], "dim": []}, {"label": "Heap: wallets", "cells": ["\u20b950", "\u20b9380"], "index": ["wallet A", "wallet B"], "hot": [0, 1]}], "line": 16, "vars": {}, "screen": ["after swap: 380 and 50", "after swapMoney: 50 and 380"]}]}</script></div>
+<p><b>Do one on paper.</b> Wallet A has ₹200, wallet B has ₹70, and <code>mine</code> leads to A, <code>yours</code> to B. Run <code>spend(mine, 50)</code>, then <code>swap(mine, yours)</code>, then <code>spend(yours, 20)</code>. Draw a new sheet for each call and cross it out at the end. You should finish with ₹150 in A and ₹50 in B.</p>
+</section>
+<section id="breaks"><h2>What goes wrong, and why</h2>
+<h3>Opening a wallet that is not there</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>Wallet lost = null;</span></pre><p>A slip that leads nowhere.</p></div><div class="row"><pre><span class="ln"><i>2</i>System.out.println(lost.rupees);</span></pre><p>Follow it and read the money. Follow it where?</p></div></div>
+<div class="out bad"><span>It starts, then stops with</span><pre>Exception in thread &quot;main&quot; java.lang.NullPointerException: Cannot read field &quot;rupees&quot; because &quot;&lt;local1&gt;&quot; is null
+	at WalletApp.main(WalletApp.java:11)</pre></div>
+<p>This is the famous <b>NullPointerException</b>. "Pointer" is another word for reference. Read the message slowly: Java could not read <code>rupees</code>, because something was null. <code>&lt;local1&gt;</code> is what Java calls our box <code>lost</code> here, because the names of local boxes are not kept in the <code>.class</code> file unless you ask for that. The line below tells you where to look. Then ask: which reference on this line could be empty, and who should have filled it?</p>
+<h3>A backup that is no backup</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>Wallet mine = new Wallet();</span><span class="ln"><i>2</i>mine.rupees = 500;</span></pre><p>One wallet with ₹500.</p></div><div class="row"><pre><span class="ln"><i>3</i>Wallet backup = mine;</span></pre><p>We wanted a second wallet, to be safe. But this copies only the slip.</p></div><div class="row"><pre><span class="ln"><i>4</i>mine.rupees = 0;</span></pre><p>Empty the wallet.</p></div><div class="row"><pre><span class="ln"><i>5</i>System.out.println(&quot;backup: &quot; + backup.rupees);</span></pre><p>Look into the "backup".</p></div></div>
+<div class="out"><span>What you will see</span><pre>backup: 0</pre></div>
+<p>For a real copy you need a second <code>new Wallet()</code>, and then you copy the amount into it. Count the word <code>new</code>: it tells you how many wallets there are.</p>
+<h3>Comparing slips, not contents</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>Wallet first = new Wallet();</span><span class="ln"><i>2</i>first.rupees = 500;</span></pre><p>The first wallet, with ₹500.</p></div><div class="row"><pre><span class="ln"><i>3</i>Wallet second = new Wallet();</span><span class="ln"><i>4</i>second.rupees = 500;</span></pre><p>A second wallet, also with ₹500.</p></div><div class="row"><pre><span class="ln"><i>5</i>System.out.println(first == second);</span></pre><p><code>==</code> compares what is in the two boxes. In them are two slips with different places, so the answer is false.</p></div><div class="row"><pre><span class="ln"><i>6</i>System.out.println(first.rupees == second.rupees);</span></pre><p>This follows both slips and compares the two numbers.</p></div></div>
+<div class="out"><span>What you will see</span><pre>false
+true</pre></div>
+<p>For objects, <code>==</code> asks "is it the very same object?". This is also why we do not compare text with <code>==</code>. Lesson 008 shows the right way.</p>
+<h3>A new wallet that nobody receives</h3>
+<div class="code"><div class="fn">Broken on purpose</div><div class="row"><pre><span class="ln"><i>1</i>static void refill(Wallet w) {</span></pre><p>A copy of the slip arrives.</p></div><div class="row"><pre><span class="ln"><i>2</i>    w = new Wallet();</span></pre><p>This writes a new place on the function's own slip. From here on, <code>w</code> has nothing to do with the caller's wallet.</p></div><div class="row"><pre><span class="ln"><i>3</i>    w.rupees = 1000;</span><span class="ln"><i>4</i>}</span></pre><p>The money goes into the new wallet.</p></div></div>
+<p>The wallet holds ₹380, and we call <code>refill(mine)</code>:</p>
+<div class="out"><span>What you will see</span><pre>mine: 380</pre></div>
+<p>After the call, nobody has a slip for the new wallet any more. Java notices such lost objects and frees their space by itself. This cleaning up is called <b>garbage collection</b>.</p>
+</section>
+<section id="cost"><h2>How much work is it?</h2>
+<p>Handing over an object costs the same, however big it is, because only the slip is copied.</p>
+<table><tr><th>The object holds</th><th>Copied in a call</th><th>Copied if you made a full copy</th></tr>
+<tr><td>3 numbers</td><td>1 reference</td><td>3 numbers</td></tr>
+<tr><td>1,000 numbers</td><td>1 reference</td><td>1,000 numbers</td></tr>
+<tr><td>1,000,000 numbers</td><td>1 reference</td><td>1,000,000 numbers</td></tr></table>
+<p>This is a very good reason for having references at all.</p>
+<p><b>Memory on the stack.</b> Each call that has not finished yet keeps its frame. In our program the pile was never higher than 3: main, buyLunch, spend. A million calls one after another need only one frame at a time. But if functions keep calling and never finish, the pile keeps growing. The stack has a limit, and when it is full, the program stops with a <b>StackOverflowError</b>. You will meet it again when we study recursion, where a function calls itself.</p>
+<p><b>Memory in the heap.</b> Each <code>new</code> takes space for one more object. It stays for as long as somebody can still reach it.</p>
+</section>
+<section id="again"><h2>Now build it on your own</h2>
+<p>Empty the file and build it again from the plans, or from this list:</p>
+<ol><li>Write a function that adds 10 to a number it receives. Call it, and show that your own number has not changed.</li><li>Describe a wallet: one box for rupees.</li><li>Make one wallet with ₹500 and a second slip for the same wallet.</li><li>Write a function that spends from a wallet, and another that buys lunch by calling it.</li><li>Buy lunch, and look through both slips.</li><li>Protect the spending function from an empty slip, and test it.</li><li>Make a second wallet. Write the exchange that only moves slips, and see it fail.</li><li>Write the exchange that moves the money, and see it work.</li></ol>
+<details><summary>The whole program, to compare after you finish yours</summary><pre class="full">class Wallet {
+    int rupees;
+}
+
+public class WalletApp {
+    static void addTen(int money) {
+        money = money + 10;
+    }
+
+    static void spend(Wallet w, int amount) {
+        if (w == null) {
+            System.out.println(&quot;There is no wallet&quot;);
+            return;
+        }
+        w.rupees = w.rupees - amount;
+    }
+
+    static void buyLunch(Wallet w) {
+        spend(w, 120);
+    }
+
+    static void swap(Wallet a, Wallet b) {
+        Wallet temp = a;
+        a = b;
+        b = temp;
+    }
+
+    static void swapMoney(Wallet a, Wallet b) {
+        int temp = a.rupees;
+        a.rupees = b.rupees;
+        b.rupees = temp;
+    }
+
+    public static void main(String[] args) {
+        int cash = 500;
+        addTen(cash);
+        System.out.println(&quot;cash: &quot; + cash);
+        Wallet mine = new Wallet();
+        mine.rupees = 500;
+        Wallet same = mine;
+        buyLunch(mine);
+        System.out.println(&quot;mine: &quot; + mine.rupees);
+        System.out.println(&quot;same: &quot; + same.rupees);
+        Wallet lost = null;
+        spend(lost, 10);
+        Wallet yours = new Wallet();
+        yours.rupees = 50;
+        swap(mine, yours);
+        System.out.println(&quot;after swap: &quot; + mine.rupees + &quot; and &quot; + yours.rupees);
+        swapMoney(mine, yours);
+        System.out.println(&quot;after swapMoney: &quot; + mine.rupees + &quot; and &quot; + yours.rupees);
+    }
+}
+</pre></details>
+</section>
+<section id="change"><h2>Change it yourself</h2>
+<p><b>Change 1.</b> Make <code>addTen</code> really useful, so that <code>cash</code> becomes 510.</p>
+<details><summary>How to think about it</summary><p>The function can never reach main's box. But it can hand a value back, and main can store it. So change <code>void</code> to <code>int</code>, end with <code>return money;</code>, and call it like this: <code>cash = addTen(cash);</code>. The change happens because <b>main</b> writes into its own box.</p></details>
+<p><b>Change 2.</b> Write <code>moveMoney(from, to, amount)</code>, which takes money out of one wallet and puts it into another.</p>
+<details><summary>How to think about it</summary><p>Both changes are inside wallets, so both lines need a dot on the left: <code>from.rupees = from.rupees - amount;</code> and <code>to.rupees = to.rupees + amount;</code>. Check first that there is enough money, or a wallet could go below zero. What if both slips lead to the same wallet? Then the money goes out and comes back in, and the amount is unchanged, which is right.</p></details>
+<p><b>Change 3.</b> Write <code>newWallet(rupees)</code>, which makes a wallet with that amount and gives it to the caller.</p>
+<details><summary>How to think about it</summary><p>The function gives back a reference, so its type is <code>Wallet</code>. Inside: <code>Wallet w = new Wallet();</code>, fill it, and then <code>return w;</code>. When the function ends, its sheet is thrown away, and the box <code>w</code> with it. But the wallet is in the heap, and the slip was handed back before that. So <code>Wallet mine = newWallet(500);</code> works. This also repairs <code>refill</code> from above: give the new wallet back, and let the caller store it.</p></details>
+</section>
+<section id="words"><h2>Words to keep</h2>
+<dl><dt>Call stack</dt><dd>The pile of frames of all functions that have started and not finished.</dd><dt>Frame</dt><dd>The boxes of one running call.</dd><dt>Heap</dt><dd>The part of memory where objects live.</dd><dt>Object</dt><dd>A thing made with <code>new</code>.</dd><dt>Reference</dt><dd>A value that says where an object is.</dd><dt>null</dt><dd>A reference that leads nowhere.</dd><dt>Pass by value</dt><dd>A call copies what is in the box: a number, or a reference.</dd><dt>Garbage collection</dt><dd>Java frees objects that nobody can reach any more.</dd></dl>
+<p><b>Next:</b> our wallet has only one box and cannot do anything by itself. Lesson 008 builds a proper object, with several fields and its own functions.</p>
+</section>
+<!--practice-link--><label class="got"><input type="checkbox" id="got"> I understand this and built it myself</label></main>
+<footer><a href="../006/lesson.html">← 006</a><a href="../008/lesson.html">008 →</a></footer><script>const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const SVG="http://www.w3.org/2000/svg";
+const sv=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+function drawRow(r){
+  const row=el("div","tr");row.append(el("b","",r.label||""));const cs=el("div","cells");
+  r.cells.forEach((v,i)=>{
+    const has=k=>(r[k]||[]).includes(i);
+    const c=el("div","cell"+(has("dim")?" dim":"")+(has("ok")?" ok":"")+(has("hot")?" hot":""));
+    const names=Object.keys(r.at||{}).filter(k=>r.at[k]===i).join(" ");
+    if(r.at)c.append(el("em","",names));
+    c.append(el("div","",v===null||v===""?"\u00a0":String(v)));
+    if(r.index!==false)c.append(el("small","",r.index?r.index[i]:i));
+    cs.append(c)});
+  row.append(cs);return row}
+function drawGraph(g){
+  const w=Math.max(...g.nodes.map(n=>n.x))+50,h=Math.max(...g.nodes.map(n=>n.y))+40;
+  const s=sv("svg",{viewBox:`0 0 ${w} ${h}`,width:w,style:"max-width:100%;height:auto"});
+  const by=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+  (g.edges||[]).forEach(([a,b,o={}])=>{const p=by[a],q=by[b],d=Math.hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
+    const x1=p.x+ux*22,y1=p.y+uy*22,x2=q.x-ux*22,y2=q.y-uy*22;
+    s.append(sv("line",{x1,y1,x2,y2,class:"s-line",style:o.hot?"stroke:var(--main);stroke-width:5":""}));
+    if(g.directed)s.append(sv("path",{d:`M${x2} ${y2}L${x2-ux*10-uy*5} ${y2-uy*10+ux*5}L${x2-ux*10+uy*5} ${y2-uy*10-ux*5}Z`,style:"fill:var(--soft)"}));
+    if(o.label!==undefined)s.append(sv("text",{x:(x1+x2)/2-uy*13,y:(y1+y2)/2+ux*13+5,"text-anchor":"middle","font-size":14},o.label))});
+  g.nodes.forEach(n=>{s.append(sv("circle",{cx:n.x,cy:n.y,r:22,class:n.state==="hot"?"s-hot":n.state==="ok"?"s-ok":"s-box"}));
+    s.append(sv("text",{x:n.x,y:n.y+6,"text-anchor":"middle","font-size":16,class:n.state==="hot"?"s-onhot":""},n.label??n.id));
+    if(n.sub!==undefined)s.append(sv("text",{x:n.x,y:n.y+37,"text-anchor":"middle","font-size":12,class:"s-soft"},n.sub))});
+  return s}
+document.querySelectorAll(".trace").forEach(t=>{
+  const data=JSON.parse(t.querySelector("script").textContent),fr=data.frames;let k=0;
+  const src=el("pre","src"),scr=el("div","scr");src.tabIndex=0;
+  (data.code||[]).forEach((c,i)=>{const l=el("span","ln");l.append(el("i","",i+1),c||" ");src.append(l)});
+  const stage=el("div","stage"),vars=el("div","vars"),note=el("p","note"),ctl=el("div","ctl");
+  const back=el("button","sec","Back"),next=el("button","","Next step"),count=el("span");
+  note.setAttribute("aria-live","polite");ctl.append(back,next,count);if(data.code)t.append(src);t.append(stage,vars,scr,note,ctl);
+  const show=()=>{const f=fr[k];stage.replaceChildren(...(f.rows||[]).map(drawRow));if(f.graph)stage.append(drawGraph(f.graph));
+    stage.hidden=!f.rows&&!f.graph;
+    [...src.children].forEach((l,i)=>l.classList.toggle("now",i+1===f.line));
+    scr.hidden=!f.screen;scr.replaceChildren(el("span","","Screen so far"),el("pre","",(f.screen||[]).join("\n")||" "));
+    vars.replaceChildren(...Object.entries(f.vars||{}).map(([a,b])=>{const s=el("span","",a+" = ");s.append(el("b","",String(b)));return s}));
+    note.textContent=f.note;back.disabled=k===0;next.disabled=k===fr.length-1;count.textContent=`Step ${k+1} of ${fr.length}`};
+  back.onclick=()=>{if(k>0)k--;show()};next.onclick=()=>{if(k<fr.length-1)k++;show()};show()});
+const id=document.body.dataset.lesson,got=document.getElementById("got");
+if(got){got.checked=store.get("bfs-"+id)==="1";got.onchange=()=>store.set("bfs-"+id,got.checked?"1":"0")}
+const mine=document.getElementById("mine");
+if(mine){let n=0;document.querySelectorAll("li[data-id]").forEach(l=>{if(store.get("bfs-"+l.dataset.id)==="1"){l.classList.add("mine");n++}});if(n)mine.textContent=`You have finished ${n}.`}
+</script></body></html>
